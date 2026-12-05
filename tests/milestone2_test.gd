@@ -261,6 +261,8 @@ func _set_times(jobs, crane_minutes: float) -> void:
 
 
 func _assert_crane_axes(crane, service) -> void:
+	_check(_action_key("crane_extend") == KEY_X and _action_key("crane_retract") == KEY_Z, "X extends and Z retracts")
+	_check(_action_key("crane_hook_down") == KEY_F and _action_key("crane_hook_up") == KEY_R, "F lowers the hook and R raises it")
 	# Operator stands at the station facing the stowed boom, which points truck +Z. Left is truck +X.
 	var left: Vector3 = service.global_basis.x
 	left.y = 0.0
@@ -280,8 +282,8 @@ func _assert_crane_axes(crane, service) -> void:
 		await physics_frame
 	Input.action_release("crane_extend")
 	var reach_after: float = crane.tip_global().distance_to(crane.boom_pivot.global_position)
-	_check(crane.extension > extension_before + 0.15, "Z extends the boom")
-	_check(reach_after > reach_before + 0.15, "Z increases boom length")
+	_check(crane.extension > extension_before + 0.15, "X extends the boom")
+	_check(reach_after > reach_before + 0.15, "X increases boom length")
 
 	var drop_before: float = crane.cable
 	var hook_y: float = crane.hook_global().y
@@ -291,8 +293,15 @@ func _assert_crane_axes(crane, service) -> void:
 	Input.action_release("crane_hook_down")
 	for _i in 12:
 		await physics_frame
-	_check(crane.cable > drop_before + 0.25, "R increases hook drop")
-	_check(crane.hook_global().y < hook_y - 0.15, "R lowers the hook")
+	_check(crane.cable > drop_before + 0.25, "F increases hook drop")
+	_check(crane.hook_global().y < hook_y - 0.15, "F lowers the hook")
+
+
+func _action_key(action: String) -> int:
+	var events := InputMap.action_get_events(action)
+	if events.size() != 1 or not events[0] is InputEventKey:
+		return KEY_NONE
+	return (events[0] as InputEventKey).physical_keycode
 
 
 func _park_crane(service, forklift) -> void:

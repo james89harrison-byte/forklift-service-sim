@@ -68,7 +68,7 @@ func _hint_text() -> String:
 		if _horn_time > 0.0:
 			text += "    HONK"
 	elif player != null and player.crane_lock:
-		text = "A/D slew    W/S boom    Z/X extend    R hook down    F hook up    G hook    E exit"
+		text = "A/D slew    W/S boom    X extend Z retract    F hook down    R hook up    G hook    E exit"
 	elif player != null:
 		var sale = _nearest_truck(player, false)
 		var drivable = _nearest_truck(player, true)
