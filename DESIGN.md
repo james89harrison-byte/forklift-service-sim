@@ -18,7 +18,7 @@ Chapters 2–4 are not in the current build.
 2. **Drive** the pickup once you own it, or the used service truck after that. You start with neither. Fuel and time cost money.
 3. **Diagnose:** read the symptoms, run tests, find the bad part.
 4. **Repair:** parts and tools come from the storage unit until you own a service body. Heavy parts need that truck's crane.
-5. **Get paid:** labor plus parts markup. Reputation rises for good or fast work and falls for callbacks or no-shows.
+5. **Get paid:** labor, the trip charge, and parts at the tiered sell price. Reputation rises for good or fast work and falls for callbacks or no-shows.
 6. **End of day:** restock, buy tools, and save toward the used truck, then the lot. Storage-unit rent is due on Friday.
 
 ## Controls
@@ -28,7 +28,7 @@ Chapters 2–4 are not in the current build.
 - **Gamepad:** full support from milestone 4 via the input map (sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers).
 
 ## Repair
-- **Diagnose (about 1 minute):** a symptom ("won't start", "mast drifts down", "puddle under it"), then 1–3 tests (voltmeter, pressure gauge, chain gauge, spark or LPG, visual). A wrong guess wastes time and parts. A missed cause becomes a callback.
+- **Diagnose (duration still a placeholder):** a symptom ("won't start", "mast drifts down", "puddle under it"), then 1–3 tests (voltmeter, pressure gauge, chain gauge, spark or LPG, visual). A wrong guess wastes time and parts. A missed cause becomes a callback.
 - **Swap:** grab the part and tool, hold to remove the old part, fit the new one, then test-start or test-lift.
 - **Before the service truck:** pickup-and-storage jobs only. Battery, mast, engine, and counterweight wait until that truck is in crane range with the outriggers down.
 - **v1 faults:** bad battery, hose or seal leak, stretched chain, bad starter, LPG valve, ignition no-start, chunked tires, brakes, blown fuse or bad contactor.
@@ -41,14 +41,23 @@ US, Texas, 2026 ballparks. James may replace them with his own shop numbers. The
 | Starting savings | $6,000. No truck yet. The pickup costs $4,500, which leaves about the price of a basic tool set |
 | Beater pickup | $4,500. Old half-ton, high miles, worn out |
 | Used crane truck | $75,000. Older, high-mile F-750 with a service body and crane |
-| New crane truck | $250,000 reference for Chapters 2–3 (new F-750 or Freightliner M2, service body, big crane). Not for sale in v1 |
+| New crane truck | $250,000 reference for Chapters 2–3 (new medium-duty truck, service body, big crane). Not for sale in v1 |
 | Storage unit | $200/month for a 10×20 drive-up. The game bills **$50/week** |
 | Open lot | $150,000 for about 1 acre at the edge of town. Buying it ends Chapter 1 |
-| Labor | $110/hr billed, plus a $95 service-call / trip charge |
-| Fuel | gas $3.20/gal (pickup), diesel $3.80/gal (F-750) |
+| Labor | $110/hr, still a placeholder |
+| Service call | $180 flat per visit. A return trip after waiting on parts bills it again |
+| Field supplies | $20 on every road call |
+| Crane time | $40/hr, only once you own a crane truck |
+| Fuel | gas $3.20/gal (pickup), diesel $3.80/gal (service truck) |
 | Tools | basic hand tool set $1,500 |
-| Forklift battery | $4,000–$8,000 part cost, sold at +30% |
+| Forklift battery | $4,000–$8,000 part cost, then the tier below |
 | Reputation | 0–100, start at 20. Good or fast job +2–5, late −3, callback −8. Higher reputation brings better calls |
+
+**Parts.** Sell price is cost times a tier: under $25 is 1.9×, $25–$250 is 1.6×, $250–$1,000 is 1.45×, over $1,000 is 1.3×. Tires, forks, and reman engines or transmissions are 1.25×. Example costs, not a catalog: tune-up pieces $2–$15, an O-ring about $20, an axle seal about $280, a mast chain about $370, a brake-shoe set about $970.
+
+**Job mix.** About 70% repair and 30% PM or inspection. Repairs, most common first: hydraulic leaks and cylinders, no-start and electrical, brakes, starter or alternator, cooling, steering, battery, tires, mast and chain, LPG and fuel. How long each job takes is still a placeholder.
+
+**Call flow.** A request comes in, you drive out, diagnose, and fix. Each visit is a service call plus the supplies fee. If the part is not on the truck, the job is Waiting on Parts and the return trip is another service call. A big job needs a quote the customer accepts first. Finished work gets an invoice. PM customers come back every 3 or 6 in-game months.
 
 A shift is 8 in-game hours (about 12 real minutes, T). Five shifts make a week. Chapter 1 runs for many in-game months, not one season: the crane truck and the lot are cash purchases, and pay is not inflated to rush them. There is no week deadline.
 
