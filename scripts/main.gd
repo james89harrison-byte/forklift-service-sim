@@ -51,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var service = $ServiceTruck
 		service.debug_drive = not service.debug_drive
 		var state := "on" if service.debug_drive else "off"
-		note("Debug drive %s (F-750)" % state)
+		note("Debug drive %s (F4)" % state)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):

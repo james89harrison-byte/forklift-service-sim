@@ -28,7 +28,7 @@ No editor setup is required. Press F5 and play. The block, trucks, forklift, and
 3. Press **F** at the pickup's door. The truck starts with the parking brake on. Press **Space** to release it. It should feel lighter and sloppier than a loaded service truck, and slower.
 4. Drive with W/S and A/D. The service yard marked **SITE**, with the yellow forklift, is across the block.
 5. Press **F** again to hop out beside the door. The parking brake comes back on.
-6. Press **F8** to toggle debug drive on the F-750 without buying it (or check **Debug Drive** on the ServiceTruck node before you press F5). Press **F3** to hide or show the FPS counter. Press **Esc** to free the mouse, and click the view to capture it again.
+6. Press **F4** to toggle debug drive on the F-750 without buying it (or check **Debug Drive** on the ServiceTruck node before you press F5). That counts as having the crane truck. Press **F3** to hide or show the FPS counter. Press **Esc** to free the mouse, and click the view to capture it again. F5–F8 are Godot editor run keys, so the game does not use them.
 
 ## Play a job
 
@@ -45,7 +45,7 @@ The clock in the top-left runs at one in-game minute per real second while you a
    - Walk to the highlighted parts bin on your truck and press **E**. You carry a small box.
    - **E** at the forklift installs it.
    - **E** at the forklift test-runs it.
-8. Dead battery: the board and the diagnosis both say **needs a crane truck**. The pickup cannot lift it. Press **F8** to debug-drive the F-750 (you cannot afford the $75,000 listing yet). Park it next to the forklift with the parking brake on (**Space**).
+8. Dead battery: the board and the diagnosis both say **needs a crane truck**. The pickup cannot lift it. Press **F4** to debug-drive the F-750 (you cannot afford the $75,000 listing yet). The board, the diagnosis, and the crane station then treat the F-750 as yours. Park it next to the forklift with the parking brake on (**Space**).
 9. Walk to the yellow station on the passenger rear corner. Facing the same way as the truck, that is the right side, toward the back. Press **E**. The outriggers come down.
 10. Crane keys, while you stand at that station:
     - **A / D** slew the turret
@@ -124,7 +124,7 @@ The same physical keys are on more than one action when the design uses them in 
 | `crane_hook_toggle` | Crane | G (hook or unhook) |
 | `interact` | Crane | E, also leaves crane mode |
 | `toggle_fps` | Any | F3 |
-| `debug_drive` | Any | F8, toggles test-driving the F-750 without buying it |
+| `debug_drive` | Any | F4, toggles test-driving the F-750 without buying it. Counts as having the crane truck |
 | `ui_cancel` | Any | Esc. Leaves crane mode first. Otherwise releases or captures the mouse |
 
 Gamepad support is Milestone 4: sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers. The action names above are already in the input map.

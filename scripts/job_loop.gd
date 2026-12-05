@@ -151,7 +151,7 @@ func guess_fault(fault_id: String) -> bool:
 		phase = "repair"
 		close_panel()
 		if bool(active["needs_crane"]):
-			_say("That's the fault. This job needs a crane truck.")
+			_say("That's the fault. " + _crane_status_line())
 		else:
 			_say("That's the fault. Remove the old part.")
 		return true
@@ -247,7 +247,7 @@ func hud_job() -> String:
 		return ""
 	var text := "Job: %s — %s" % [active["customer"], active["symptom"]]
 	if bool(active["needs_crane"]):
-		text += "\nneeds a crane truck"
+		text += "\n" + _crane_status_line()
 	return text
 
 
@@ -415,14 +415,14 @@ func _offer_block(offer: Dictionary, number: int) -> String:
 		number, offer["customer"], offer["symptom"], Economy.money(int(offer["estimate"]))
 	]
 	if bool(offer["needs_crane"]):
-		block += "\n   needs a crane truck"
+		block += "\n   " + _crane_status_line()
 	return block
 
 
 func _show_diagnosis() -> void:
 	var body := "%s\n%s" % [active["customer"], active["symptom"]]
 	if bool(active["needs_crane"]):
-		body += "\nneeds a crane truck"
+		body += "\n" + _crane_status_line()
 	body += "\n"
 	for i in CHECKS.size():
 		var check_id: String = CHECKS[i][0]
@@ -608,6 +608,13 @@ func _near_station(who: Node3D) -> bool:
 func _crane_available() -> bool:
 	var truck = _service_truck()
 	return truck != null and truck.can_enter()
+
+
+## The job still needs a crane. Debug drive, or owning the F-750, means you have one.
+func _crane_status_line() -> String:
+	if _crane_available():
+		return "needs a crane truck. The F-750 is available."
+	return "needs a crane truck"
 
 
 func _truck_is_moving() -> bool:

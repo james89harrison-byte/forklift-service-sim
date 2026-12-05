@@ -12,7 +12,8 @@ enum Kind { PICKUP, SERVICE_TRUCK }
 @export var display_name := "F-750"
 ## Bought trucks can be entered. For-sale trucks cannot.
 @export var owned := false
-## Inspector toggle. F8 flips this at runtime on the F-750 so it can be test-driven without buying it.
+## Inspector toggle. F4 flips this at runtime on the F-750 so it can be test-driven without buying it.
+## While this is on, the truck counts as owned for enter, parts, and the crane.
 @export var debug_drive := false
 ## Above 0, replaces the Economy catalog price.
 @export var price_override := 0
@@ -137,6 +138,7 @@ func is_near_door(world_point: Vector3) -> bool:
 
 
 func can_enter() -> bool:
+	# Debug drive is enough for the battery job: the crane station treats this truck as yours.
 	return owned or debug_drive
 
 

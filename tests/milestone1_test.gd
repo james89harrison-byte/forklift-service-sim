@@ -160,7 +160,7 @@ func _run(main) -> void:
 	_check(not service.occupied, "F does not enter the unaffordable F-750")
 	_tap("debug_drive")
 	await physics_frame
-	_check(service.debug_drive, "F8 unlocks a debug drive")
+	_check(service.debug_drive, "F4 unlocks a debug drive")
 	_tap("enter_exit")
 	await physics_frame
 	_check(service.occupied, "debug drive lets you enter the F-750")
@@ -170,7 +170,13 @@ func _run(main) -> void:
 	_check(not service.occupied, "F exits the debug drive")
 	_tap("debug_drive")
 	await physics_frame
-	_check(not service.debug_drive, "F8 locks the debug drive again")
+	_check(not service.debug_drive, "F4 locks the debug drive again")
+	var drive_events := InputMap.action_get_events("debug_drive")
+	var drive_key := KEY_NONE
+	if drive_events.size() == 1 and drive_events[0] is InputEventKey:
+		drive_key = (drive_events[0] as InputEventKey).physical_keycode
+	_check(drive_key == KEY_F4, "debug drive is bound to F4 (got %s)" % drive_key)
+	_check(drive_key != KEY_F5 and drive_key != KEY_F6 and drive_key != KEY_F7 and drive_key != KEY_F8, "debug drive avoids the editor run keys")
 
 	var walked_from := player.global_position
 	player.get_node("CameraPivot").rotation = Vector3(0, 0, 0)
