@@ -152,7 +152,7 @@ Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75
 
 ## What to test
 
-Headphones on. The city bed (birds, distant traffic) starts with the scene. Walk off the grass onto a road or the pads and the footsteps change. Buy the pickup, press **F**, and the door opens and shuts. The gas engine idles, then rises with the throttle and with speed. **H** is the pickup horn. Press **F8**, get in the F-750, and the engine is a lower diesel. Its horn is the air horn. Braking at speed, and toggling the parking brake with **Space**, hiss. **F** out plays the door again.
+Headphones on. The city bed (birds, distant traffic) starts with the scene. Walk off the grass onto a road or the pads and the footsteps change. Buy the pickup, press **F**, and the door opens and shuts. The gas engine idles, then rises with the throttle and with speed. **H** is the pickup horn. Press **F4**, get in the F-750, and the engine is a lower diesel. Its horn is the air horn. Braking at speed, and toggling the parking brake with **Space**, hiss. **F** out plays the door again.
 
 At the job board, opening it clicks. Accepting a job plays a short confirm. A wrong fault, or buying a truck you cannot afford, plays the error. On a hose job, the leak check hisses. Removing the old part and taking the new one are a ratchet. Installing it is an impact gun. **Test run** cranks, then the forklift catches, and the invoice plays a cash-register sting (bell and coins).
 
