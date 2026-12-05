@@ -18,7 +18,7 @@ Rules for changing this repo. The design lives in [DESIGN.md](DESIGN.md). This f
 | `docs/` | Long notes. DESIGN.md stays short. |
 | `tests/` | Headless scripts. See [tests/README.md](tests/README.md). |
 | `audio/` | Sound files. |
-| `assets/<source>/` | Third-party files from one CC0 family, for example `assets/kenney/`. |
+| `assets/<source>/` | Third-party files, for example `assets/polyhaven/`. |
 | `assets/CREDITS.md` | The credits log. |
 | `tools/` | Verify, screenshots, and other project scripts. |
 | `scenes/perf/` | The frame-time flythrough. |
@@ -30,15 +30,15 @@ Rules for changing this repo. The design lives in [DESIGN.md](DESIGN.md). This f
 
 ## Art
 
-Stylized low-poly: chunky and colorful. One CC0 asset family for the whole game, plus one shared toon shader. Do not mix a second art style in.
+Realistic, in the vein of American Truck Simulator and Farming Simulator 25. PBR materials. Poly Haven textures and one Poly Haven HDRI for the sky. Do not mix in a stylized or toon look.
 
-- Textures are **1024 max**, and 512 on small props.
+- Textures and the HDRI are **1024 max**, and 512 on small props. That is what keeps the RX 580 inside its VRAM budget.
 - The target is a Ryzen 5 3600, 16 GB RAM, and a **Radeon RX 580 4 GB** at **1080p** and a **steady 60 fps**.
 - Draw calls stay **under 1,500**. `scenes/perf/perf_test.tscn` measures this.
 
 ## Assets and names
 
-Free **CC0** only. No purchases, no accounts, no sign-ups. Log every third-party file in `assets/CREDITS.md` (name, author, source URL, license) before using it.
+Free and redistributable licenses only. No purchases, no accounts, no sign-ups. Poly Haven (CC0) is the source for textures and HDRIs. Log every third-party file in `assets/CREDITS.md` (name, author, source URL, license) before using it.
 
 This is a public repo. Customers, shops, and places use fictional names. No real companies and no real people.
 
