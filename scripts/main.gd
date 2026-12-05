@@ -3,8 +3,15 @@ extends Node3D
 
 ## Above 0, replaces Economy.STARTING_CASH.
 @export var starting_cash_override := 0
+## Above 0, replaces the starting labor, service-call, and travel rates.
+@export var labor_rate_override := 0
+@export var service_call_override := 0
+@export var travel_rate_override := 0
 
 var cash := 0
+var labor_rate := 0
+var service_call_fee := 0
+var travel_rate := 0
 var status_text := ""
 var status_time := 0.0
 
@@ -12,6 +19,9 @@ var status_time := 0.0
 func _ready() -> void:
 	add_to_group("wallet")
 	cash = starting_cash_override if starting_cash_override > 0 else Economy.STARTING_CASH
+	labor_rate = labor_rate_override if labor_rate_override > 0 else Economy.STARTING_LABOR_RATE
+	service_call_fee = service_call_override if service_call_override > 0 else Economy.STARTING_SERVICE_CALL
+	travel_rate = travel_rate_override if travel_rate_override > 0 else Economy.STARTING_TRAVEL_RATE
 	var pickup = $Pickup
 	var service = $ServiceTruck
 	pickup.place_at($PickupSpawn.global_transform)

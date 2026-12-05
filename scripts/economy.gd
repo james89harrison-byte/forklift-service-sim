@@ -13,12 +13,26 @@ const STORAGE_RENT_MONTH := 200
 ## $200/month, billed weekly in the game.
 const STORAGE_RENT_WEEK := 50
 const OPEN_LOT_PRICE := 150000
-## Placeholder until confirmed.
-const LABOR_RATE := 110
-const SERVICE_CALL_FEE := 180
+
+## The player can change these any time. A new company starts low.
+const STARTING_LABOR_RATE := 85
+const STARTING_SERVICE_CALL := 75
+const STARTING_TRAVEL_RATE := 50
+## What a mature company charges. Not the Chapter 1 start.
+const ESTABLISHED_LABOR_RATE := 160
+const ESTABLISHED_SERVICE_CALL := 180
+const ESTABLISHED_TRAVEL_RATE := 120
+
 const FIELD_SUPPLIES_FEE := 20
 ## Per hour, only after the player owns a crane truck.
 const CRANE_HOURLY_FEE := 40
+
+## Editable sell-price multipliers. Major assemblies override the cost tiers.
+const PARTS_MULT_UNDER_25 := 1.9
+const PARTS_MULT_TO_250 := 1.6
+const PARTS_MULT_TO_1000 := 1.45
+const PARTS_MULT_OVER_1000 := 1.3
+const PARTS_MULT_MAJOR := 1.25
 const GAS_PRICE_PER_GALLON := 3.20
 const DIESEL_PRICE_PER_GALLON := 3.80
 const HAND_TOOLS_PRICE := 1500
@@ -39,6 +53,36 @@ const PM_JOB_SHARE := 0.30
 const PM_INTERVAL_SHORT_MONTHS := 3
 const PM_INTERVAL_LONG_MONTHS := 6
 
+## Placeholder hours. Not tuned yet.
+const JOB_HOURS := {
+	"pm": 1.5,
+	"hydraulic_hose": 1.5,
+	"cylinder_reseal": 4.0,
+	"no_start": 1.5,
+	"starter_alternator": 1.5,
+	"brakes": 3.5,
+	"mast_chain": 3.0,
+	"cooling": 2.5,
+	"steering": 2.5,
+	"battery": 1.0,
+	"tires": 1.5,
+	"lpg": 1.5,
+}
+
+## Later chapters. A mature four-truck company, rounded.
+const ESTABLISHED_TRUCK_COUNT := 4
+const ESTABLISHED_AVG_INVOICE := 1900
+const ESTABLISHED_MONTHLY_REVENUE := 100000
+const ESTABLISHED_LABOR_SHARE := 0.50
+const ESTABLISHED_GROSS_MARGIN_LOW := 0.40
+const ESTABLISHED_GROSS_MARGIN_HIGH := 0.45
+const ESTABLISHED_INSURANCE_MONTH := 4000
+const ESTABLISHED_VEHICLE_COST_PER_TRUCK_MONTH := 1250
+const ESTABLISHED_TRUCK_PAYMENT_LOW := 1000
+const ESTABLISHED_TRUCK_PAYMENT_HIGH := 2700
+## Card processing, as a share of revenue. Payroll taxes start with employees.
+const CARD_FEE_SHARE := 0.01
+
 ## Most common repair first. No per-type percentages.
 const REPAIR_TYPES_BY_FREQUENCY: PackedStringArray = [
 	"hydraulic",
@@ -56,14 +100,14 @@ const REPAIR_TYPES_BY_FREQUENCY: PackedStringArray = [
 
 static func parts_multiplier(cost: float, major_assembly: bool = false) -> float:
 	if major_assembly:
-		return 1.25
+		return PARTS_MULT_MAJOR
 	if cost < 25.0:
-		return 1.9
+		return PARTS_MULT_UNDER_25
 	if cost <= 250.0:
-		return 1.6
+		return PARTS_MULT_TO_250
 	if cost <= 1000.0:
-		return 1.45
-	return 1.3
+		return PARTS_MULT_TO_1000
+	return PARTS_MULT_OVER_1000
 
 
 static func sell_price(cost: float, major_assembly: bool = false) -> int:

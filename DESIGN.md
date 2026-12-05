@@ -34,32 +34,15 @@ Chapters 2–4 are not in the current build.
 - **v1 faults:** bad battery, hose or seal leak, stretched chain, bad starter, LPG valve, ignition no-start, chunked tires, brakes, blown fuse or bad contactor.
 
 ## Economy
-US, Texas, 2026 ballparks. James may replace them with his own shop numbers. The only copy in code is `scripts/economy.gd`.
+Rounded real-world ballparks. Tables, part tiers, job mix, call flow, and later-chapter figures are in [docs/ECONOMY.md](docs/ECONOMY.md). The only copy in code is `scripts/economy.gd`.
 
-| Item | Value |
-|---|---|
-| Starting savings | $6,000. No truck yet. The pickup costs $4,500, which leaves about the price of a basic tool set |
-| Beater pickup | $4,500. Old half-ton, high miles, worn out |
-| Used crane truck | $75,000. Older, high-mile F-750 with a service body and crane |
-| New crane truck | $250,000 reference for Chapters 2–3 (new medium-duty truck, service body, big crane). Not for sale in v1 |
-| Storage unit | $200/month for a 10×20 drive-up. The game bills **$50/week** |
-| Open lot | $150,000 for about 1 acre at the edge of town. Buying it ends Chapter 1 |
-| Labor | $110/hr, still a placeholder |
-| Service call | $180 flat per visit. A return trip after waiting on parts bills it again |
-| Field supplies | $20 on every road call |
-| Crane time | $40/hr, only once you own a crane truck |
-| Fuel | gas $3.20/gal (pickup), diesel $3.80/gal (service truck) |
-| Tools | basic hand tool set $1,500 |
-| Forklift battery | $4,000–$8,000 part cost, then the tier below |
-| Reputation | 0–100, start at 20. Good or fast job +2–5, late −3, callback −8. Higher reputation brings better calls |
+The player sets three rates and can change them any time: labor ($/hr), service call (flat per visit), and travel ($/hr of drive time). A new company starts cheap: **$85/hr**, **$75** per call, **$50/hr** travel. A mature shop is the reference, not the start: **$160/hr**, **$180** per call, **$120/hr** travel. Higher rates bring fewer, pickier calls. Lower rates bring more calls and thin margins. Raising rates too high or too fast for the player's reputation and company size makes customers complain on the job board, drops satisfaction, and some regulars leave, including recurring PM accounts. Gradual raises that follow growth (a better truck, a crane, more techs, a shop) are accepted. Each customer has a price tolerance and a satisfaction value. A big jump since their last visit adds a complaint chance. Below a satisfaction threshold they stop calling.
 
-**Parts.** Sell price is cost times a tier: under $25 is 1.9×, $25–$250 is 1.6×, $250–$1,000 is 1.45×, over $1,000 is 1.3×. Tires, forks, and reman engines or transmissions are 1.25×. Example costs, not a catalog: tune-up pieces $2–$15, an O-ring about $20, an axle seal about $280, a mast chain about $370, a brake-shoe set about $970.
+A few fictional rival shops in the city each have a labor rate, a service call, a callback rate, and a response time. A customer who needs work scores the player against those shops on price, repair quality and reputation, and response time, and hires the best score. Comebacks and overcharging push work to the rivals. Rival stats are fixed for a chapter. Milestone 3 builds the rates screen, the complaints, and the rivals. Milestone 1 only stores the player's starting rates.
 
-**Job mix.** About 70% repair and 30% PM or inspection. Repairs, most common first: hydraulic leaks and cylinders, no-start and electrical, brakes, starter or alternator, cooling, steering, battery, tires, mast and chain, LPG and fuel. How long each job takes is still a placeholder.
+Chapter 1 cash goals: **$6,000** start, **$4,500** pickup, **$75,000** used crane truck, **$150,000** lot. Storage is $200/month, billed at **$50/week**. Each road visit also adds $20 for field supplies, and crane time is $40/hr once you own a crane truck. A return trip after Waiting on Parts is another service call. Chapter 1 is many in-game months of cash purchases. Pay is not inflated. There is no week deadline.
 
-**Call flow.** A request comes in, you drive out, diagnose, and fix. Each visit is a service call plus the supplies fee. If the part is not on the truck, the job is Waiting on Parts and the return trip is another service call. A big job needs a quote the customer accepts first. Finished work gets an invoice. PM customers come back every 3 or 6 in-game months.
-
-A shift is 8 in-game hours (about 12 real minutes, T). Five shifts make a week. Chapter 1 runs for many in-game months, not one season: the crane truck and the lot are cash purchases, and pay is not inflated to rush them. There is no week deadline.
+A shift is 8 in-game hours (about 12 real minutes, T). Five shifts make a week. Reputation is 0–100, starting at 20.
 
 ## Win / Lose
 - **Win:** buy the open lot for cash.
@@ -71,7 +54,7 @@ Stylized, chunky, and colorful (World of Warcraft feel). Low-poly, simple lighti
 ## Milestones (Chapter 1)
 1. **Greybox:** test zone and third-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; E buys, F enters only an owned truck. A debug toggle can still drive the F-750.
 2. **Repair + crane:** diagnose-then-swap for 3 faults (battery, chain, starter), parts inventory, a working crane on the service truck.
-3. **Economy + job loop:** one city zone, job board, money, fuel, storage rent, reputation, the full fault list, buying the pickup then the used F-750, and the lot as the win.
+3. **Economy + job loop:** one city zone, job board, money, fuel, storage rent, reputation, the full fault list, buying the pickup then the used crane truck, and the lot as the win. Includes the rates screen, rate complaints, lost PM accounts, and rival shops.
 4. **Polish:** art, audio, UI, gamepad, a save, and RX 580 performance tuning.
 
 ## Future milestones (not in this build)

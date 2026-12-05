@@ -48,7 +48,8 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `scenes/player.tscn` | Capsule player and orbit camera |
 | `scenes/pickup.tscn` | Worn half-ton. Same vehicle script, softer tuning |
 | `scenes/truck.tscn` | F-750 service truck, wheels, door markers, chase camera |
-| `scripts/economy.gd` | The only copy of the real-world prices |
+| `scripts/economy.gd` | The only copy of the prices, rates, and part tiers |
+| `docs/ECONOMY.md` | The long economy tables. [DESIGN.md](DESIGN.md) stays short |
 | `scripts/main.gd` | Places the truck and captures the mouse |
 | `scripts/city_block.gd` | Greybox roads, buildings, storage unit, and the customer site |
 | `scripts/player.gd` | Walk, run, jump, and enter/exit |
@@ -108,7 +109,7 @@ The same Truck node also has the rigid-body values `mass` (4500 kg), `linear_dam
 
 **Truck → CameraPivot**: `mouse_sensitivity`, pitch limits, `recenter`, `recenter_yaw_degrees`, `recenter_pitch_degrees`, `recenter_speed`. Set `recenter_speed` to 0 to keep the orbit where you leave it.
 
-Prices live in `scripts/economy.gd` (starting cash, both truck prices, rent, lot, labor, fuel, tools, battery). A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` on the Main node does the same for savings.
+Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. The Main node copies those into `labor_rate`, `service_call_fee`, and `travel_rate` at start. An override above 0 on Main replaces one of them. There is no rates screen until Milestone 3. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md).
 
 `PlayerSpawn`, `PickupSpawn`, and `ServiceSpawn` in `scenes/main.tscn` place the player and the two listings. The storage unit and the FOR SALE pad stay where `scripts/city_block.gd` puts them. Wheel hardpoints are the Wheel nodes; +Z is the front of each vehicle and +X is the passenger side. The F-750 crane is the `Crane` node (Turret yaw, BoomPivot lift).
 
