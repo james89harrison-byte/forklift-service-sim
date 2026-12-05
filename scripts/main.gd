@@ -1,5 +1,5 @@
 extends Node3D
-## Places the truck on the shop lot and captures the mouse.
+## Places the truck on the storage-unit lot and captures the mouse.
 
 
 func _ready() -> void:

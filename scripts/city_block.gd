@@ -1,17 +1,17 @@
 extends Node3D
-## One greybox block. TruckSpawn in main.tscn sits on the shop lot at (-22, 0.5, -46), facing +Z toward the street.
+## One greybox block. TruckSpawn in main.tscn sits on the storage-unit lot at (-22, 0.5, -46), facing +Z toward the street. The F-750 here is the future used service truck.
 
 const _GRASS := Color(0.42, 0.62, 0.28)
 const _ROAD := Color(0.23, 0.24, 0.27)
 const _WALK := Color(0.76, 0.71, 0.62)
-const _SHOP_PAD := Color(0.62, 0.58, 0.52)
+const _UNIT_PAD := Color(0.62, 0.58, 0.52)
 const _SITE_PAD := Color(0.52, 0.54, 0.58)
 
 const _BUILDINGS: Array = [
 	["Office", Vector3(-8, 0, -8), Vector3(10, 6, 8), Color(0.82, 0.64, 0.38), Color(0.55, 0.32, 0.24)],
 	["Storefront", Vector3(8, 0, -9), Vector3(8, 4.5, 7), Color(0.72, 0.36, 0.28), Color(0.45, 0.22, 0.2)],
 	["Apartments", Vector3(0, 0, 8), Vector3(12, 9, 8), Color(0.38, 0.52, 0.64), Color(0.24, 0.32, 0.42)],
-	["Shop", Vector3(-22, 0, -58), Vector3(12, 4.2, 6), Color(0.62, 0.28, 0.26), Color(0.4, 0.18, 0.16)],
+	["Storage", Vector3(-22, 0, -58), Vector3(12, 4.2, 6), Color(0.55, 0.58, 0.62), Color(0.32, 0.36, 0.4)],
 	["Warehouse", Vector3(22, 0, 50), Vector3(16, 7, 10), Color(0.4, 0.48, 0.54), Color(0.26, 0.32, 0.38)],
 ]
 
@@ -26,11 +26,11 @@ func _ready() -> void:
 	_flat("WalkSouth", Vector3(0, 0, 24.2), Vector2(48, 3.2), _WALK)
 	_flat("WalkWest", Vector3(-24.2, 0, 0), Vector2(3.2, 48), _WALK)
 	_flat("WalkEast", Vector3(24.2, 0, 0), Vector2(3.2, 48), _WALK)
-	_flat("ShopPad", Vector3(-22, 0, -50), Vector2(20, 18), _SHOP_PAD)
+	_flat("UnitPad", Vector3(-22, 0, -50), Vector2(20, 18), _UNIT_PAD)
 	_flat("SitePad", Vector3(18, 0, 42), Vector2(22, 16), _SITE_PAD)
 	for entry in _BUILDINGS:
 		_solid(entry[0], entry[1], entry[2], entry[3], entry[4])
-	_label(get_node("Shop"), "SHOP", 5.4)
+	_label(get_node("Storage"), "STORAGE", 5.4)
 	_label(get_node("Warehouse"), "SITE", 8.2)
 	_forklift(Vector3(12, 0, 38))
 

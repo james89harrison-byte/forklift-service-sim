@@ -1,10 +1,10 @@
 # Forklift Field Service
 
-You run a forklift repair business from the seat of an F-750 service truck with a crane. Take calls across one small city, diagnose and fix forklifts, pay the bills, and grow from one truck to a crew.
+You start a forklift service company from nothing. v1 is Chapter 1: a beat-up pickup, a rented storage unit, and small jobs, until you can buy a used service truck and then an open lot.
 
 The design doc is the source of truth: [DESIGN.md](DESIGN.md).
 
-Milestone 1 is a playable greybox: a small city block, third-person walking, and an F-750 you can enter and drive.
+Milestone 1 is a playable greybox: a small city block, third-person walking, and the future used service truck (an F-750 placeholder) you can enter and drive. A pickup model is not in this milestone.
 
 ## Open it in Godot 4.x on Windows
 
@@ -13,7 +13,7 @@ This project was verified with **Godot 4.7.2 stable**, the standard GDScript bui
 1. Install Godot 4.7.2 from the [stable archive](https://godotengine.org/download/archive/4.7.2-stable/). Choose the standard Windows editor (GDScript).
 2. Open the Godot Project Manager.
 3. Click **Import**, select `project.godot` in this folder, then **Import & Edit**.
-4. Press **F5**. You start on foot beside the service truck, in the shop lot on the south side of the block.
+4. Press **F5**. You start on foot beside the service truck, on the storage-unit lot (labeled **STORAGE**) on the south side of the block.
 
 The first open creates a local `.godot/` folder. Git ignores it. The window is 1920×1080. The renderer is Forward+, with SDFGI and volumetric fog off. The Mobile renderer is the fallback for the `mobile` feature tag. Directional shadows use a 2048 atlas, 16-bit depth, and a 48 m range. MSAA is 2x.
 
@@ -44,11 +44,11 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 |---|---|
 | `project.godot` | Name, 1920×1080 window, Forward+ renderer, input map, main scene |
 | `icon.svg` | Project icon |
-| `scenes/main.tscn` | Scene that runs on F5. Shop-lot spawn marker, sun, sky, fog |
+| `scenes/main.tscn` | Scene that runs on F5. Storage-unit spawn marker, sun, sky, fog |
 | `scenes/player.tscn` | Capsule player and orbit camera |
 | `scenes/truck.tscn` | VehicleBody3D, wheels, door markers, chase camera |
 | `scripts/main.gd` | Places the truck and captures the mouse |
-| `scripts/city_block.gd` | Greybox roads, buildings, shop, and the customer site |
+| `scripts/city_block.gd` | Greybox roads, buildings, storage unit, and the customer site |
 | `scripts/player.gd` | Walk, run, jump, and enter/exit |
 | `scripts/truck.gd` | Truck driving and the box-built F-750 |
 | `scripts/orbit_camera.gd` | Shared mouse orbit with spring-arm collision |
@@ -105,7 +105,7 @@ The same Truck node also has the rigid-body values `mass` (4500 kg), `linear_dam
 
 **Truck → CameraPivot**: `mouse_sensitivity`, pitch limits, `recenter`, `recenter_yaw_degrees`, `recenter_pitch_degrees`, `recenter_speed`. Set `recenter_speed` to 0 to keep the orbit where you leave it.
 
-Move `TruckSpawn` in `scenes/main.tscn` to park the truck somewhere else. The shop building stays where `scripts/city_block.gd` puts it. Wheel hardpoints are the WheelFL/FR/RL/RR nodes; +Z is the front of the truck.
+Move `TruckSpawn` in `scenes/main.tscn` to park the truck somewhere else. The storage unit stays where `scripts/city_block.gd` puts it. Wheel hardpoints are the WheelFL/FR/RL/RR nodes; +Z is the front of the truck.
 
 ## Headless check
 

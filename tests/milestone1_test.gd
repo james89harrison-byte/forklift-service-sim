@@ -23,7 +23,7 @@ func _run(main: Node) -> void:
 	var hud := main.get_node("HUD")
 	_check(player != null and truck != null and city.get_node_or_null("Ground") != null, "player, truck, and ground exist")
 	_check(city.get_node_or_null("Forklift") != null, "forklift placeholder exists")
-	_check(city.get_node_or_null("Shop") != null and city.get_node_or_null("Warehouse") != null, "shop and site exist")
+	_check(city.get_node_or_null("Storage") != null and city.get_node_or_null("Warehouse") != null, "storage unit and site exist")
 
 	for _i in 30:
 		await physics_frame
