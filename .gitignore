@@ -1,0 +1,14 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Binary translations generated from CSV files
+*.translation
+
+# Export output
+/builds/
+/export/
+*.pck
+
+# Godot 4 stores the import cache in .godot/ (ignored above).
+# Commit *.import sidecars and *.uid files; they are project metadata.

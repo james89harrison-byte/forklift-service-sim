@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://y637f87jy20m"]
+
+[ext_resource type="Script" uid="uid://djtgjsa8t4k32" path="res://scripts/main.gd" id="1_o5qli"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0wfyh"]
+sky_top_color = Color(0.33, 0.56, 0.86, 1)
+sky_horizon_color = Color(0.74, 0.82, 0.9, 1)
+ground_bottom_color = Color(0.24, 0.22, 0.18, 1)
+ground_horizon_color = Color(0.52, 0.5, 0.44, 1)
+
+[sub_resource type="Sky" id="Sky_sugp2"]
+sky_material = SubResource("ProceduralSkyMaterial_0wfyh")
+
+[sub_resource type="Environment" id="Environment_jyhfs"]
+background_mode = 2
+sky = SubResource("Sky_sugp2")
+ambient_light_source = 3
+fog_enabled = true
+fog_light_color = Color(0.75, 0.81, 0.86, 1)
+fog_density = 0.004
+fog_aerial_perspective = 0.4
+fog_sky_affect = 0.15
+sdfgi_enabled = false
+volumetric_fog_enabled = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbgi4"]
+albedo_color = Color(0.34, 0.46, 0.28, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_tefeu"]
+size = Vector2(128, 128)
+
+[node name="Main" type="Node3D" unique_id=184731447]
+script = ExtResource("1_o5qli")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=259131023]
+environment = SubResource("Environment_jyhfs")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1250350846]
+transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1808193907]
+material_override = SubResource("StandardMaterial3D_tbgi4")
+mesh = SubResource("PlaneMesh_tefeu")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1228098690]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 7, 16)
+current = true
