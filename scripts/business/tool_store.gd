@@ -1,38 +1,38 @@
 extends RefCounted
-## Buys tools from data/tools. Uses scripts/repair/tool_inventory.gd when that file exists.
+## Buys tools from data/tools.
+## When scripts/repair/tool_inventory.gd is present, has_tool and add_tool go there.
+## Those two are static on that script. Without it, the same calls stay local.
 
 const REMOTE_PATH := "res://scripts/repair/tool_inventory.gd"
 const STUB_NAME := "catalog_stub.json"
-const BASIC_ID := "basic_hand_tools"
+const BASIC_IDS := ["hand_tools", "basic_hand_tools"]
 
 var catalog: Array = []
-var _remote = null
+var _remote: GDScript = null
+var _can_reset := false
 var _local := {}
 
 
-func setup(host: Node) -> void:
+func setup(_host: Node) -> void:
 	catalog = _load_catalog()
-	if ResourceLoader.exists(REMOTE_PATH):
-		var made = load(REMOTE_PATH).new()
-		if made is Node:
-			made.name = "ToolInventory"
-			host.add_child(made)
-		_remote = made
+	_bind_remote()
 	_grant_starters()
 
 
 func has_tool(id: String) -> bool:
-	if _remote != null and _remote.has_method("has_tool"):
-		return bool(_remote.has_tool(id))
+	if _remote != null:
+		return bool(_remote.call("has_tool", id))
 	return bool(_local.get(id, false))
 
 
 func add_tool(id: String) -> void:
 	if id == "":
 		return
-	if _remote != null and _remote.has_method("add_tool"):
-		if not (_remote.has_method("has_tool") and bool(_remote.has_tool(id))):
-			_remote.add_tool(id)
+	if has_tool(id):
+		return
+	if _remote != null:
+		_remote.call("add_tool", id)
+		return
 	_local[id] = true
 
 
@@ -97,7 +97,9 @@ func owned_ids() -> Array:
 
 
 func restore_owned(ids: Array) -> void:
-	if _remote == null:
+	if _remote != null and _can_reset:
+		_remote.call("reset")
+	elif _remote == null:
 		_local.clear()
 	for id in ids:
 		var key := str(id)
@@ -105,16 +107,32 @@ func restore_owned(ids: Array) -> void:
 			add_tool(key)
 
 
+func _bind_remote() -> void:
+	if not ResourceLoader.exists(REMOTE_PATH):
+		return
+	var script = load(REMOTE_PATH)
+	if not script is GDScript:
+		return
+	var names := {}
+	for method in script.get_script_method_list():
+		names[str(method["name"])] = true
+	if not names.has("has_tool") or not names.has("add_tool"):
+		return
+	_remote = script
+	_can_reset = names.has("reset")
+
+
 func _grant_starters() -> void:
-	var marked := false
 	for item in catalog:
-		if bool(item.get("starter", false)):
-			add_tool(str(item.get("id", "")))
-			marked = true
-	if not marked and not find(BASIC_ID).is_empty():
-		add_tool(BASIC_ID)
-	elif not has_tool(BASIC_ID) and not find(BASIC_ID).is_empty():
-		add_tool(BASIC_ID)
+		var id := str(item.get("id", ""))
+		if id == "":
+			continue
+		var basic := false
+		for known in BASIC_IDS:
+			if id == known:
+				basic = true
+		if bool(item.get("starter", false)) or basic:
+			add_tool(id)
 
 
 func _load_catalog() -> Array:
