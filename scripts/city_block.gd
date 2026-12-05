@@ -1,0 +1,143 @@
+extends Node3D
+## One greybox block. TruckSpawn in main.tscn sits on the shop lot at (-22, 0.5, -46), facing +Z toward the street.
+
+const _GRASS := Color(0.42, 0.62, 0.28)
+const _ROAD := Color(0.23, 0.24, 0.27)
+const _WALK := Color(0.76, 0.71, 0.62)
+const _SHOP_PAD := Color(0.62, 0.58, 0.52)
+const _SITE_PAD := Color(0.52, 0.54, 0.58)
+
+const _BUILDINGS: Array = [
+	["Office", Vector3(-8, 0, -8), Vector3(10, 6, 8), Color(0.82, 0.64, 0.38), Color(0.55, 0.32, 0.24)],
+	["Storefront", Vector3(8, 0, -9), Vector3(8, 4.5, 7), Color(0.72, 0.36, 0.28), Color(0.45, 0.22, 0.2)],
+	["Apartments", Vector3(0, 0, 8), Vector3(12, 9, 8), Color(0.38, 0.52, 0.64), Color(0.24, 0.32, 0.42)],
+	["Shop", Vector3(-22, 0, -58), Vector3(12, 4.2, 6), Color(0.62, 0.28, 0.26), Color(0.4, 0.18, 0.16)],
+	["Warehouse", Vector3(22, 0, 50), Vector3(16, 7, 10), Color(0.4, 0.48, 0.54), Color(0.26, 0.32, 0.38)],
+]
+
+
+func _ready() -> void:
+	_ground()
+	_flat("RoadNear", Vector3(0, 0, -30), Vector2(84, 8), _ROAD)
+	_flat("RoadFar", Vector3(0, 0, 30), Vector2(84, 8), _ROAD)
+	_flat("RoadWest", Vector3(-30, 0, 0), Vector2(8, 76), _ROAD)
+	_flat("RoadEast", Vector3(30, 0, 0), Vector2(8, 76), _ROAD)
+	_flat("WalkNorth", Vector3(0, 0, -24.2), Vector2(48, 3.2), _WALK)
+	_flat("WalkSouth", Vector3(0, 0, 24.2), Vector2(48, 3.2), _WALK)
+	_flat("WalkWest", Vector3(-24.2, 0, 0), Vector2(3.2, 48), _WALK)
+	_flat("WalkEast", Vector3(24.2, 0, 0), Vector2(3.2, 48), _WALK)
+	_flat("ShopPad", Vector3(-22, 0, -50), Vector2(20, 18), _SHOP_PAD)
+	_flat("SitePad", Vector3(18, 0, 42), Vector2(22, 16), _SITE_PAD)
+	for entry in _BUILDINGS:
+		_solid(entry[0], entry[1], entry[2], entry[3], entry[4])
+	_label(get_node("Shop"), "SHOP", 5.4)
+	_label(get_node("Warehouse"), "SITE", 8.2)
+	_forklift(Vector3(12, 0, 38))
+
+
+func _ground() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Ground"
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(140, 140)
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _paint(_GRASS)
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	body.add_child(mesh_instance)
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(140, 2, 140)
+	shape_node.shape = shape
+	shape_node.position.y = -1.0
+	body.add_child(shape_node)
+	add_child(body)
+
+
+func _flat(node_name: String, pos: Vector3, footprint: Vector2, color: Color) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(footprint.x, 0.04, footprint.y)
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _paint(color)
+	mesh_instance.position = Vector3(pos.x, 0.02, pos.z)
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mesh_instance)
+
+
+func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, roof: Color) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.set_meta("half_xz", Vector2(size.x * 0.5, size.z * 0.5))
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _paint(color)
+	mesh_instance.position.y = size.y * 0.5
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	body.add_child(mesh_instance)
+	if roof.a > 0.0:
+		var roof_mesh := MeshInstance3D.new()
+		var roof_box := BoxMesh.new()
+		roof_box.size = Vector3(size.x * 0.94, 0.4, size.z * 0.94)
+		roof_mesh.mesh = roof_box
+		roof_mesh.material_override = _paint(roof)
+		roof_mesh.position.y = size.y + 0.18
+		roof_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		body.add_child(roof_mesh)
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	shape_node.shape = shape
+	shape_node.position.y = size.y * 0.5
+	body.add_child(shape_node)
+	add_child(body)
+	return body
+
+
+func _forklift(pos: Vector3) -> void:
+	var size := Vector3(1.15, 1.9, 2.35)
+	var body := _solid("Forklift", pos, size, Color(0.95, 0.72, 0.15), Color(0, 0, 0, 0))
+	_child_box(body, Vector3(0, 1.45, -size.z * 0.42), Vector3(0.14, 1.35, 0.14), Color(0.28, 0.28, 0.3))
+	_child_box(body, Vector3(-0.28, 0.2, -size.z * 0.5 - 0.5), Vector3(0.1, 0.06, 1.25), Color(0.62, 0.64, 0.66))
+	_child_box(body, Vector3(0.28, 0.2, -size.z * 0.5 - 0.5), Vector3(0.1, 0.06, 1.25), Color(0.62, 0.64, 0.66))
+	_label(body, "FORKLIFT", size.y + 0.7)
+
+
+func _child_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _paint(color)
+	mesh_instance.position = pos
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	parent.add_child(mesh_instance)
+
+
+func _label(parent: Node3D, text: String, height: float) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 56
+	label.pixel_size = 0.012
+	label.position = Vector3(0, height, 0)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.outline_size = 8
+	label.modulate = Color(0.98, 0.96, 0.88)
+	label.outline_modulate = Color(0.12, 0.09, 0.07)
+	parent.add_child(label)
+
+
+func _paint(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 1.0
+	mat.metallic = 0.0
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	return mat

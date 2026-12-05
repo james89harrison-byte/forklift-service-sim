@@ -14,8 +14,8 @@ Run your own forklift repair business from the seat of an F-750 service truck wi
 6. **End of day:** restock parts, buy upgrades. Weekly bills are due on Friday.
 
 ## Controls
-- **On foot:** WASD to move, mouse to look, Shift to run, E to interact or pick up, Q to drop, Tab for the tablet (job board, map, money), 1–4 for the tool hotbar.
-- **Truck:** W/S throttle and brake, A/D steer, Space for the parking brake, F to enter or exit, H for the horn.
+- **On foot:** WASD to move, mouse to look, Shift to run, Space to jump, E to interact or pick up, Q to drop, Tab for the tablet (job board, map, money), 1–4 for the tool hotbar.
+- **Truck:** W/S throttle and brake, A/D steer, Space toggles the parking brake, F to enter or exit, H for the horn.
 - **Crane:** with the remote out, Q/E slew, R/F boom up/down, Z/X extend, C/V hook up/down, G to hook or unhook.
 - **Gamepad:** full support from milestone 4 through Godot's input map (sticks for move and look, triggers for throttle and brake, crane mapped to sticks and bumpers).
 

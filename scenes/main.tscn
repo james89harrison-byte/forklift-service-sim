@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://y637f87jy20m"]
 
-[ext_resource type="Script" uid="uid://djtgjsa8t4k32" path="res://scripts/main.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://djtgjsa8t4k32" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://dvrsv11wijqb8" path="res://scripts/city_block.gd" id="2_city"]
+[ext_resource type="PackedScene" uid="uid://b7n4kpl8w2q1a" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://d4r8vn2k6m0qx" path="res://scenes/truck.tscn" id="4_truck"]
+[ext_resource type="Script" uid="uid://e62b0u3efmlu" path="res://scripts/hud.gd" id="5_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0wfyh"]
 sky_top_color = Color(0.33, 0.56, 0.86, 1)
@@ -23,26 +27,63 @@ fog_sky_affect = 0.15
 sdfgi_enabled = false
 volumetric_fog_enabled = false
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbgi4"]
-albedo_color = Color(0.34, 0.46, 0.28, 1)
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_tefeu"]
-size = Vector2(128, 128)
-
-[node name="Main" type="Node3D" unique_id=184731447]
-script = ExtResource("1_o5qli")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=259131023]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_jyhfs")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1250350846]
+[node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 48.0
+directional_shadow_blend_splits = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.0
 
-[node name="Ground" type="MeshInstance3D" parent="." unique_id=1808193907]
-material_override = SubResource("StandardMaterial3D_tbgi4")
-mesh = SubResource("PlaneMesh_tefeu")
+[node name="CityBlock" type="Node3D" parent="."]
+script = ExtResource("2_city")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1228098690]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 7, 16)
-current = true
+[node name="TruckSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.5, -46)
+gizmo_extents = 1.0
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Truck" parent="." instance=ExtResource("4_truck")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
+
+[node name="HintLabel" type="Label" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -96.0
+offset_right = 520.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.06, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "F: Enter truck"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FpsLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 220.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.06, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "FPS"
+mouse_filter = 2

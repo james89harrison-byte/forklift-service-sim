@@ -1,0 +1,90 @@
+extends CharacterBody3D
+## Third-person on-foot movement. The truck owns driving.
+
+@export var walk_speed := 4.5
+@export var run_speed := 7.8
+@export var acceleration := 32.0
+@export var deceleration := 40.0
+@export var jump_velocity := 5.0
+@export var gravity := 9.8
+
+var driving := false
+
+var _jump_queued := false
+
+@onready var _body: Node3D = $Body
+@onready var _collision: CollisionShape3D = $CollisionShape3D
+@onready var _camera: OrbitCamera = $CameraPivot
+
+
+func _ready() -> void:
+	add_to_group("player")
+	_camera.exclude_rid(get_rid())
+	floor_snap_length = 0.25
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("enter_exit"):
+		try_toggle_vehicle()
+		get_viewport().set_input_as_handled()
+		return
+	if driving:
+		return
+	if event.is_action_pressed("jump"):
+		_jump_queued = true
+
+
+func _physics_process(delta: float) -> void:
+	var wish := _wish_direction() * (run_speed if Input.is_action_pressed("run") else walk_speed)
+	var rate := acceleration if wish.length_squared() > 0.01 else deceleration
+	velocity.x = move_toward(velocity.x, wish.x, rate * delta)
+	velocity.z = move_toward(velocity.z, wish.z, rate * delta)
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	elif _jump_queued:
+		velocity.y = jump_velocity
+	_jump_queued = false
+	if wish.length_squared() > 0.05:
+		var facing := global_position + wish
+		_body.look_at(Vector3(facing.x, _body.global_position.y, facing.z), Vector3.UP)
+	move_and_slide()
+
+
+func try_toggle_vehicle() -> bool:
+	var truck = get_tree().get_first_node_in_group("truck")
+	if truck == null:
+		return false
+	if driving:
+		truck.exit_vehicle(self)
+		return true
+	if truck.is_near_door(global_position):
+		truck.enter_vehicle(self)
+		return true
+	return false
+
+
+func set_boarded(boarded: bool) -> void:
+	driving = boarded
+	visible = not boarded
+	_collision.disabled = boarded
+	set_physics_process(not boarded)
+	velocity = Vector3.ZERO
+	_camera.set_active(not boarded)
+
+
+func _wish_direction() -> Vector3:
+	var input_dir := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+	var basis := _camera.global_transform.basis
+	var forward := -basis.z
+	forward.y = 0.0
+	var right := basis.x
+	right.y = 0.0
+	if forward.length_squared() < 0.0001:
+		forward = Vector3(basis.x.z, 0.0, -basis.x.x)
+	else:
+		forward = forward.normalized()
+	if right.length_squared() < 0.0001:
+		right = Vector3.RIGHT
+	else:
+		right = right.normalized()
+	return right * input_dir.x + forward * input_dir.y
