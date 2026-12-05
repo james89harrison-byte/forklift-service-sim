@@ -1,0 +1,55 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.7.2
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot
+          key: godot-4.7.2-stable-linux-x86_64
+
+      - name: Packages for xvfb capture
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb \
+            libgl1-mesa-dri \
+            libxcursor1 \
+            libxinerama1 \
+            libxrandr2 \
+            libxi6 \
+            libxrender1 \
+            libfontconfig1 \
+            unzip \
+            ca-certificates \
+            curl
+
+      - name: Verify
+        run: bash tools/verify.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
