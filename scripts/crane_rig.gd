@@ -147,11 +147,12 @@ func _physics_process(delta: float) -> void:
 	outrigger.position = stowed_leg.lerp(Vector3(-1.25, -2.05, 0.2), deploy)
 	if not active:
 		return
+	# Station faces the stowed boom (+Z). Operator left is truck +X, so left slew is +yaw.
 	var slew := 0.0
 	if Input.is_action_pressed("crane_slew_left"):
-		slew -= 1.0
-	if Input.is_action_pressed("crane_slew_right"):
 		slew += 1.0
+	if Input.is_action_pressed("crane_slew_right"):
+		slew -= 1.0
 	turret.rotation.y += slew * SLEW_SPEED * delta
 	var boom_dir := 0.0
 	if Input.is_action_pressed("crane_boom_up"):

@@ -85,6 +85,7 @@ func _run(main: Node) -> void:
 	for _i in 40:
 		await physics_frame
 	_check(crane.outrigger.position.distance_to(stowed_leg) > 0.45, "outriggers deploy on enter")
+	await _assert_crane_axes(crane, service)
 
 	var old_lift: Vector3 = forklift.old_battery.get_node("Lift").global_position
 	_check(await _steer(crane, old_lift, 0.4), "hook reaches the old battery (%s)" % _hook_debug(crane, old_lift))
@@ -259,6 +260,41 @@ func _set_times(jobs, crane_minutes: float) -> void:
 	jobs.crane_minutes = crane_minutes
 
 
+func _assert_crane_axes(crane, service) -> void:
+	# Operator stands at the station facing the stowed boom, which points truck +Z. Left is truck +X.
+	var left: Vector3 = service.global_basis.x
+	left.y = 0.0
+	left = left.normalized()
+	var tip_before: Vector3 = crane.tip_global()
+	Input.action_press("crane_slew_left")
+	for _i in 30:
+		await physics_frame
+	Input.action_release("crane_slew_left")
+	var slew_move: Vector3 = crane.tip_global() - tip_before
+	_check(slew_move.dot(left) > 0.3, "A slews the boom tip to the operator's left (%s m)" % snapped(slew_move.dot(left), 0.01))
+
+	var reach_before: float = crane.tip_global().distance_to(crane.boom_pivot.global_position)
+	var extension_before: float = crane.extension
+	Input.action_press("crane_extend")
+	for _i in 20:
+		await physics_frame
+	Input.action_release("crane_extend")
+	var reach_after: float = crane.tip_global().distance_to(crane.boom_pivot.global_position)
+	_check(crane.extension > extension_before + 0.15, "Z extends the boom")
+	_check(reach_after > reach_before + 0.15, "Z increases boom length")
+
+	var drop_before: float = crane.cable
+	var hook_y: float = crane.hook_global().y
+	Input.action_press("crane_hook_down")
+	for _i in 24:
+		await physics_frame
+	Input.action_release("crane_hook_down")
+	for _i in 12:
+		await physics_frame
+	_check(crane.cable > drop_before + 0.25, "R increases hook drop")
+	_check(crane.hook_global().y < hook_y - 0.15, "R lowers the hook")
+
+
 func _park_crane(service, forklift) -> void:
 	var battery: Vector3 = forklift.old_battery.global_position
 	var pivot_local := Vector3(-0.78, 2.98, -2.80)
@@ -315,7 +351,7 @@ func _steer_actions(crane, target: Vector3) -> Array:
 	var side := aim.cross(to).y
 	var align := aim.normalized().dot(to.normalized())
 	if align < 0.999:
-		return ["crane_slew_right"] if side > 0.0 else ["crane_slew_left"]
+		return ["crane_slew_left"] if side > 0.0 else ["crane_slew_right"]
 	var reach := aim.length()
 	var dist := to.length()
 	if dist > reach + 0.08:
@@ -326,7 +362,7 @@ func _steer_actions(crane, target: Vector3) -> Array:
 		if crane.boom_pivot.rotation.x > deg_to_rad(-76.0):
 			return ["crane_boom_up"]
 		return ["crane_retract"]
-	return ["crane_slew_right"] if side > 0.0 else ["crane_slew_left"]
+	return ["crane_slew_left"] if side > 0.0 else ["crane_slew_right"]
 
 
 func _winch(hook: Vector3, target: Vector3) -> Array:
