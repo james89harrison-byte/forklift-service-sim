@@ -91,6 +91,9 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `tests/milestone1_test.gd` | Headless enter/exit and driving check |
 | `tests/milestone2_test.gd` | Headless repair loop and crane check |
 | `assets/CREDITS.md` | CC0 attributions (the credits log named in the design doc) |
+| `audio/` | CC0 sound files (ogg) |
+| `audio/default_bus_layout.tres` | Master, Music, SFX, Ambience, and UI buses |
+| `scripts/audio/` | AudioManager plus the rigs it attaches to the player, trucks, crane, and job loop |
 | `DESIGN.md` | One-page design |
 
 ## Input map
@@ -116,7 +119,7 @@ The same physical keys are on more than one action when the design uses them in 
 | `steer_right` | Truck | D |
 | `parking_brake` | Truck | Space, toggles. Also applied when you exit |
 | `enter_exit` | Truck | F, near the driver's door of a truck you own, or from the seat |
-| `horn` | Truck | H (flashes HONK on the hint) |
+| `horn` | Truck | H. Pickup horn or the F-750 air horn, and HONK on the hint |
 | `crane_slew_left` / `crane_slew_right` | Crane | A / D |
 | `crane_boom_up` / `crane_boom_down` | Crane | W / S |
 | `crane_extend` / `crane_retract` | Crane | X / Z |
@@ -146,6 +149,18 @@ The same Truck node also has the rigid-body values `mass` (4500 kg), `linear_dam
 Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. The Main node copies those into `labor_rate`, `service_call_fee`, and `travel_rate` at start. An override above 0 on Main replaces one of them. There is no rates screen until Milestone 3. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md).
 
 `PlayerSpawn`, `PickupSpawn`, and `ServiceSpawn` in `scenes/main.tscn` place the player and the two listings. The storage unit and the FOR SALE pad stay where `scripts/city_block.gd` puts them. Wheel hardpoints are the Wheel nodes. The nose is +Z. Facing that way, the driver sits on +X and the passenger side is -X. The F-750 crane is the `Crane` node (Turret yaw, BoomPivot lift).
+
+## What to test
+
+Headphones on. The city bed (birds, distant traffic) starts with the scene. Walk off the grass onto a road or the pads and the footsteps change. Buy the pickup, press **F**, and the door opens and shuts. The gas engine idles, then rises with the throttle and with speed. **H** is the pickup horn. Press **F8**, get in the F-750, and the engine is a lower diesel. Its horn is the air horn. Braking at speed, and toggling the parking brake with **Space**, hiss. **F** out plays the door again.
+
+At the job board, opening it clicks. Accepting a job plays a short confirm. A wrong fault, or buying a truck you cannot afford, plays the error. On a hose job, the leak check hisses. Removing the old part and taking the new one are a ratchet. Installing it is an impact gun. **Test run** cranks, then the forklift catches, and the invoice plays a cash-register sting (bell and coins).
+
+On the crane, the outriggers whine on the way down and clack when they lock. Slewing or booming keeps the hydraulic whine going. **R** / **F** run the winch. **G** clanks the hook. The new battery thunks when it seats in the compartment.
+
+Volumes are linear 0–1 in `user://audio.cfg` under `volume`: `master`, `music`, `sfx`, `ambience`, `ui`. The file is written the first time you play, if it is missing. Music is a bus with nothing on it. There is no slider screen. Esc still only frees or captures the mouse.
+
+The headless checks below still have to pass. They stay silent, because the dummy audio driver leaks playback objects if anything is actually mixed, and they must not print script errors. A normal Godot window plays the sounds.
 
 ## Headless check
 
