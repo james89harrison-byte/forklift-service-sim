@@ -111,7 +111,7 @@ The same Truck node also has the rigid-body values `mass` (4500 kg), `linear_dam
 
 Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. The Main node copies those into `labor_rate`, `service_call_fee`, and `travel_rate` at start. An override above 0 on Main replaces one of them. There is no rates screen until Milestone 3. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md).
 
-`PlayerSpawn`, `PickupSpawn`, and `ServiceSpawn` in `scenes/main.tscn` place the player and the two listings. The storage unit and the FOR SALE pad stay where `scripts/city_block.gd` puts them. Wheel hardpoints are the Wheel nodes; +Z is the front of each vehicle and +X is the passenger side. The F-750 crane is the `Crane` node (Turret yaw, BoomPivot lift).
+`PlayerSpawn`, `PickupSpawn`, and `ServiceSpawn` in `scenes/main.tscn` place the player and the two listings. The storage unit and the FOR SALE pad stay where `scripts/city_block.gd` puts them. Wheel hardpoints are the Wheel nodes. The nose is +Z. Facing that way, the driver sits on +X and the passenger side is -X. The F-750 crane is the `Crane` node (Turret yaw, BoomPivot lift).
 
 ## Headless check
 

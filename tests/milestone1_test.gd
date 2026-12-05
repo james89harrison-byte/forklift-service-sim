@@ -42,12 +42,18 @@ func _run(main) -> void:
 	_check(main.cash == Economy.STARTING_CASH, "player starts with catalog savings")
 	_check(not pickup.owned and not service.owned, "neither truck is owned")
 	_check(pickup.listing_price() == Economy.PICKUP_PRICE and service.listing_price() == Economy.USED_SERVICE_TRUCK_PRICE, "listings use the catalog")
+	var drive_forward := service.global_basis.z
+	var drive_right := drive_forward.cross(Vector3.UP)
 	var crane := service.get_node("Crane") as Node3D
-	_check(crane.position.x > 0.4, "crane is on the passenger side (+X)")
-	_check(crane.position.z < -2.0, "crane is at the rear of the body")
+	var crane_offset: Vector3 = crane.global_position - service.global_position
+	_check(crane_offset.dot(drive_right) > 0.3, "crane is on the truck's right (dot %s)" % snapped(crane_offset.dot(drive_right), 0.01))
+	_check(crane_offset.dot(drive_forward) < -1.0, "crane is behind the cab (dot %s)" % snapped(crane_offset.dot(drive_forward), 0.01))
+	var outrigger := service.get_node("Crane/Outrigger") as Node3D
+	var leg_offset: Vector3 = outrigger.global_position - service.global_position
+	_check(leg_offset.dot(drive_right) > 0.3, "outrigger is on the truck's right")
 	_check(service.get_node("Crane/Turret") != null and service.get_node("Crane/Turret/BoomPivot") != null, "crane has turret and boom pivots")
 	var boom := service.get_node("Crane/Turret/BoomPivot/Boom") as Node3D
-	_check(boom.position.z > 1.0, "stowed boom points forward")
+	_check((boom.global_position - crane.global_position).dot(drive_forward) > 0.5, "stowed boom points forward")
 	_check(service.get_node_or_null("Crane/Turret/BoomPivot/Hook") != null, "boom has a hook")
 	_check(service.get_node_or_null("WorkbenchBumper") != null, "rear workbench bumper exists")
 
@@ -125,16 +131,8 @@ func _run(main) -> void:
 	_check(up_min > 0.8, "pickup stays upright while accelerating (up %s)" % snapped(up_min, 0.01))
 	_check(pickup.global_position.y > -0.5 and pickup.global_position.y < 2.5, "pickup stays on the ground")
 
-	var yaw_before := pickup.rotation.y
-	_hold("steer_left")
-	for _i in 75:
-		await physics_frame
-		up_min = minf(up_min, pickup.global_basis.y.dot(Vector3.UP))
-	_unhold("steer_left")
-	_unhold("throttle")
-	var yaw_delta := wrapf(pickup.rotation.y - yaw_before, -PI, PI)
-	_check(yaw_delta < -0.15, "A steers the pickup left (yaw %s)" % snapped(yaw_delta, 0.01))
-	_check(up_min > 0.75, "truck stays upright in the turn")
+	await _assert_steers_left(pickup, "Pickup")
+	_check(pickup.global_basis.y.dot(Vector3.UP) > 0.75, "pickup stays upright in the turn")
 
 	_tap("horn")
 	for _i in 3:
@@ -166,6 +164,7 @@ func _run(main) -> void:
 	_tap("enter_exit")
 	await physics_frame
 	_check(service.occupied, "debug drive lets you enter the F-750")
+	await _assert_steers_left(service, "F-750")
 	_tap("enter_exit")
 	await physics_frame
 	_check(not service.occupied, "F exits the debug drive")
@@ -200,6 +199,26 @@ func _run(main) -> void:
 	else:
 		print("MILESTONE1_OK")
 		quit(0)
+
+
+func _assert_steers_left(vehicle, label: String) -> void:
+	if vehicle.parking_brake:
+		_tap("parking_brake")
+		await physics_frame
+	var forward: Vector3 = vehicle.global_basis.z
+	var left := -forward.cross(Vector3.UP)
+	var origin: Vector3 = vehicle.global_position
+	var yaw_before: float = vehicle.rotation.y
+	_hold("throttle")
+	_hold("steer_left")
+	for _i in 80:
+		await physics_frame
+	_unhold("steer_left")
+	_unhold("throttle")
+	var yaw_delta := wrapf(vehicle.rotation.y - yaw_before, -PI, PI)
+	var side: float = (vehicle.global_position - origin).dot(left)
+	_check(yaw_delta > 0.12, "%s steer-left yaws counterclockwise (%s)" % [label, snapped(yaw_delta, 0.01)])
+	_check(side > 0.2, "%s steer-left displaces left (%s m)" % [label, snapped(side, 0.01)])
 
 
 func _check_camera_clip(player: CharacterBody3D, office: Node3D) -> void:

@@ -1,7 +1,8 @@
 extends VehicleBody3D
 ## Shared driver for the pickup and the F-750.
-## Local +Z is forward (VehicleBody3D MODEL_FRONT). Local +X is the passenger side
-## (US curbside) when the truck is facing forward. The driver door stays on -X.
+## These vehicles drive toward local +Z (VehicleBody3D MODEL_FRONT), not Godot's -Z.
+## Facing that way, local +X is the driver's side. The passenger side is -X.
+## Positive steering yaws toward +X, a left turn, so A is applied as positive steer.
 
 signal horned
 
@@ -88,7 +89,8 @@ func _physics_process(delta: float) -> void:
 		brake = parking_brake_force if parking_brake else 0.0
 		return
 
-	var steer_target := Input.get_axis("steer_left", "steer_right") * _steer_limit(forward_speed)
+	# A is the negative axis. Positive steering yaws left, toward +X, so flip the sign.
+	var steer_target := -Input.get_axis("steer_left", "steer_right") * _steer_limit(forward_speed)
 	steering = move_toward(steering, steer_target, deg_to_rad(steer_speed) * delta)
 	if parking_brake:
 		engine_force = 0.0
@@ -254,30 +256,30 @@ func _build_service_truck() -> void:
 	_box(Vector3(0, 1.68, 1.85), Vector3(2.15, 1.45, 1.85), cab)
 	_box(Vector3(0, 1.12, 3.15), Vector3(2.0, 0.62, 1.35), cab)
 	_box(Vector3(0, 1.95, 2.72), Vector3(1.9, 0.62, 0.08), Color(0.50, 0.72, 0.84))
-	_box(Vector3(-1.12, 1.55, 1.8), Vector3(0.08, 1.05, 0.95), Color(0.72, 0.70, 0.64))
-	_box(Vector3(-1.28, 0.72, 1.8), Vector3(0.32, 0.08, 1.15), chassis)
+	_box(Vector3(1.12, 1.55, 1.8), Vector3(0.08, 1.05, 0.95), Color(0.72, 0.70, 0.64))
+	_box(Vector3(1.28, 0.72, 1.8), Vector3(0.32, 0.08, 1.15), chassis)
 	_box(Vector3(0, 1.5, -1.35), Vector3(2.3, 1.25, 3.15), service)
 	_box(Vector3(-1.18, 1.45, -0.85), Vector3(0.08, 0.72, 1.15), compartment)
 	_box(Vector3(-1.18, 1.45, -2.15), Vector3(0.08, 0.72, 1.15), compartment)
-	_box(Vector3(1.18, 1.45, -0.7), Vector3(0.08, 0.72, 1.35), compartment)
-	# Rear-most curbside compartment. The crane sits on this corner.
-	_box(Vector3(0.72, 2.2, -2.75), Vector3(1.05, 0.16, 1.1), Color(0.45, 0.48, 0.52))
+	_box(Vector3(-1.18, 1.45, -0.7), Vector3(0.08, 0.72, 1.35), compartment)
+	_box(Vector3(1.18, 1.45, -1.2), Vector3(0.08, 0.72, 1.15), compartment)
+	# Rear-most curbside compartment. Passenger side is -X when the nose points +Z.
+	_box(Vector3(-0.72, 2.2, -2.75), Vector3(1.05, 0.16, 1.1), Color(0.45, 0.48, 0.52))
 	_box(Vector3(0, 0.68, 3.78), Vector3(2.25, 0.32, 0.28), chassis)
 	_box(Vector3(0, 0.78, -3.55), Vector3(2.35, 0.55, 0.62), chassis, "WorkbenchBumper")
 	_box(Vector3(0, 1.02, -3.55), Vector3(2.1, 0.08, 0.5), Color(0.35, 0.36, 0.38))
 	_box(Vector3(0, 1.05, 3.9), Vector3(1.35, 0.38, 0.08), Color(0.22, 0.22, 0.24))
 	_box(Vector3(-0.55, 0.78, 3.9), Vector3(0.28, 0.18, 0.08), Color(0.95, 0.86, 0.35))
 	_box(Vector3(0.55, 0.78, 3.9), Vector3(0.28, 0.18, 0.08), Color(0.95, 0.86, 0.35))
-	_box(Vector3(0.82, 2.32, 0.15), Vector3(0.34, 0.14, 0.4), Color(0.3, 0.32, 0.34), "BoomRest")
+	_box(Vector3(-0.82, 2.32, 0.15), Vector3(0.34, 0.14, 0.4), Color(0.3, 0.32, 0.34), "BoomRest")
 	_build_crane()
 
 
 func _build_crane() -> void:
-	# Stowed curbside-rear package: turret on the rear passenger corner, boom
-	# horizontal and pointing forward (+Z) along the right compartments.
+	# Stowed curbside-rear package. Passenger side is -X. Boom points forward (+Z).
 	var crane := Node3D.new()
 	crane.name = "Crane"
-	crane.position = Vector3(0.78, 2.28, -2.85)
+	crane.position = Vector3(-0.78, 2.28, -2.85)
 	add_child(crane)
 
 	var turret := Node3D.new()
@@ -296,7 +298,7 @@ func _build_crane() -> void:
 	_part(boom_pivot, "Boom", Vector3(0, 0.06, boom_length * 0.5), Vector3(0.2, 0.14, boom_length), Color(0.78, 0.58, 0.12))
 	_part(boom_pivot, "Hook", Vector3(0, -0.24, boom_length - 0.08), Vector3(0.1, 0.32, 0.1), Color(0.2, 0.2, 0.22))
 
-	_part(crane, "Outrigger", Vector3(0.42, -0.85, 0.0), Vector3(0.12, 1.55, 0.14), Color(0.25, 0.25, 0.27))
+	_part(crane, "Outrigger", Vector3(-0.42, -0.85, 0.0), Vector3(0.12, 1.55, 0.14), Color(0.25, 0.25, 0.27))
 
 
 func _build_pickup() -> void:
@@ -308,8 +310,8 @@ func _build_pickup() -> void:
 	_box(Vector3(0, 1.28, 1.25), Vector3(1.8, 1.15, 1.55), cab)
 	_box(Vector3(0, 0.95, 2.35), Vector3(1.7, 0.48, 1.05), Color(0.48, 0.5, 0.4))
 	_box(Vector3(0, 1.55, 2.05), Vector3(1.55, 0.42, 0.08), Color(0.55, 0.62, 0.6))
-	_box(Vector3(-0.92, 1.2, 1.2), Vector3(0.06, 0.7, 0.7), Color(0.5, 0.48, 0.4))
-	_box(Vector3(-0.96, 1.05, 1.35), Vector3(0.08, 0.28, 0.36), rust)
+	_box(Vector3(0.92, 1.2, 1.2), Vector3(0.06, 0.7, 0.7), Color(0.5, 0.48, 0.4))
+	_box(Vector3(0.96, 1.05, 1.35), Vector3(0.08, 0.28, 0.36), rust)
 	# Dented bed: the box sits a little low and proud of the rail.
 	_box(Vector3(0, 0.88, -0.85), Vector3(1.85, 0.48, 2.15), bed)
 	_box(Vector3(0.96, 1.05, -0.7), Vector3(0.1, 0.22, 0.7), bed)
