@@ -57,6 +57,23 @@ The clock in the top-left runs at one in-game minute per real second while you a
 11. Hook the old battery (the blue one on the forklift), set it on the ground, then hook the green battery off the pallet and lower it into the compartment. It snaps in when it is close and moving slowly. **Esc** out, then **E** at the forklift to test-run.
 12. The invoice lists the service call, labor (diagnosis plus repair, billed in 0.25 hour steps), travel, $20 field supplies, the part at its tiered price, and a crane line at $40/hr if you used the crane. Cash goes up by the total minus the parts cost. Press **E** or **Esc** to close it. The forklift resets and the board has new jobs.
 
+## Run the office
+
+The date and clock sit in the top-left. A day runs from 8:00 AM to 6:00 PM. Press **E** at the cot beside the storage unit to sleep sooner. At 6:00 PM the day ends on its own.
+
+You already own a basic hand tool set. The orange **TOOLS** truck west of the unit, and **Tab** at the job desk, open the same book:
+
+- **1 / 2** change labor by $5, **3 / 4** the service call, **5 / 6** travel. The page shows what established shops charge.
+- The month lists income, expenses, and profit. Rent is $200 on the last night. Insurance ($250) and the phone ($80) start once you own the F-750. Fuel is charged when the day ends.
+- **7 / 8 / 9** buy a hose, a starter, or a battery for the truck. If a job's part is not on the truck, it says **Waiting on Parts**. Buy it, go back, and the invoice adds another service call. A delivered battery's cost is on the invoice.
+- **N** buys the next tool you do not own (multimeter, gauge, torque wrench, impact gun, code reader). **M G T I C** buy one of those by name. Save up for them the same way you save for the truck.
+- **Y** saves and **U** loads the one slot (cash, day, trucks, stock, rates, customers, reputation, tools).
+- At $150,000 the HUD says **Buy the open lot**. **E** at the open-lot sign, or **B** on this page, buys it and ends Chapter 1.
+
+Cash below zero is a warning on the HUD. Still negative after 30 in-game days, the game ends.
+
+Some board lines say **Lost to** a rival shop. A sharp rate jump draws a complaint, and a customer can leave.
+
 ## Target hardware
 
 - CPU: Ryzen 5 3600
@@ -87,10 +104,12 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `scripts/hud.gd` | Cash, clock, job line, hints, and FPS counter |
 | `scripts/job_loop.gd` | Job board, diagnosis, swap steps, invoice |
 | `scripts/repair/` | Part tree, tools, diagnosis readings, repair view |
+| `scripts/business/` | Calendar, bills, rates, customers, rivals, parts counter, tool truck, save |
 | `data/jobs/` | Job cards: symptoms, bad parts, weights |
 | `data/parts/` | Forklift systems, assemblies, bolts, fluids |
 | `data/tools/` | Tool names. Prices stay in `scripts/economy.gd` |
 | `docs/REPAIR.md` | Node names and the repair rules |
+| `scenes/ui/office_screen.tscn` | Rates, ledger, parts, and tool catalog |
 | `tests/repair_test.gd` | Headless part-tree check. Prints `REPAIR_OK` |
 | `scripts/forklift_unit.gd` | The SITE forklift, batteries, and job marker |
 | `scripts/crane_rig.gd` | Crane slew, boom, winch, and hook |
@@ -111,9 +130,9 @@ The same physical keys are on more than one action when the design uses them in 
 | `move_right` | On foot | D |
 | `run` | On foot | Shift |
 | `jump` | On foot | Space |
-| `interact` | On foot | E. Buy a truck, open the job board, diagnose, or swap a part |
+| `interact` | On foot | E. Buy a truck, open the job board, diagnose, swap a part, sleep, or shop |
 | `drop` | On foot | Q |
-| `tablet` | On foot | Tab |
+| `tablet` | On foot | Tab, at the job desk. Rates, ledger, parts, and tools |
 | `tool_1` … `tool_4` | On foot | 1–4 |
 | `look_left`, `look_right`, `look_up`, `look_down` | On foot | Unbound. Milestone 1 reads relative mouse motion. Milestone 4 binds the right stick here. |
 | `throttle` | Truck | W |
@@ -149,7 +168,7 @@ The same Truck node also has the rigid-body values `mass` (4500 kg), `linear_dam
 
 **Truck → CameraPivot**: `mouse_sensitivity`, pitch limits, `recenter`, `recenter_yaw_degrees`, `recenter_pitch_degrees`, `recenter_speed`. Set `recenter_speed` to 0 to keep the orbit where you leave it.
 
-Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. The Main node copies those into `labor_rate`, `service_call_fee`, and `travel_rate` at start. An override above 0 on Main replaces one of them. There is no rates screen until Milestone 3. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md).
+Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. Change them on the job-desk laptop. The page also shows what established shops charge. An override above 0 on Main replaces a starting rate. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md). Tool names are in `data/tools/tools.json`. The dollar amounts are `Economy.tool_price`.
 
 `PlayerSpawn`, `PickupSpawn`, and `ServiceSpawn` in `scenes/main.tscn` place the player and the two listings. The storage unit and the FOR SALE pad stay where `scripts/city_block.gd` puts them. Wheel hardpoints are the Wheel nodes. The nose is +Z. Facing that way, the driver sits on +X and the passenger side is -X. The F-750 crane is the `Crane` node (Turret yaw, BoomPivot lift).
 
@@ -163,6 +182,7 @@ godot --headless --path . --quit-after 120
 godot --headless --path . --script res://tests/milestone1_test.gd
 godot --headless --path . --script res://tests/milestone2_test.gd
 godot --headless --path . --script res://tests/repair_test.gd
+godot --headless --path . --script res://tests/milestone3_test.gd
 ```
 
 The first test spawns the block, walks, jumps, buys the pickup, drives, steers, and checks the crane side. It prints `MILESTONE1_OK`.
@@ -171,4 +191,6 @@ The second test accepts each job, diagnoses it, swaps the part, and checks the i
 
 The repair test walks the part tree: covers and bolts in order, tools you have not bought, each diagnosis reading, a two-fault job, a comeback, cleaning a screen, and labor minutes on the invoice. It prints `REPAIR_OK`.
 
-On a job, press **R** for that view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs.
+The business test checks month-end bills, rate changes, rival scoring, complaints, waiting on parts, buying a tool, and the save slot. It prints `MILESTONE3_OK`.
+
+On a job, press **R** for the part-tree view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool truck.

@@ -66,7 +66,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_highlight()
-	if panel != null:
+	if panel != null or _office_screen_open():
 		return
 	clock_minutes += delta
 	if active.is_empty() or phase == "none" or phase == "invoice":
@@ -148,7 +148,7 @@ func accept_index(index: int) -> bool:
 func run_check(check_id: String) -> String:
 	if phase != "diagnose":
 		return ""
-	var text := str(FINDINGS[str(active["fault"])][check_id])
+	var text := _finding(str(active["fault"]), check_id)
 	if not findings.has(check_id):
 		findings[check_id] = text
 		diagnosis_minutes += CHECK_MINUTES
@@ -184,6 +184,22 @@ func try_interact(player: Node3D) -> bool:
 		return true
 	if _near_station(player):
 		return _enter_crane(player)
+	if phase == "waiting_parts":
+		if removed and carrying == "" and _near_bin(player) and int(stock.get(str(active.get("part", "")), 0)) > 0:
+			phase = "repair"
+			return _grab()
+		_say("Waiting on Parts. Buy the %s. The return visit is another service call." % str(active.get("part", "part")))
+		return true
+	if bool(active.get("inspect_only", false)):
+		if (phase == "travel" or phase == "diagnose") and _near_forklift(player):
+			phase = "repair"
+			if diagnosis_minutes <= 0.0:
+				diagnosis_minutes = 90.0
+				clock_minutes += 90.0
+			_say("PM inspection. Press E again to sign off.")
+			return true
+		if phase == "repair" and _near_forklift(player):
+			return _finish()
 	if phase == "repair" and not bool(active["needs_crane"]):
 		if not removed and _near_work(player):
 			removed = true
@@ -273,6 +289,14 @@ func hint_for(player: Node3D) -> String:
 		return "needs a crane truck"
 	if _near_terminal(player) and (active.is_empty() or phase == "none"):
 		return "E: Job board"
+	if phase == "waiting_parts":
+		return "Waiting on Parts. Order it at the parts counter."
+	if bool(active.get("inspect_only", false)) and phase == "repair":
+		return "E: Sign off the PM"
+	if bool(active.get("inspect_only", false)) and (phase == "travel" or phase == "diagnose"):
+		if _near_forklift(player):
+			return "E: Start the PM inspection"
+		return "Drive to the SITE marker"
 	if phase == "repair" and not bool(active.get("needs_crane", false)):
 		if not removed:
 			return "E: Remove the old part"
@@ -299,6 +323,7 @@ func _finish() -> bool:
 		return false
 	paid = true
 	var wallet = get_tree().get_first_node_in_group("wallet")
+	var visits := int(active.get("return_visits", 0))
 	last_invoice = Economy.quote(
 		diagnosis_minutes,
 		repair_minutes,
@@ -307,10 +332,15 @@ func _finish() -> bool:
 		float(active["part_cost"]),
 		int(wallet.labor_rate),
 		int(wallet.service_call_fee),
-		int(wallet.travel_rate)
+		int(wallet.travel_rate),
+		false,
+		visits
 	)
 	wallet.cash += int(last_invoice["profit"])
 	phase = "invoice"
+	var business := get_tree().get_first_node_in_group("business")
+	if business != null and business.has_method("on_invoice"):
+		business.on_invoice(last_invoice, active)
 	_show_invoice()
 	return true
 
@@ -328,7 +358,7 @@ func note_session(result: Dictionary) -> void:
 func _repair_ready() -> bool:
 	if active.is_empty():
 		return false
-	if session_done:
+	if session_done or bool(active.get("inspect_only", false)):
 		return true
 	if bool(active["needs_crane"]):
 		var forklift = _forklift()
@@ -339,6 +369,9 @@ func _repair_ready() -> bool:
 func _grab() -> bool:
 	var part := str(active["part"])
 	if int(stock.get(part, 0)) <= 0:
+		var business := get_tree().get_first_node_in_group("business")
+		if business != null and business.has_method("on_missing_part"):
+			return business.on_missing_part(self, part)
 		_say("No %s on the truck." % part)
 		return false
 	if _usable_bin(null) == null:
@@ -388,8 +421,9 @@ func _clear_job() -> void:
 	installed = false
 	session_done = false
 	callback = false
-	stock["hose"] = 1
-	stock["starter"] = 1
+	if not _real_parts():
+		stock["hose"] = 1
+		stock["starter"] = 1
 	_show_carry(false)
 	_roll_offers()
 
@@ -461,8 +495,15 @@ func _make_offer(fault_id: String, customer: String) -> Dictionary:
 
 func _show_board() -> void:
 	var body := ""
+	var business := get_tree().get_first_node_in_group("business")
+	if business != null and business.has_method("board_notices"):
+		var notes := str(business.board_notices())
+		if notes != "":
+			body = notes + "\n\n"
 	if not active.is_empty() and phase != "none":
-		body = "Active job: %s\n%s\nFinish it before taking another." % [active["customer"], active["symptom"]]
+		body += "Active job: %s\n%s\nFinish it before taking another." % [active["customer"], active["symptom"]]
+	elif offers.is_empty():
+		body += "No calls today."
 	else:
 		for i in offers.size():
 			body += _offer_block(offers[i], i + 1) + "\n\n"
@@ -506,7 +547,10 @@ func _show_diagnosis() -> void:
 func _show_invoice() -> void:
 	var row: Dictionary = last_invoice
 	var body := str(active["customer"])
-	body += "\nService call          %s" % Economy.money(int(row["service_call"]))
+	var call_label := "Service call"
+	if int(active.get("return_visits", 0)) > 0:
+		call_label = "Service call x%d" % (1 + int(active["return_visits"]))
+	body += "\n%s          %s" % [call_label, Economy.money(int(row["service_call"]))]
 	body += "\nLabor %.2f hr         %s" % [float(row["labor_hours"]), Economy.money(int(row["labor"]))]
 	body += "\nTravel                %s" % Economy.money(int(row["travel"]))
 	body += "\nField supplies        %s" % Economy.money(int(row["supplies"]))
@@ -670,6 +714,27 @@ func _near_terminal(who: Node3D) -> bool:
 func _near_station(who: Node3D) -> bool:
 	var station := get_node_or_null("../ServiceTruck/CraneStation") as Node3D
 	return station != null and _flat(who.global_position, station.global_position) <= CRANE_RANGE
+
+
+func _finding(fault_id: String, check_id: String) -> String:
+	if FINDINGS.has(fault_id):
+		var row: Dictionary = FINDINGS[fault_id]
+		if row.has(check_id):
+			return str(row[check_id])
+	var business := get_tree().get_first_node_in_group("business")
+	if business != null and business.has_method("finding"):
+		return str(business.finding(fault_id, check_id))
+	return "Nothing stands out."
+
+
+func _office_screen_open() -> bool:
+	var business := get_tree().get_first_node_in_group("business")
+	return business != null and business.get("screen") != null
+
+
+func _real_parts() -> bool:
+	var business := get_tree().get_first_node_in_group("business")
+	return business != null and bool(business.get("stock_is_real"))
 
 
 func _crane_available() -> bool:

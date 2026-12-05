@@ -1,0 +1,44 @@
+[
+	{
+		"id": "basic_hand_tools",
+		"name": "Basic hand tool set",
+		"price": 1500,
+		"category": "hand",
+		"starter": true
+	},
+	{
+		"id": "multimeter",
+		"name": "Multimeter",
+		"price": 180,
+		"category": "gauge",
+		"starter": false
+	},
+	{
+		"id": "pressure_gauge",
+		"name": "Hydraulic pressure gauge",
+		"price": 260,
+		"category": "gauge",
+		"starter": false
+	},
+	{
+		"id": "torque_wrench",
+		"name": "Torque wrench",
+		"price": 320,
+		"category": "hand",
+		"starter": false
+	},
+	{
+		"id": "impact_gun",
+		"name": "Impact gun",
+		"price": 750,
+		"category": "power",
+		"starter": false
+	},
+	{
+		"id": "code_reader",
+		"name": "Code reader",
+		"price": 1100,
+		"category": "diagnostic",
+		"starter": false
+	}
+]

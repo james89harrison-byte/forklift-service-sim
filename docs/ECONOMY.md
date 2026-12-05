@@ -41,14 +41,32 @@ A return visit after Waiting on Parts bills the service call again. Travel is ch
 | Beater pickup | $4,500. Old half-ton, high miles |
 | Used crane truck | $75,000. Older, high-mile medium-duty truck with a service body and crane |
 | New crane truck | $250,000 reference for Chapters 2–3. Not for sale in v1 |
-| Storage unit | $200/month for a 10×20 drive-up. The game bills $50/week |
+| Storage unit | $200/month for a 10×20 drive-up. Taken on the last night of the month. $50/week is the same rent, not a second bill |
 | Open lot | $150,000 for about 1 acre at the edge of town. Buying it ends Chapter 1 |
 | Field supplies | $20 on every road call |
 | Crane time | $40/hr, only once the player owns a crane truck |
 | Fuel | gas $3.20/gal (pickup), diesel $3.80/gal (service truck) |
-| Hand tools | $1,500 |
+| Hand tools | $1,500. Already owned at the start. Later tools are bought from the tool truck |
 | Forklift battery | $4,000–$8,000 part cost, then the tier below |
 | Reputation | 0–100, start at 20. Good or fast job +2–5, late −3, callback −8 |
+
+## Chapter 1 bills
+
+A month is 28 days. These come out on the night the month changes. Fuel comes out when the day ends (sleep, or 6:00 PM).
+
+| Bill | When | Amount |
+|---|---|---|
+| Storage rent | every month | $200 |
+| Insurance | month, only after the used crane truck is owned | $250 |
+| Phone | month, only after that truck is owned | $80 |
+| Card processing | month, from invoices | 1% of invoice totals |
+| Fuel | end of day | gas $3.20/gal at 14 mpg, diesel $3.80/gal at 8 mpg |
+
+Insurance is a quarter of the mature per-truck amount ($4,000 / 4 = $1,000, then a quarter for one older truck). The phone is one business line.
+
+Cash below zero is a warning. Cash still negative for 30 in-game days is game over.
+
+Tool prices live in `data/tools`. Until the repair registry is on this branch, `catalog_stub.json` is the list (id, name, price, category). The store calls `has_tool` / `add_tool` on `scripts/repair/tool_inventory.gd` when that file exists. The stub ladder, after the hand set you already own: multimeter $180, hydraulic pressure gauge $260, torque wrench $320, impact gun $750, code reader $1,100.
 
 ## Parts
 

@@ -49,9 +49,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact"):
 		if not try_buy():
+			var handled := false
 			var jobs := get_tree().get_first_node_in_group("jobs")
 			if jobs != null:
-				jobs.try_interact(self)
+				handled = jobs.try_interact(self)
+			if not handled:
+				var business := get_tree().get_first_node_in_group("business")
+				if business != null:
+					business.try_interact(self)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("jump"):
