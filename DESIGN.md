@@ -17,20 +17,20 @@ Chapters 2–4 are not in the current build.
 1. **Morning:** check the job board (customer, site, symptom, pay, deadline). Take jobs the vehicle you own can do.
 2. **Drive** the pickup once you own it, or the used service truck after that. You start with neither. Fuel and time cost money.
 3. **Diagnose:** read the symptoms, run tests, find the bad part.
-4. **Repair:** parts and tools come from the storage unit until you own a service body. Heavy parts need that truck's crane.
+4. **Repair:** a hose or starter comes from a small stock on the truck. A battery is delivered to the site on a pallet until parts buying exists. Heavy parts need the crane truck.
 5. **Get paid:** labor, the trip charge, and parts at the tiered sell price. Reputation rises for good or fast work and falls for callbacks or no-shows.
 6. **End of day:** restock, buy tools, and save toward the used truck, then the lot. Storage-unit rent is due on Friday.
 
 ## Controls
 - **On foot:** WASD move, mouse look, Shift run, Space jump, E interact or pick up, Q drop, Tab tablet (job board, map, money), 1–4 tool hotbar.
 - **Vehicles:** the pickup and the service truck share one set of controls. W/S throttle and brake, A/D steer, Space toggles the parking brake, F enter or exit, H horn.
-- **Crane (service truck only):** remote out, Q/E slew, R/F boom up/down, Z/X extend, C/V hook up/down, G hook or unhook.
+- **Crane (service truck only):** park with the brake on and press E at the passenger-rear station. A/D slew, W/S boom, Z/X extend, R lowers the hook, F raises it, G hooks or unhooks. E or Esc leaves. Outriggers come down on their own.
 - **Gamepad:** full support from milestone 4 via the input map (sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers).
 
 ## Repair
-- **Diagnose (duration still a placeholder):** a symptom ("won't start", "mast drifts down", "puddle under it"), then 1–3 tests (voltmeter, pressure gauge, chain gauge, spark or LPG, visual). A wrong guess wastes time and parts. A missed cause becomes a callback.
-- **Swap:** grab the part and tool, hold to remove the old part, fit the new one, then test-start or test-lift.
-- **Before the service truck:** pickup-and-storage jobs only. Battery, mast, engine, and counterweight wait until that truck is in crane range with the outriggers down.
+- **Diagnose:** a symptom, then four checks (fluid, battery voltage, starter, leaks). Each check skips 4 in-game minutes (T). Pick the fault. A wrong pick costs 10 minutes and 2 reputation. Reputation is stored for Milestone 3.
+- **Swap:** on foot, E at the highlighted point. Remove the old part, take the new one from the truck (a box you carry), fit it, then test-run. A battery is hooked with the crane instead. The clock runs at 1 real second = 1 in-game minute.
+- **Before the service truck:** hose and starter only. The battery, and later the mast, engine, and counterweight, wait until that truck is in crane range with the outriggers down.
 - **v1 faults:** bad battery, hose or seal leak, stretched chain, bad starter, LPG valve, ignition no-start, chunked tires, brakes, blown fuse or bad contactor.
 
 ## Economy
@@ -53,8 +53,8 @@ Stylized, chunky, and colorful (World of Warcraft feel). Low-poly, simple lighti
 
 ## Milestones (Chapter 1)
 1. **Greybox:** test zone and third-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; E buys, F enters only an owned truck. A debug toggle can still drive the F-750.
-2. **Repair + crane:** diagnose-then-swap for 3 faults (battery, chain, starter), parts inventory, a working crane on the service truck.
-3. **Economy + job loop:** one city zone, job board, money, fuel, storage rent, reputation, the full fault list, buying the pickup then the used crane truck, and the lot as the win. Includes the rates screen, rate complaints, lost PM accounts, and rival shops.
+2. **Repair loop (done):** job terminal at the storage unit, one SITE forklift, three faults (hose, starter, dead battery). The battery needs the crane truck and is delivered on a pallet. Invoice uses the starting rates, quarter-hour labor, travel, the $20 supplies fee, tiered parts, and $40/hr crane time. Buying and stocking parts is Milestone 3. M2 restocks the hose and starter after each job and treats that cost as already paid.
+3. **Economy + full loop:** the rest of the city, fuel, storage rent, the rates screen, complaints, rivals, the full fault list, buying and stocking parts, then the pickup, the crane truck, and the lot as the win.
 4. **Polish:** art, audio, UI, gamepad, a save, and RX 580 performance tuning.
 
 ## Future milestones (not in this build)

@@ -64,6 +64,8 @@ Sell price is cost times a tier. The multipliers are constants in `economy.gd`.
 
 Example costs, not a catalog and not sell prices: tune-up pieces $2–$15, an O-ring about $20, an axle seal about $280, a mast chain about $370, a brake-shoe set about $970.
 
+Milestone 2 uses three of those costs: hydraulic hose $60, starter $250, battery $5,000. The hose and the starter ride on the truck. The battery is delivered to the site on a pallet. Buying and choosing stock is Milestone 3. Until then the hose and starter are put back on the truck after each invoice, and the invoice still subtracts their cost.
+
 ## Job mix
 
 About 70% repair and 30% PM or inspection. Repairs, most common first: hydraulic leaks and cylinders, no-start and electrical, brakes, starter or alternator, cooling, steering, battery, tires, mast and chain, LPG and fuel.

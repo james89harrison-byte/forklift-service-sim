@@ -8,12 +8,24 @@ var _horn_time := 0.0
 @onready var _hint: Label = $HintLabel
 @onready var _fps: Label = $FpsLabel
 @onready var _cash: Label = $CashLabel
+var _status: Label
 
 
 func _ready() -> void:
 	for truck in get_tree().get_nodes_in_group("truck"):
 		if truck.has_signal("horned"):
 			truck.horned.connect(_on_horn)
+	_status = Label.new()
+	_status.name = "StatusLabel"
+	_status.position = Vector2(16, 80)
+	_status.size = Vector2(920, 90)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status.add_theme_font_size_override("font_size", 22)
+	_status.add_theme_color_override("font_color", Color(0.98, 0.96, 0.9))
+	_status.add_theme_color_override("font_outline_color", Color(0.08, 0.07, 0.06, 0.9))
+	_status.add_theme_constant_override("outline_size", 6)
+	add_child(_status)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -31,6 +43,12 @@ func _process(delta: float) -> void:
 	var wallet = get_tree().get_first_node_in_group("wallet")
 	if wallet != null:
 		_cash.text = Economy.money(wallet.cash)
+	var jobs = get_tree().get_first_node_in_group("jobs")
+	if jobs != null:
+		_status.text = "%s    Rep %d" % [jobs.clock_text(), jobs.reputation]
+		var job_line: String = jobs.hud_job()
+		if job_line != "":
+			_status.text += "\n" + job_line
 	_hint.text = _hint_text()
 
 
@@ -49,6 +67,8 @@ func _hint_text() -> String:
 		text = "F: Exit %s    Space: Parking brake (%s)    H: Horn" % [occupied.display_name, park]
 		if _horn_time > 0.0:
 			text += "    HONK"
+	elif player != null and player.crane_lock:
+		text = "A/D slew    W/S boom    Z/X extend    R hook down    F hook up    G hook    E exit"
 	elif player != null:
 		var sale = _nearest_truck(player, false)
 		var drivable = _nearest_truck(player, true)
@@ -58,6 +78,12 @@ func _hint_text() -> String:
 				text += "\nNot enough cash"
 		elif drivable != null:
 			text = "F: Enter %s" % drivable.display_name
+		else:
+			var jobs = get_tree().get_first_node_in_group("jobs")
+			if jobs != null:
+				var job_hint: String = jobs.hint_for(player)
+				if job_hint != "":
+					text = job_hint
 	if wallet != null and wallet.status_time > 0.0 and not text.contains(wallet.status_text):
 		text += "\n" + wallet.status_text
 	if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:

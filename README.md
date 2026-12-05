@@ -4,7 +4,9 @@ You start a forklift service company from nothing. v1 is Chapter 1: on foot, wit
 
 The design doc is the source of truth: [DESIGN.md](DESIGN.md).
 
-Milestone 1 is a playable greybox: a small city block, third-person walking, and two for-sale trucks. You start on foot. The raggedy pickup is the one you can afford. The F-750, with a rear-curbside crane, is the expensive listing.
+Milestone 1 is the greybox: a small city block, third-person walking, and two for-sale trucks. You start on foot. The raggedy pickup is the one you can afford. The F-750, with a rear-curbside crane, is the expensive listing.
+
+Milestone 2 is one repair loop. A job terminal sits in front of the storage unit. You take a call at the SITE lot, diagnose the forklift, swap the part, and get an invoice.
 
 ## Open it in Godot 4.x on Windows
 
@@ -17,7 +19,7 @@ This project was verified with **Godot 4.7.2 stable**, the standard GDScript bui
 
 The first open creates a local `.godot/` folder. Git ignores it. The window is 1920×1080. The renderer is Forward+, with SDFGI and volumetric fog off. The Mobile renderer is the fallback for the `mobile` feature tag. Directional shadows use a 2048 atlas, 16-bit depth, and a 48 m range. MSAA is 2x.
 
-No editor setup is required for Milestone 1. Press F5 and play. The block, truck body, and forklift are built from code when the scene starts, so the editor shows the spawn marker, collision, and wheel nodes rather than every box.
+No editor setup is required. Press F5 and play. The block, trucks, forklift, and job terminal are built from code when the scene starts, so the editor shows the spawn markers, collision, and wheel nodes rather than every box.
 
 ## Play the greybox
 
@@ -27,6 +29,33 @@ No editor setup is required for Milestone 1. Press F5 and play. The block, truck
 4. Drive with W/S and A/D. The service yard marked **SITE**, with the yellow forklift, is across the block.
 5. Press **F** again to hop out beside the door. The parking brake comes back on.
 6. Press **F8** to toggle debug drive on the F-750 without buying it (or check **Debug Drive** on the ServiceTruck node before you press F5). Press **F3** to hide or show the FPS counter. Press **Esc** to free the mouse, and click the view to capture it again.
+
+## Play a job
+
+The clock in the top-left runs at one in-game minute per real second while you are not reading a panel. Cash and reputation sit next to it.
+
+1. Walk to the desk in front of **STORAGE** (the sign says **JOBS**). Press **E**.
+2. The board lists 1 to 3 calls: a fictional customer, the symptom, **SITE**, and an estimate. Press **1**, **2**, or **3** to accept one. **Esc** closes the board. A yellow marker appears over the forklift at SITE.
+3. Buy the pickup with **E** if you have not already ($4,500), then drive it to SITE. **F** enters and exits. **Space** toggles the parking brake.
+4. At the forklift, press **E**.
+5. Press **1** to **4** to run the checks (fluid, battery voltage, starter, leaks). Each one skips a few minutes and prints a finding.
+6. Press **5** to **8** to name the fault: **5** hydraulic hose, **6** bad starter, **7** dead battery, **8** blown fuse. A wrong pick costs time and 2 reputation. You can pick again.
+7. Hose or starter, on foot, at the highlighted point:
+   - **E** removes the old part.
+   - Walk to the highlighted parts bin on your truck and press **E**. You carry a small box.
+   - **E** at the forklift installs it.
+   - **E** at the forklift test-runs it.
+8. Dead battery: the board and the diagnosis both say **needs a crane truck**. The pickup cannot lift it. Press **F8** to debug-drive the F-750 (you cannot afford the $75,000 listing yet). Park it next to the forklift with the parking brake on (**Space**).
+9. Walk to the yellow station on the passenger rear corner. Facing the same way as the truck, that is the right side, toward the back. Press **E**. The outriggers come down.
+10. Crane keys, while you stand at that station:
+    - **A / D** slew the turret
+    - **W / S** boom up / down
+    - **Z / X** extend / retract
+    - **R** lowers the hook, **F** raises it
+    - **G** hooks or unhooks when the hook is close to a lift point
+    - **E** or **Esc** leaves crane mode (unhook first)
+11. Hook the old battery (the blue one on the forklift), set it on the ground, then hook the green battery off the pallet and lower it into the compartment. It snaps in when it is close and moving slowly. **Esc** out, then **E** at the forklift to test-run.
+12. The invoice lists the service call, labor (diagnosis plus repair, billed in 0.25 hour steps), travel, $20 field supplies, the part at its tiered price, and a crane line at $40/hr if you used the crane. Cash goes up by the total minus the parts cost. Press **E** or **Esc** to close it. The forklift resets and the board has new jobs.
 
 ## Target hardware
 
@@ -55,8 +84,12 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `scripts/player.gd` | Walk, run, jump, and enter/exit |
 | `scripts/truck.gd` | Truck driving and the box-built F-750 |
 | `scripts/orbit_camera.gd` | Shared mouse orbit with spring-arm collision |
-| `scripts/hud.gd` | Enter/exit hint and FPS counter |
+| `scripts/hud.gd` | Cash, clock, job line, hints, and FPS counter |
+| `scripts/job_loop.gd` | Job board, diagnosis, swap steps, invoice |
+| `scripts/forklift_unit.gd` | The SITE forklift, batteries, and job marker |
+| `scripts/crane_rig.gd` | Crane slew, boom, winch, and hook |
 | `tests/milestone1_test.gd` | Headless enter/exit and driving check |
+| `tests/milestone2_test.gd` | Headless repair loop and crane check |
 | `assets/CREDITS.md` | CC0 attributions (the credits log named in the design doc) |
 | `DESIGN.md` | One-page design |
 
@@ -72,7 +105,7 @@ The same physical keys are on more than one action when the design uses them in 
 | `move_right` | On foot | D |
 | `run` | On foot | Shift |
 | `jump` | On foot | Space |
-| `interact` | On foot | E, buy the for-sale truck you are standing next to |
+| `interact` | On foot | E. Buy a truck, open the job board, diagnose, or swap a part |
 | `drop` | On foot | Q |
 | `tablet` | On foot | Tab |
 | `tool_1` … `tool_4` | On foot | 1–4 |
@@ -84,14 +117,15 @@ The same physical keys are on more than one action when the design uses them in 
 | `parking_brake` | Truck | Space, toggles. Also applied when you exit |
 | `enter_exit` | Truck | F, near the driver's door of a truck you own, or from the seat |
 | `horn` | Truck | H (flashes HONK on the hint) |
-| `crane_slew_left` / `crane_slew_right` | Crane | Q / E |
-| `crane_boom_up` / `crane_boom_down` | Crane | R / F |
+| `crane_slew_left` / `crane_slew_right` | Crane | A / D |
+| `crane_boom_up` / `crane_boom_down` | Crane | W / S |
 | `crane_extend` / `crane_retract` | Crane | Z / X |
-| `crane_hook_up` / `crane_hook_down` | Crane | C / V |
+| `crane_hook_down` / `crane_hook_up` | Crane | R lowers the hook, F raises it |
 | `crane_hook_toggle` | Crane | G (hook or unhook) |
+| `interact` | Crane | E, also leaves crane mode |
 | `toggle_fps` | Any | F3 |
 | `debug_drive` | Any | F8, toggles test-driving the F-750 without buying it |
-| `ui_cancel` | Any | Esc, releases or captures the mouse |
+| `ui_cancel` | Any | Esc. Leaves crane mode first. Otherwise releases or captures the mouse |
 
 Gamepad support is Milestone 4: sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers. The action names above are already in the input map.
 
@@ -118,8 +152,12 @@ Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75
 From the project folder, with Godot 4.7.2 on `PATH`:
 
 ```
+godot --headless --path . --import
 godot --headless --path . --quit-after 120
 godot --headless --path . --script res://tests/milestone1_test.gd
+godot --headless --path . --script res://tests/milestone2_test.gd
 ```
 
-The test spawns the block, walks, jumps, enters the truck, drives, steers, exits beside the door, and checks that the orbit camera shortens against a building. It prints `MILESTONE1_OK` when every check passes.
+The first test spawns the block, walks, jumps, buys the pickup, drives, steers, and checks the crane side. It prints `MILESTONE1_OK`.
+
+The second test accepts each job, diagnoses it, swaps the part, and checks the invoice against the formula. It also checks that the battery job is blocked without the crane truck, then drives the hook with the crane actions until the battery snaps in. It prints `MILESTONE2_OK`.

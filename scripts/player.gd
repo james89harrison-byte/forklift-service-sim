@@ -9,6 +9,8 @@ extends CharacterBody3D
 @export var gravity := 9.8
 
 var driving := false
+var menu_lock := false
+var crane_lock := false
 
 var _jump_queued := false
 var _vehicle = null
@@ -24,7 +26,21 @@ func _ready() -> void:
 	floor_snap_length = 0.25
 
 
+func set_menu_lock(on: bool) -> void:
+	menu_lock = on
+	if on:
+		velocity = Vector3.ZERO
+
+
+func set_crane_lock(on: bool) -> void:
+	crane_lock = on
+	if on:
+		velocity = Vector3.ZERO
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if menu_lock or crane_lock:
+		return
 	if event.is_action_pressed("enter_exit"):
 		try_toggle_vehicle()
 		get_viewport().set_input_as_handled()
@@ -32,7 +48,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if driving:
 		return
 	if event.is_action_pressed("interact"):
-		try_buy()
+		if not try_buy():
+			var jobs := get_tree().get_first_node_in_group("jobs")
+			if jobs != null:
+				jobs.try_interact(self)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("jump"):
@@ -40,6 +59,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if menu_lock or crane_lock:
+		velocity = Vector3.ZERO
+		return
 	var wish := _wish_direction() * (run_speed if Input.is_action_pressed("run") else walk_speed)
 	var rate := acceleration if wish.length_squared() > 0.01 else deceleration
 	velocity.x = move_toward(velocity.x, wish.x, rate * delta)

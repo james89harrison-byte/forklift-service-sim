@@ -64,6 +64,12 @@ func _ready() -> void:
 	else:
 		_build_service_truck()
 	_build_sale_sign()
+	_add_parts_bin()
+	if kind == Kind.SERVICE_TRUCK:
+		_add_crane_station()
+		var crane := get_node("Crane")
+		crane.set_script(load("res://scripts/crane_rig.gd"))
+		crane.setup()
 	brake = parking_brake_force if parking_brake else 0.0
 	engine_force = 0.0
 	_camera.exclude_rid(get_rid())
@@ -294,11 +300,32 @@ func _build_crane() -> void:
 	# About 1 m above the body. rotation.x lifts the boom in Milestone 2.
 	boom_pivot.position = Vector3(0, 0.7, 0.05)
 	turret.add_child(boom_pivot)
-	var boom_length := 3.6
+	var boom_length := 4.2
 	_part(boom_pivot, "Boom", Vector3(0, 0.06, boom_length * 0.5), Vector3(0.2, 0.14, boom_length), Color(0.78, 0.58, 0.12))
 	_part(boom_pivot, "Hook", Vector3(0, -0.24, boom_length - 0.08), Vector3(0.1, 0.32, 0.1), Color(0.2, 0.2, 0.22))
 
 	_part(crane, "Outrigger", Vector3(-0.42, -0.85, 0.0), Vector3(0.12, 1.55, 0.14), Color(0.25, 0.25, 0.27))
+
+
+func _add_parts_bin() -> void:
+	var bin := Marker3D.new()
+	bin.name = "PartsBin"
+	# Pickup bin is on the driver's side of the bed. Service bin is the passenger-side compartment.
+	if kind == Kind.PICKUP:
+		bin.position = Vector3(1.45, 0.95, -1.15)
+	else:
+		bin.position = Vector3(-1.9, 1.15, -0.85)
+	add_child(bin)
+
+
+func _add_crane_station() -> void:
+	# Passenger rear corner. Passenger side is -X when the nose points +Z.
+	var station := Marker3D.new()
+	station.name = "CraneStation"
+	station.position = Vector3(-2.35, 0.95, -2.9)
+	add_child(station)
+	_box(Vector3(-2.15, 0.55, -2.9), Vector3(0.32, 1.05, 0.32), Color(0.22, 0.22, 0.24), "CranePedestal")
+	_box(Vector3(-2.15, 1.12, -2.9), Vector3(0.38, 0.1, 0.38), Color(0.95, 0.76, 0.16), "CranePanel")
 
 
 func _build_pickup() -> void:
