@@ -152,11 +152,11 @@ Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75
 
 ## What to test
 
-Headphones on. The city bed (birds, distant traffic) starts with the scene. Walk off the grass onto a road or the pads and the footsteps change. Buy the pickup, press **F**, and the door opens and shuts. The gas engine idles, then rises with the throttle and with speed. **H** is the pickup horn. Press **F4**, get in the F-750, and the engine is a lower diesel. Its horn is the air horn. Braking at speed, and toggling the parking brake with **Space**, hiss. **F** out plays the door again.
+Headphones on. The city bed (birds, distant traffic) starts with the scene. Walk off the grass onto a road or the pads and the footsteps change. Buy the pickup, press **F**, and the door opens and shuts. The gas engine idles, then rises with the throttle and with speed. **H** is the pickup horn. Press **F4**, get in the F-750. That engine is a recorded medium-duty diesel (Iveco Daily 3.0), lower than the Ford Courier gas loop in the pickup. **H** is a truck air horn. Braking at speed, and toggling the parking brake with **Space**, hiss. **F** out plays the door again.
 
 At the job board, opening it clicks. Accepting a job plays a short confirm. A wrong fault, or buying a truck you cannot afford, plays the error. On a hose job, the leak check hisses. Removing the old part and taking the new one are a ratchet. Installing it is an impact gun. **Test run** cranks, then the forklift catches, and the invoice plays a cash-register sting (bell and coins).
 
-On the crane, the outriggers whine on the way down and clack when they lock. Slewing or booming keeps the hydraulic whine going. **R** / **F** run the winch. **G** clanks the hook. The new battery thunks when it seats in the compartment.
+On the crane, the outriggers whine on the way down and clack when they lock. Slewing, booming, and **X** / **Z** (extend / retract) keep the hydraulic whine going. **F** pays the winch out and **R** reels it in. **G** clanks the hook. The new battery thunks when it seats in the compartment.
 
 Volumes are linear 0–1 in `user://audio.cfg` under `volume`: `master`, `music`, `sfx`, `ambience`, `ui`. The file is written the first time you play, if it is missing. Music is a bus with nothing on it. There is no slider screen. Esc still only frees or captures the mouse.
 

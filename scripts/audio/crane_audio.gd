@@ -35,17 +35,18 @@ func _physics_process(delta: float) -> void:
 		or Input.is_action_pressed("crane_extend")
 		or Input.is_action_pressed("crane_retract")
 	)
-	var winching := active and (
-		Input.is_action_pressed("crane_hook_up")
-		or Input.is_action_pressed("crane_hook_down")
-	)
+	# F is crane_hook_down (pay out). R is crane_hook_up (reel in). X/Z only move the boom.
+	var hook_down := active and Input.is_action_pressed("crane_hook_down")
+	var hook_up := active and Input.is_action_pressed("crane_hook_up")
+	var winching := hook_down or hook_up
+	var winch_pitch := 0.9 if hook_down and not hook_up else 1.06
 	if slewing:
 		_blend(_hydraulic, true, -7.0, 1.12, delta)
 	elif extending:
 		_blend(_hydraulic, true, -9.0, 0.84, delta)
 	else:
 		_blend(_hydraulic, false, -40.0, 1.0, delta)
-	_blend(_winch, winching, -6.0, 1.0, delta)
+	_blend(_winch, winching, -6.0, winch_pitch, delta)
 	if extending != _moving:
 		if _moving and not extending:
 			Audio.play_3d("latch", self, 0.9, -4.0, 4.0, 26.0)

@@ -1,10 +1,10 @@
 # Credits
 
-Log every third-party asset here before it is used. [DESIGN.md](../DESIGN.md) allows CC0 assets from Kenney, Quaternius, and Poly Haven. Audio below is CC0 from Kenney and OpenGameArt.
+Log every third-party asset here before it is used. [DESIGN.md](../DESIGN.md) allows CC0 assets from Kenney, Quaternius, and Poly Haven. Audio below is CC0 from Kenney, OpenGameArt, and BigSoundBank.
 
 `icon.svg` at the repo root is original.
 
-Shipped clips are mono Vorbis, trimmed for size. A few loops were crossfaded so they repeat cleanly, and two loops were pitch-shifted (diesel down, hydraulic whine up). The license of the source still covers those edits.
+Shipped clips are mono Vorbis, trimmed for size. Engine and ambience loops were crossfaded so they repeat cleanly. The hydraulic whine is a pitched-up generator loop. The license of the source still covers those edits.
 
 ## Audio
 
@@ -40,7 +40,6 @@ Shipped clips are mono Vorbis, trimmed for size. A few loops were crossfaded so 
 - Author: GGBotNet
 - URL: https://opengameart.org/content/car-sound-effects-pack-low-quality
 - License: CC0
-- `Car_Engine_Loop_2.ogg` used as `audio/engine_gas.ogg` (pickup)
 - `Car_Horn.ogg` used as `audio/horn_pickup.ogg`
 - `Car_Door_Open.ogg` used as `audio/door_open.ogg`
 - `Car_Door_Close.ogg` used as `audio/door_close.ogg`
@@ -53,12 +52,26 @@ Shipped clips are mono Vorbis, trimmed for size. A few loops were crossfaded so 
 - License: CC0
 - `generic_car_startengine.wav` looped and trimmed as `audio/starter_crank.ogg`
 
-### Some sounds
+### Ford Courier engine
 
-- Author: Ziph
-- URL: https://opengameart.org/content/some-sounds-0
+- Author: Joseph Sardin
+- URL: https://bigsoundbank.com/ford-courier-engine-s0896.html
 - License: CC0
-- `motorseamless12.wav` pitched down as `audio/engine_diesel.ogg` (F-750)
+- Steady running section of the Ford Courier recording, looped as `audio/engine_gas.ogg` (pickup)
+
+### Truck engine (Iveco Daily 3.0)
+
+- Author: Joseph Sardin
+- URL: https://bigsoundbank.com/truck-engine-s1145.html
+- License: CC0
+- Steady section of the Iveco Daily 3.0 40C14 HPI diesel, looped as `audio/engine_diesel.ogg` (F-750)
+
+### Truck horn
+
+- Author: Pierre Sibanarco
+- URL: https://bigsoundbank.com/truck-horn-s2721.html
+- License: CC0
+- Air-powered truck horn, trimmed as `audio/horn_truck.ogg`
 
 ### Steam release sounds
 
@@ -66,13 +79,6 @@ Shipped clips are mono Vorbis, trimmed for size. A few loops were crossfaded so 
 - URL: https://opengameart.org/content/steam-release-sounds
 - License: CC0
 - `steam hisses - Marker #1.wav` split into `audio/brake_hiss.ogg` (F-750 service brake and parking brake) and `audio/hose_hiss.ogg` (hydraulic leak)
-
-### Steam whistle
-
-- Author: bart
-- URL: https://opengameart.org/content/steam-whistle
-- License: CC0
-- `steam_whistle.wav` trimmed as `audio/horn_truck.ogg` (F-750 horn)
 
 ### 68 Workshop Sounds
 

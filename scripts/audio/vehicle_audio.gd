@@ -80,7 +80,8 @@ func _engine_mix(delta: float) -> void:
 	var force_max := maxf(float(_truck.get("engine_force_max")), 1.0)
 	var throttle := clampf(absf(float(_truck.get("engine_force"))) / force_max, 0.0, 1.0)
 	var drive := clampf(throttle * 0.75 + clampf(speed, 0.0, 1.0) * 0.6, 0.0, 1.0)
-	var pitch := lerpf(0.7, 1.12, drive) if _diesel else lerpf(0.9, 1.62, drive)
+	# Real recordings. Keep the pitch range inside what those engines actually do.
+	var pitch := lerpf(0.94, 1.22, drive) if _diesel else lerpf(0.98, 1.38, drive)
 	var loud := lerpf(-16.0, -7.0, drive) if _diesel else lerpf(-15.0, -6.0, drive)
 	if not _engine.playing and Audio.playback_enabled():
 		_engine.volume_db = -22.0
