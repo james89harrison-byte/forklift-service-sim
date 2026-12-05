@@ -10,5 +10,8 @@
 /export/
 *.pck
 
+# tools/verify.sh screenshots and scenes/perf/perf_test.gd results
+/artifacts/
+
 # Godot 4 stores the import cache in .godot/ (ignored above).
 # Commit *.import sidecars and *.uid files; they are project metadata.

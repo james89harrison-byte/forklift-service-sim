@@ -1,0 +1,44 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install xvfb and software Vulkan/OpenGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb \
+            mesa-vulkan-drivers \
+            libgl1-mesa-dri \
+            libgl1 \
+            unzip \
+            ca-certificates \
+            curl
+
+      - name: Cache Godot 4.7.2
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/forklift-godot
+          key: godot-4.7.2-stable-linux-x86_64
+
+      - name: Run tools/verify.sh
+        run: bash tools/verify.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
