@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/repair/repair_view.gd" id="1_repair"]
+
+[node name="RepairView" type="Node3D"]
+script = ExtResource("1_repair")
