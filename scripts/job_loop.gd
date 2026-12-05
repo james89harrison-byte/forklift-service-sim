@@ -343,7 +343,7 @@ func _enter_crane(player: Node3D) -> bool:
 		return false
 	var crane = truck.get_node("Crane")
 	crane.enter(player)
-	_say("Outriggers down. A/D slew, W/S boom, R lowers the hook.")
+	_say("Outriggers down. A/D slew, W/S boom, F lowers the hook.")
 	return true
 
 

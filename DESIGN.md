@@ -24,7 +24,7 @@ Chapters 2–4 are not in the current build.
 ## Controls
 - **On foot:** WASD move, mouse look, Shift run, Space jump, E interact or pick up, Q drop, Tab tablet (job board, map, money), 1–4 tool hotbar.
 - **Vehicles:** the pickup and the service truck share one set of controls. W/S throttle and brake, A/D steer, Space toggles the parking brake, F enter or exit, H horn.
-- **Crane (service truck only):** park with the brake on and press E at the passenger-rear station. A/D slew, W/S boom, Z/X extend, R lowers the hook, F raises it, G hooks or unhooks. E or Esc leaves. Outriggers come down on their own.
+- **Crane (service truck only):** park with the brake on and press E at the passenger-rear station. A/D slew, W/S boom, X extends, Z retracts, F lowers the hook, R raises it, G hooks or unhooks. E or Esc leaves. Outriggers come down on their own.
 - **Gamepad:** full support from milestone 4 via the input map (sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers).
 
 ## Repair

@@ -1,6 +1,6 @@
 extends Node3D
 ## Kinematic crane. The hook lags its target a little. No rigid-body chain.
-## A/D slew, W/S boom, Z/X extend, R lowers the hook, F raises it, G hooks, E or Esc leaves.
+## A/D slew, W/S boom, X extends, Z retracts, F lowers the hook, R raises it, G hooks, E or Esc leaves.
 
 const SLEW_SPEED := 1.15
 const BOOM_SPEED := 0.6

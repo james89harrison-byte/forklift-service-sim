@@ -50,8 +50,8 @@ The clock in the top-left runs at one in-game minute per real second while you a
 10. Crane keys, while you stand at that station:
     - **A / D** slew the turret
     - **W / S** boom up / down
-    - **Z / X** extend / retract
-    - **R** lowers the hook, **F** raises it
+    - **X / Z** extend / retract
+    - **F** lowers the hook, **R** raises it
     - **G** hooks or unhooks when the hook is close to a lift point
     - **E** or **Esc** leaves crane mode (unhook first)
 11. Hook the old battery (the blue one on the forklift), set it on the ground, then hook the green battery off the pallet and lower it into the compartment. It snaps in when it is close and moving slowly. **Esc** out, then **E** at the forklift to test-run.
@@ -119,8 +119,8 @@ The same physical keys are on more than one action when the design uses them in 
 | `horn` | Truck | H (flashes HONK on the hint) |
 | `crane_slew_left` / `crane_slew_right` | Crane | A / D |
 | `crane_boom_up` / `crane_boom_down` | Crane | W / S |
-| `crane_extend` / `crane_retract` | Crane | Z / X |
-| `crane_hook_down` / `crane_hook_up` | Crane | R lowers the hook, F raises it |
+| `crane_extend` / `crane_retract` | Crane | X / Z |
+| `crane_hook_down` / `crane_hook_up` | Crane | F lowers the hook, R raises it |
 | `crane_hook_toggle` | Crane | G (hook or unhook) |
 | `interact` | Crane | E, also leaves crane mode |
 | `toggle_fps` | Any | F3 |
