@@ -1,7 +1,20 @@
 extends VehicleBody3D
-## F-750 placeholder. Local +Z is forward (VehicleBody3D's MODEL_FRONT).
+## Shared driver for the pickup and the F-750.
+## Local +Z is forward (VehicleBody3D MODEL_FRONT). Local +X is the passenger side
+## (US curbside) when the truck is facing forward. The driver door stays on -X.
 
 signal horned
+
+enum Kind { PICKUP, SERVICE_TRUCK }
+
+@export var kind: Kind = Kind.SERVICE_TRUCK
+@export var display_name := "F-750"
+## Bought trucks can be entered. For-sale trucks cannot.
+@export var owned := false
+## Inspector toggle. F8 flips this at runtime on the F-750 so it can be test-driven without buying it.
+@export var debug_drive := false
+## Above 0, replaces the Economy catalog price.
+@export var price_override := 0
 
 @export var engine_force_max := 7000.0
 @export var reverse_force := 6000.0
@@ -45,7 +58,11 @@ func _ready() -> void:
 	parking_brake = start_with_parking_brake
 	can_sleep = false
 	_configure_wheels()
-	_build_body()
+	if kind == Kind.PICKUP:
+		_build_pickup()
+	else:
+		_build_service_truck()
+	_build_sale_sign()
 	brake = parking_brake_force if parking_brake else 0.0
 	engine_force = 0.0
 	_camera.exclude_rid(get_rid())
@@ -111,13 +128,41 @@ func is_near_door(world_point: Vector3) -> bool:
 	return delta.length() <= enter_distance
 
 
-func enter_vehicle(player: CharacterBody3D) -> void:
-	if occupied:
+func can_enter() -> bool:
+	return owned or debug_drive
+
+
+func listing_price() -> int:
+	if price_override > 0:
+		return price_override
+	if kind == Kind.PICKUP:
+		return Economy.PICKUP_PRICE
+	return Economy.USED_SERVICE_TRUCK_PRICE
+
+
+func door_distance(world_point: Vector3) -> float:
+	var delta := world_point - _door.global_position
+	delta.y = 0.0
+	return delta.length()
+
+
+func refresh_sign() -> void:
+	if _sign == null:
 		return
+	if owned:
+		_sign.text = display_name
+	else:
+		_sign.text = "%s\n%s" % [display_name, Economy.money(listing_price())]
+
+
+func enter_vehicle(player: CharacterBody3D) -> bool:
+	if occupied or not can_enter():
+		return false
 	occupied = true
 	player.global_position = _seat.global_position
 	player.set_boarded(true)
 	_camera.set_active(true)
+	return true
 
 
 func exit_vehicle(player: CharacterBody3D) -> void:
@@ -175,7 +220,8 @@ func _configure_wheels() -> void:
 		wheel.wheel_roll_influence = wheel_roll_influence
 		wheel.use_as_steering = front
 		wheel.use_as_traction = not front
-		_add_wheel_visual(wheel, not front)
+		var dual_rear := kind == Kind.SERVICE_TRUCK and not front
+		_add_wheel_visual(wheel, dual_rear)
 
 
 func _add_wheel_visual(wheel: VehicleWheel3D, dual: bool) -> void:
@@ -199,41 +245,114 @@ func _add_wheel_visual(wheel: VehicleWheel3D, dual: bool) -> void:
 		wheel.add_child(mesh_instance)
 
 
-func _build_body() -> void:
+func _build_service_truck() -> void:
 	var cab := Color(0.93, 0.91, 0.85)
 	var chassis := Color(0.14, 0.14, 0.15)
 	var service := Color(0.80, 0.28, 0.13)
-	var crane := Color(0.95, 0.76, 0.16)
+	var compartment := Color(0.55, 0.16, 0.08)
 	_box(Vector3(0, 0.78, 0.1), Vector3(2.15, 0.42, 7.05), chassis)
 	_box(Vector3(0, 1.68, 1.85), Vector3(2.15, 1.45, 1.85), cab)
 	_box(Vector3(0, 1.12, 3.15), Vector3(2.0, 0.62, 1.35), cab)
 	_box(Vector3(0, 1.95, 2.72), Vector3(1.9, 0.62, 0.08), Color(0.50, 0.72, 0.84))
 	_box(Vector3(-1.12, 1.55, 1.8), Vector3(0.08, 1.05, 0.95), Color(0.72, 0.70, 0.64))
 	_box(Vector3(-1.28, 0.72, 1.8), Vector3(0.32, 0.08, 1.15), chassis)
-	_box(Vector3(0, 1.5, -1.45), Vector3(2.3, 1.25, 3.35), service)
-	_box(Vector3(-1.18, 1.45, -1.15), Vector3(0.08, 0.72, 1.15), Color(0.55, 0.16, 0.08))
-	_box(Vector3(-1.18, 1.45, -2.35), Vector3(0.08, 0.72, 1.15), Color(0.55, 0.16, 0.08))
-	_box(Vector3(1.18, 1.45, -1.15), Vector3(0.08, 0.72, 1.15), Color(0.55, 0.16, 0.08))
-	_box(Vector3(1.18, 1.45, -2.35), Vector3(0.08, 0.72, 1.15), Color(0.55, 0.16, 0.08))
+	_box(Vector3(0, 1.5, -1.35), Vector3(2.3, 1.25, 3.15), service)
+	_box(Vector3(-1.18, 1.45, -0.85), Vector3(0.08, 0.72, 1.15), compartment)
+	_box(Vector3(-1.18, 1.45, -2.15), Vector3(0.08, 0.72, 1.15), compartment)
+	_box(Vector3(1.18, 1.45, -0.7), Vector3(0.08, 0.72, 1.35), compartment)
+	# Rear-most curbside compartment. The crane sits on this corner.
+	_box(Vector3(0.72, 2.2, -2.75), Vector3(1.05, 0.16, 1.1), Color(0.45, 0.48, 0.52))
 	_box(Vector3(0, 0.68, 3.78), Vector3(2.25, 0.32, 0.28), chassis)
-	_box(Vector3(0, 0.72, -3.5), Vector3(2.3, 0.28, 0.24), chassis)
+	_box(Vector3(0, 0.78, -3.55), Vector3(2.35, 0.55, 0.62), chassis, "WorkbenchBumper")
+	_box(Vector3(0, 1.02, -3.55), Vector3(2.1, 0.08, 0.5), Color(0.35, 0.36, 0.38))
 	_box(Vector3(0, 1.05, 3.9), Vector3(1.35, 0.38, 0.08), Color(0.22, 0.22, 0.24))
 	_box(Vector3(-0.55, 0.78, 3.9), Vector3(0.28, 0.18, 0.08), Color(0.95, 0.86, 0.35))
 	_box(Vector3(0.55, 0.78, 3.9), Vector3(0.28, 0.18, 0.08), Color(0.95, 0.86, 0.35))
-	_box(Vector3(-0.2, 2.4, 0.55), Vector3(0.7, 0.4, 0.7), crane)
-	_box(Vector3(-0.2, 3.15, 0.55), Vector3(0.32, 1.15, 0.32), crane)
-	_box(Vector3(-0.2, 3.68, -0.2), Vector3(0.22, 0.2, 1.65), Color(0.78, 0.58, 0.12))
+	_box(Vector3(0.82, 2.32, 0.15), Vector3(0.34, 0.14, 0.4), Color(0.3, 0.32, 0.34), "BoomRest")
+	_build_crane()
 
 
-func _box(pos: Vector3, size: Vector3, color: Color) -> void:
+func _build_crane() -> void:
+	# Stowed curbside-rear package: turret on the rear passenger corner, boom
+	# horizontal and pointing forward (+Z) along the right compartments.
+	var crane := Node3D.new()
+	crane.name = "Crane"
+	crane.position = Vector3(0.78, 2.28, -2.85)
+	add_child(crane)
+
+	var turret := Node3D.new()
+	turret.name = "Turret"
+	crane.add_child(turret)
+	var yellow := Color(0.95, 0.76, 0.16)
+	_part(turret, "Pedestal", Vector3(0, 0.16, 0), Vector3(0.62, 0.32, 0.62), yellow)
+	_part(turret, "Mast", Vector3(0, 0.48, 0), Vector3(0.26, 0.42, 0.26), yellow)
+
+	var boom_pivot := Node3D.new()
+	boom_pivot.name = "BoomPivot"
+	# About 1 m above the body. rotation.x lifts the boom in Milestone 2.
+	boom_pivot.position = Vector3(0, 0.7, 0.05)
+	turret.add_child(boom_pivot)
+	var boom_length := 3.6
+	_part(boom_pivot, "Boom", Vector3(0, 0.06, boom_length * 0.5), Vector3(0.2, 0.14, boom_length), Color(0.78, 0.58, 0.12))
+	_part(boom_pivot, "Hook", Vector3(0, -0.24, boom_length - 0.08), Vector3(0.1, 0.32, 0.1), Color(0.2, 0.2, 0.22))
+
+	_part(crane, "Outrigger", Vector3(0.42, -0.85, 0.0), Vector3(0.12, 1.55, 0.14), Color(0.25, 0.25, 0.27))
+
+
+func _build_pickup() -> void:
+	var chassis := Color(0.16, 0.15, 0.14)
+	var cab := Color(0.42, 0.52, 0.58)
+	var bed := Color(0.55, 0.5, 0.34)
+	var rust := Color(0.52, 0.26, 0.12)
+	_box(Vector3(0, 0.62, 0.15), Vector3(1.85, 0.32, 4.9), chassis)
+	_box(Vector3(0, 1.28, 1.25), Vector3(1.8, 1.15, 1.55), cab)
+	_box(Vector3(0, 0.95, 2.35), Vector3(1.7, 0.48, 1.05), Color(0.48, 0.5, 0.4))
+	_box(Vector3(0, 1.55, 2.05), Vector3(1.55, 0.42, 0.08), Color(0.55, 0.62, 0.6))
+	_box(Vector3(-0.92, 1.2, 1.2), Vector3(0.06, 0.7, 0.7), Color(0.5, 0.48, 0.4))
+	_box(Vector3(-0.96, 1.05, 1.35), Vector3(0.08, 0.28, 0.36), rust)
+	# Dented bed: the box sits a little low and proud of the rail.
+	_box(Vector3(0, 0.88, -0.85), Vector3(1.85, 0.48, 2.15), bed)
+	_box(Vector3(0.96, 1.05, -0.7), Vector3(0.1, 0.22, 0.7), bed)
+	_box(Vector3(-0.98, 0.95, -1.35), Vector3(0.14, 0.2, 0.45), rust)
+	_box(Vector3(0.35, 1.28, -0.45), Vector3(0.55, 0.38, 0.7), Color(0.22, 0.24, 0.26), "Toolbox")
+	_box(Vector3(0, 0.55, 2.85), Vector3(1.9, 0.22, 0.18), chassis)
+	_box(Vector3(0, 0.55, -2.15), Vector3(1.9, 0.28, 0.22), chassis)
+	_box(Vector3(-0.55, 0.62, 2.95), Vector3(0.22, 0.12, 0.06), Color(0.7, 0.55, 0.2))
+	_box(Vector3(0.55, 0.62, 2.95), Vector3(0.22, 0.12, 0.06), Color(0.45, 0.2, 0.15))
+
+
+var _sign: Label3D
+
+
+func _build_sale_sign() -> void:
+	_sign = Label3D.new()
+	_sign.name = "SaleSign"
+	_sign.font_size = 42
+	_sign.pixel_size = 0.01
+	_sign.position = Vector3(0, 3.15, 0.4)
+	_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_sign.outline_size = 8
+	_sign.modulate = Color(0.98, 0.94, 0.75)
+	_sign.outline_modulate = Color(0.1, 0.08, 0.05)
+	add_child(_sign)
+	refresh_sign()
+
+
+func _box(pos: Vector3, size: Vector3, color: Color, node_name: String = "") -> void:
+	_part(self, node_name, pos, size, color)
+
+
+func _part(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var mesh_instance := MeshInstance3D.new()
+	if node_name != "":
+		mesh_instance.name = node_name
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh_instance.mesh = mesh
 	mesh_instance.material_override = _paint(color)
 	mesh_instance.position = pos
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(mesh_instance)
+	parent.add_child(mesh_instance)
 
 
 func _paint(color: Color) -> StandardMaterial3D:

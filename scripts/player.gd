@@ -11,6 +11,7 @@ extends CharacterBody3D
 var driving := false
 
 var _jump_queued := false
+var _vehicle = null
 
 @onready var _body: Node3D = $Body
 @onready var _collision: CollisionShape3D = $CollisionShape3D
@@ -29,6 +30,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if driving:
+		return
+	if event.is_action_pressed("interact"):
+		try_buy()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("jump"):
 		_jump_queued = true
@@ -51,16 +56,51 @@ func _physics_process(delta: float) -> void:
 
 
 func try_toggle_vehicle() -> bool:
-	var truck = get_tree().get_first_node_in_group("truck")
-	if truck == null:
-		return false
-	if driving:
-		truck.exit_vehicle(self)
+	if driving and _vehicle != null:
+		_vehicle.exit_vehicle(self)
+		_vehicle = null
 		return true
-	if truck.is_near_door(global_position):
-		truck.enter_vehicle(self)
+	var truck = _nearest_truck(true)
+	if truck != null and truck.enter_vehicle(self):
+		_vehicle = truck
 		return true
 	return false
+
+
+func try_buy() -> bool:
+	if driving:
+		return false
+	var truck = _nearest_truck(false)
+	if truck == null or truck.owned:
+		return false
+	var wallet = get_tree().get_first_node_in_group("wallet")
+	if wallet == null:
+		return false
+	var price: int = truck.listing_price()
+	if wallet.cash < price:
+		wallet.note("Not enough cash")
+		return false
+	wallet.cash -= price
+	truck.owned = true
+	truck.refresh_sign()
+	return true
+
+
+func _nearest_truck(enterable: bool):
+	var best = null
+	var best_distance := 100000.0
+	for truck in get_tree().get_nodes_in_group("truck"):
+		if enterable and not truck.can_enter():
+			continue
+		if not enterable and truck.owned:
+			continue
+		if not truck.is_near_door(global_position):
+			continue
+		var distance: float = truck.door_distance(global_position)
+		if distance < best_distance:
+			best = truck
+			best_distance = distance
+	return best
 
 
 func set_boarded(boarded: bool) -> void:

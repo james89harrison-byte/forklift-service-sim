@@ -3,10 +3,10 @@
 *Single source of truth. About one page. Numbers marked (T) are tuning placeholders. v1 is Chapter 1 only.*
 
 ## Pitch
-Start a forklift service company from nothing. v1 is Chapter 1: nearly broke, a small beat-up pickup, and a rented storage unit. Small jobs pay for tools and then a used service truck. The chapter ends when you can buy an open lot.
+Start a forklift service company from nothing. v1 is Chapter 1: on foot, with about $6,000 in savings and a rented storage unit, and no truck yet. The first buy is a raggedy half-ton pickup. A used crane truck comes later. The chapter ends when you can buy an open lot.
 
 ## Career roadmap
-1. **Chapter 1 (this build):** start broke with a pickup and a storage unit. Do small jobs, buy tools, and buy a first old used service truck. An F-750 with a service body and crane is one such truck. Ends when you afford an open lot.
+1. **Chapter 1 (this build):** start on foot with small savings and a storage unit. Buy a beater pickup, do small jobs, buy tools, then buy a first old used service truck. An F-750 with a service body and crane is that truck. Ends when you afford an open lot.
 2. **Chapter 2:** build a shop on the lot in phases (pad, building, bays). It starts small and becomes upgradable and expandable, with more used trucks.
 3. **Chapter 3:** hire techs and grow the fleet and customer base.
 4. **Chapter 4:** become a new-forklift dealer (sales, rentals, parts counter).
@@ -15,7 +15,7 @@ Chapters 2–4 are not in the current build.
 
 ## Core loop (Chapter 1)
 1. **Morning:** check the job board (customer, site, symptom, pay, deadline). Take jobs the vehicle you own can do.
-2. **Drive** the pickup, or the used service truck once you own one. Fuel and time cost money.
+2. **Drive** the pickup once you own it, or the used service truck after that. You start with neither. Fuel and time cost money.
 3. **Diagnose:** read the symptoms, run tests, find the bad part.
 4. **Repair:** parts and tools come from the storage unit until you own a service body. Heavy parts need that truck's crane.
 5. **Get paid:** labor plus parts markup. Reputation rises for good or fast work and falls for callbacks or no-shows.
@@ -33,32 +33,36 @@ Chapters 2–4 are not in the current build.
 - **Before the service truck:** pickup-and-storage jobs only. Battery, mast, engine, and counterweight wait until that truck is in crane range with the outriggers down.
 - **v1 faults:** bad battery, hose or seal leak, stretched chain, bad starter, LPG valve, ignition no-start, chunked tires, brakes, blown fuse or bad contactor.
 
-## Economy (all numbers T)
+## Economy
+US, Texas, 2026 ballparks. James may replace them with his own shop numbers. The only copy in code is `scripts/economy.gd`.
+
 | Item | Value |
 |---|---|
-| Starting cash | $500 |
-| Labor | $80/hr of in-game work, plus a $50 service-call fee |
-| Parts | cost plus 30% (hose $40, tire $120, chain $180, starter $220, battery $4,500) |
-| Fuel | about $4/gal. Pickup ~18 mpg, service truck ~8 mpg. A small pickup job is about $6–15 |
-| Weekly bill | storage-unit rent **$200**. The pickup is paid off. The used truck is bought for cash, not financed |
-| Used service truck | $12,000 for an old F-750 with a service body and crane |
-| Open lot | $24,000. Buying it ends Chapter 1 |
+| Starting savings | $6,000. No truck yet. The pickup costs $4,500, which leaves about the price of a basic tool set |
+| Beater pickup | $4,500. Old half-ton, high miles, worn out |
+| Used crane truck | $75,000. Older, high-mile F-750 with a service body and crane |
+| New crane truck | $250,000 reference for Chapters 2–3 (new F-750 or Freightliner M2, service body, big crane). Not for sale in v1 |
+| Storage unit | $200/month for a 10×20 drive-up. The game bills **$50/week** |
+| Open lot | $150,000 for about 1 acre at the edge of town. Buying it ends Chapter 1 |
+| Labor | $110/hr billed, plus a $95 service-call / trip charge |
+| Fuel | gas $3.20/gal (pickup), diesel $3.80/gal (F-750) |
+| Tools | basic hand tool set $1,500 |
+| Forklift battery | $4,000–$8,000 part cost, sold at +30% |
 | Reputation | 0–100, start at 20. Good or fast job +2–5, late −3, callback −8. Higher reputation brings better calls |
-| Tools | hand tools $150–600, diagnostic tools $400–1,500 |
 
-A shift is 8 in-game hours (about 12 real minutes, T). Five shifts make a week.
+A shift is 8 in-game hours (about 12 real minutes, T). Five shifts make a week. Chapter 1 runs for many in-game months, not one season: the crane truck and the lot are cash purchases, and pay is not inflated to rush them. There is no week deadline.
 
 ## Win / Lose
-- **Win:** buy the open lot.
-- **Lose:** you can't pay the storage rent. One grace week with a warning, then game over.
+- **Win:** buy the open lot for cash.
+- **Lose:** you can't pay the weekly storage rent. One grace week with a warning, then game over.
 
 ## Art & performance
 Stylized, chunky, and colorful (World of Warcraft feel). Low-poly, simple lighting, distance fog, one sky. CC0 from Kenney, Quaternius, and Poly Haven is fine; log each asset in `CREDITS.md`. Target a Ryzen 5 3600, 16 GB RAM, and an RX 580 (4 GB) at 1080p and 60 fps. Godot 4.x Forward+, **SDFGI off and volumetric fog off**, Mobile as the fallback. Textures 1K max (512 on props), one directional shadow light, a small zone, a modest draw distance, about 1.5 GB VRAM.
 
 ## Milestones (Chapter 1)
-1. **Greybox:** test zone, third-person movement, and driving the F-750 placeholder (the future used service truck, VehicleBody3D), including enter and exit. Home base is a storage-unit lot. No pickup model yet.
+1. **Greybox:** test zone and third-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; E buys, F enters only an owned truck. A debug toggle can still drive the F-750.
 2. **Repair + crane:** diagnose-then-swap for 3 faults (battery, chain, starter), parts inventory, a working crane on the service truck.
-3. **Economy + job loop:** one city zone, job board, money, fuel, storage rent, reputation, the full fault list, the pickup as the starting vehicle, the used F-750 as a purchase, and the lot as the win.
+3. **Economy + job loop:** one city zone, job board, money, fuel, storage rent, reputation, the full fault list, buying the pickup then the used F-750, and the lot as the win.
 4. **Polish:** art, audio, UI, gamepad, a save, and RX 580 performance tuning.
 
 ## Future milestones (not in this build)
@@ -66,4 +70,4 @@ Stylized, chunky, and colorful (World of Warcraft feel). Low-poly, simple lighti
 2. **Chapter 3 — Crew:** hire techs and grow the fleet and customer base, including one AI tech who takes jobs and a second truck.
 3. **Chapter 4 — Dealer:** new-forklift sales, rentals, and a parts counter.
 
-More cities and multiplayer stay out.
+Also later, not in v1: loans or financing for the used crane truck, the lot, and new trucks (about $250,000). More cities and multiplayer stay out.

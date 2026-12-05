@@ -1,11 +1,12 @@
 extends Node3D
-## One greybox block. TruckSpawn in main.tscn sits on the storage-unit lot at (-22, 0.5, -46), facing +Z toward the street. The F-750 here is the future used service truck.
+## One greybox block. The player starts at the storage unit. Both trucks park on the used lot to the east.
 
 const _GRASS := Color(0.42, 0.62, 0.28)
 const _ROAD := Color(0.23, 0.24, 0.27)
 const _WALK := Color(0.76, 0.71, 0.62)
 const _UNIT_PAD := Color(0.62, 0.58, 0.52)
 const _SITE_PAD := Color(0.52, 0.54, 0.58)
+const _LOT_PAD := Color(0.5, 0.48, 0.44)
 
 const _BUILDINGS: Array = [
 	["Office", Vector3(-8, 0, -8), Vector3(10, 6, 8), Color(0.82, 0.64, 0.38), Color(0.55, 0.32, 0.24)],
@@ -27,11 +28,17 @@ func _ready() -> void:
 	_flat("WalkWest", Vector3(-24.2, 0, 0), Vector2(3.2, 48), _WALK)
 	_flat("WalkEast", Vector3(24.2, 0, 0), Vector2(3.2, 48), _WALK)
 	_flat("UnitPad", Vector3(-22, 0, -50), Vector2(20, 18), _UNIT_PAD)
+	_flat("UsedLot", Vector3(9, 0, -50), Vector2(22, 16), _LOT_PAD)
 	_flat("SitePad", Vector3(18, 0, 42), Vector2(22, 16), _SITE_PAD)
 	for entry in _BUILDINGS:
 		_solid(entry[0], entry[1], entry[2], entry[3], entry[4])
 	_label(get_node("Storage"), "STORAGE", 5.4)
 	_label(get_node("Warehouse"), "SITE", 8.2)
+	var sale := Node3D.new()
+	sale.name = "ForSaleSign"
+	sale.position = Vector3(9, 0, -41.5)
+	add_child(sale)
+	_label(sale, "FOR SALE", 2.6)
 	_forklift(Vector3(12, 0, 38))
 
 

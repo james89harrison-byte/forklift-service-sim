@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for the greybox: spawn, walk, jump, enter, drive, exit, camera clip.
+## Headless check: spawn on foot, buy the pickup, drive it, refuse the F-750, crane placement.
 ## godot --headless --path . --script res://tests/milestone1_test.gd
 
 var _failed := false
@@ -16,20 +16,35 @@ func _initialize() -> void:
 	call_deferred("_run", main)
 
 
-func _run(main: Node) -> void:
+func _run(main) -> void:
 	var player := main.get_node("Player") as CharacterBody3D
-	var truck := main.get_node("Truck") as VehicleBody3D
-	var city := main.get_node("CityBlock")
-	var hud := main.get_node("HUD")
-	_check(player != null and truck != null and city.get_node_or_null("Ground") != null, "player, truck, and ground exist")
-	_check(city.get_node_or_null("Forklift") != null, "forklift placeholder exists")
-	_check(city.get_node_or_null("Storage") != null and city.get_node_or_null("Warehouse") != null, "storage unit and site exist")
+	var pickup := main.get_node("Pickup") as VehicleBody3D
+	var service := main.get_node("ServiceTruck") as VehicleBody3D
+	var city = main.get_node("CityBlock")
+	var hud = main.get_node("HUD")
+	_check(player != null and pickup != null and service != null, "player and both trucks exist")
+	_check(city.get_node_or_null("Ground") != null and city.get_node_or_null("Forklift") != null, "ground and forklift exist")
+	_check(city.get_node_or_null("Storage") != null and city.get_node_or_null("ForSaleSign") != null, "storage unit and for-sale sign exist")
+	_check(Economy.STARTING_CASH == 6000 and Economy.PICKUP_PRICE == 4500, "catalog savings and pickup price")
+	_check(Economy.USED_SERVICE_TRUCK_PRICE == 75000 and Economy.NEW_SERVICE_TRUCK_PRICE == 250000, "used and new crane-truck prices")
+	_check(main.cash == Economy.STARTING_CASH, "player starts with catalog savings")
+	_check(not pickup.owned and not service.owned, "neither truck is owned")
+	_check(pickup.listing_price() == Economy.PICKUP_PRICE and service.listing_price() == Economy.USED_SERVICE_TRUCK_PRICE, "listings use the catalog")
+	var crane := service.get_node("Crane") as Node3D
+	_check(crane.position.x > 0.4, "crane is on the passenger side (+X)")
+	_check(crane.position.z < -2.0, "crane is at the rear of the body")
+	_check(service.get_node("Crane/Turret") != null and service.get_node("Crane/Turret/BoomPivot") != null, "crane has turret and boom pivots")
+	var boom := service.get_node("Crane/Turret/BoomPivot/Boom") as Node3D
+	_check(boom.position.z > 1.0, "stowed boom points forward")
+	_check(service.get_node_or_null("Crane/Turret/BoomPivot/Hook") != null, "boom has a hook")
+	_check(service.get_node_or_null("WorkbenchBumper") != null, "rear workbench bumper exists")
 
 	for _i in 30:
 		await physics_frame
 	_check(player.is_on_floor(), "player stands on the ground (y=%s)" % player.global_position.y)
-	_check(truck.global_basis.y.dot(Vector3.UP) > 0.95, "truck settles upright")
-	_check(truck.parking_brake, "truck starts with the parking brake on")
+	_check(pickup.global_basis.y.dot(Vector3.UP) > 0.95, "pickup settles upright")
+	_check(service.global_basis.y.dot(Vector3.UP) > 0.95, "service truck settles upright")
+	_check(not hud.get_node("HintLabel").text.contains("Buy"), "storage spawn is not at a for-sale door")
 
 	var y_before := player.global_position.y
 	_tap("jump")
@@ -46,57 +61,67 @@ func _run(main: Node) -> void:
 			break
 	_check(player.is_on_floor(), "player lands after the jump")
 
-	player.global_position = truck.get_node("ExitPoint").global_position
+	player.global_position = pickup.get_node("ExitPoint").global_position
 	for _i in 5:
 		await physics_frame
-	_check(truck.is_near_door(player.global_position), "spawn spot is within enter range")
-	_check(hud.get_node("HintLabel").text.contains("F: Enter truck"), "hint offers F to enter")
+	var hint: Label = hud.get_node("HintLabel")
+	_check(pickup.is_near_door(player.global_position), "player can stand at the pickup door")
+	_check(hint.text.contains("E: Buy Pickup") and hint.text.contains("4,500"), "hint offers the pickup at its price")
+	_tap("enter_exit")
+	await physics_frame
+	_check(not pickup.occupied and not player.driving, "F does not enter a truck you have not bought")
+	_tap("interact")
+	for _i in 3:
+		await physics_frame
+	_check(pickup.owned, "E buys the pickup")
+	_check(main.cash == Economy.STARTING_CASH - Economy.PICKUP_PRICE, "cash drops by the pickup price")
+	_check(hint.text.contains("F: Enter Pickup"), "owned pickup can be entered")
 
 	var foot_cam := player.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
-	var chase_cam := truck.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	var chase_cam := pickup.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
 	_check(foot_cam.current and not chase_cam.current, "on-foot camera starts current")
 	_tap("enter_exit")
 	await physics_frame
-	_check(truck.occupied and player.driving, "F near the door boards the truck")
+	_check(pickup.occupied and player.driving, "F boards the pickup after buying it")
 	_check(not player.visible, "player mesh hides while driving")
 	_check((player.get_node("CollisionShape3D") as CollisionShape3D).disabled, "player collision disables while driving")
 	_check(chase_cam.current and not foot_cam.current, "chase camera becomes current")
-	var chase_offset := chase_cam.global_position - truck.global_position
-	_check(chase_offset.dot(truck.global_basis.z) < -2.0, "chase camera sits behind the truck")
+	var chase_offset := chase_cam.global_position - pickup.global_position
+	_check(chase_offset.dot(pickup.global_basis.z) < -2.0, "chase camera sits behind the pickup")
 
-	var held := truck.global_position
+	var held := pickup.global_position
 	_hold("throttle")
 	for _i in 45:
 		await physics_frame
 	_unhold("throttle")
-	var parked_move := truck.global_position.distance_to(held)
-	_check(parked_move < 0.45, "parking brake holds the truck (moved %s m)" % snapped(parked_move, 0.01))
+	var parked_move := pickup.global_position.distance_to(held)
+	_check(parked_move < 0.45, "parking brake holds the pickup (moved %s m)" % snapped(parked_move, 0.01))
 
 	_tap("parking_brake")
 	await physics_frame
-	_check(not truck.parking_brake, "Space releases the parking brake")
+	_check(not pickup.parking_brake, "Space releases the parking brake")
 
-	var origin := truck.global_position
-	var forward := truck.global_basis.z
+	var origin := pickup.global_position
+	var forward := pickup.global_basis.z
 	var up_min := 1.0
 	_hold("throttle")
 	for _i in 150:
 		await physics_frame
-		up_min = minf(up_min, truck.global_basis.y.dot(Vector3.UP))
-	var along := (truck.global_position - origin).dot(forward)
-	_check(along > 4.0, "throttle drives the truck forward (%s m)" % snapped(along, 0.1))
-	_check(up_min > 0.8, "truck stays upright while accelerating (up %s)" % snapped(up_min, 0.01))
-	_check(truck.global_position.y > -0.5 and truck.global_position.y < 2.5, "truck stays on the ground")
+		up_min = minf(up_min, pickup.global_basis.y.dot(Vector3.UP))
+	var along := (pickup.global_position - origin).dot(forward)
+	_check(along > 4.0, "throttle drives the pickup forward (%s m)" % snapped(along, 0.1))
+	_check(up_min > 0.8, "pickup stays upright while accelerating (up %s)" % snapped(up_min, 0.01))
+	_check(pickup.global_position.y > -0.5 and pickup.global_position.y < 2.5, "pickup stays on the ground")
 
-	var yaw_before := truck.rotation.y
+	var yaw_before := pickup.rotation.y
 	_hold("steer_left")
 	for _i in 75:
 		await physics_frame
-		up_min = minf(up_min, truck.global_basis.y.dot(Vector3.UP))
+		up_min = minf(up_min, pickup.global_basis.y.dot(Vector3.UP))
 	_unhold("steer_left")
 	_unhold("throttle")
-	var yaw_delta := wrapf(truck.rotation.y - yaw_before, -PI, PI)
-	_check(yaw_delta < -0.15, "A steers the truck left (yaw %s)" % snapped(yaw_delta, 0.01))
+	var yaw_delta := wrapf(pickup.rotation.y - yaw_before, -PI, PI)
+	_check(yaw_delta < -0.15, "A steers the pickup left (yaw %s)" % snapped(yaw_delta, 0.01))
 	_check(up_min > 0.75, "truck stays upright in the turn")
 
 	_tap("horn")
@@ -104,14 +129,37 @@ func _run(main: Node) -> void:
 		await physics_frame
 	_check(hud.get_node("HintLabel").text.contains("HONK"), "H flashes the horn (hint: %s)" % hud.get_node("HintLabel").text)
 
-	var exit_point := truck.get_node("ExitPoint") as Marker3D
+	var exit_point := pickup.get_node("ExitPoint") as Marker3D
 	_tap("enter_exit")
 	await physics_frame
-	_check(not truck.occupied and not player.driving, "F exits the truck")
+	_check(not pickup.occupied and not player.driving, "F exits the pickup")
 	_check(player.global_position.distance_to(exit_point.global_position) < 0.75, "player exits beside the door")
 	_check(player.visible and not (player.get_node("CollisionShape3D") as CollisionShape3D).disabled, "player collision returns")
 	_check(foot_cam.current and not chase_cam.current, "on-foot camera returns")
-	_check(truck.parking_brake, "exiting sets the parking brake")
+	_check(pickup.parking_brake, "exiting sets the parking brake")
+
+	player.global_position = service.get_node("ExitPoint").global_position
+	for _i in 5:
+		await physics_frame
+	_check(hint.text.contains("75,000") and hint.text.contains("Not enough cash"), "F-750 is too expensive (hint: %s)" % hint.text)
+	_tap("interact")
+	await physics_frame
+	_check(not service.owned and main.cash == Economy.STARTING_CASH - Economy.PICKUP_PRICE, "E does not buy the F-750")
+	_tap("enter_exit")
+	await physics_frame
+	_check(not service.occupied, "F does not enter the unaffordable F-750")
+	_tap("debug_drive")
+	await physics_frame
+	_check(service.debug_drive, "F8 unlocks a debug drive")
+	_tap("enter_exit")
+	await physics_frame
+	_check(service.occupied, "debug drive lets you enter the F-750")
+	_tap("enter_exit")
+	await physics_frame
+	_check(not service.occupied, "F exits the debug drive")
+	_tap("debug_drive")
+	await physics_frame
+	_check(not service.debug_drive, "F8 locks the debug drive again")
 
 	var walked_from := player.global_position
 	player.get_node("CameraPivot").rotation = Vector3(0, 0, 0)

@@ -1,18 +1,45 @@
 extends Node3D
-## Places the truck on the storage-unit lot and captures the mouse.
+## Spawns the player at the storage unit and parks both for-sale trucks on the used lot.
+
+## Above 0, replaces Economy.STARTING_CASH.
+@export var starting_cash_override := 0
+
+var cash := 0
+var status_text := ""
+var status_time := 0.0
 
 
 func _ready() -> void:
-	var spawn := $TruckSpawn as Marker3D
-	var truck = $Truck
-	truck.place_at(spawn.global_transform)
-	var player = $Player
-	player.global_position = truck.get_node("ExitPoint").global_position
+	add_to_group("wallet")
+	cash = starting_cash_override if starting_cash_override > 0 else Economy.STARTING_CASH
+	var pickup = $Pickup
+	var service = $ServiceTruck
+	pickup.place_at($PickupSpawn.global_transform)
+	service.place_at($ServiceSpawn.global_transform)
+	$Player.global_position = $PlayerSpawn.global_position
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func _process(delta: float) -> void:
+	status_time = maxf(status_time - delta, 0.0)
+	if status_time == 0.0:
+		status_text = ""
+
+
+func note(text: String) -> void:
+	status_text = text
+	status_time = 2.2
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_drive"):
+		var service = $ServiceTruck
+		service.debug_drive = not service.debug_drive
+		var state := "on" if service.debug_drive else "off"
+		note("Debug drive %s (F-750)" % state)
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
