@@ -27,6 +27,10 @@ func _ready() -> void:
 	pickup.place_at($PickupSpawn.global_transform)
 	service.place_at($ServiceSpawn.global_transform)
 	$Player.global_position = $PlayerSpawn.global_position
+	var jobs := Node3D.new()
+	jobs.name = "Jobs"
+	jobs.set_script(load("res://scripts/job_loop.gd"))
+	add_child(jobs)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -47,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var service = $ServiceTruck
 		service.debug_drive = not service.debug_drive
 		var state := "on" if service.debug_drive else "off"
-		note("Debug drive %s (F-750)" % state)
+		note("Debug drive %s (F4)" % state)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):

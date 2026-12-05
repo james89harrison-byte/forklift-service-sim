@@ -39,6 +39,16 @@ const HAND_TOOLS_PRICE := 1500
 const BATTERY_COST_LOW := 4000
 const BATTERY_COST_HIGH := 8000
 
+## Milestone 2 job parts. Cost, not sell price. The battery is delivered to the site.
+const PART_HOSE_COST := 60
+const PART_STARTER_COST := 250
+const PART_BATTERY_COST := 5000
+
+## Stored from the first job. Milestone 3 is what spends it.
+const STARTING_REPUTATION := 20
+## A wrong fault pick. Not a callback.
+const WRONG_GUESS_REPUTATION := 2
+
 ## Example part costs, not sell prices.
 const PART_TUNEUP_COST_LOW := 2
 const PART_TUNEUP_COST_HIGH := 15
@@ -111,7 +121,38 @@ static func parts_multiplier(cost: float, major_assembly: bool = false) -> float
 
 
 static func sell_price(cost: float, major_assembly: bool = false) -> int:
-	return int(round(cost * parts_multiplier(cost, major_assembly)))
+	return roundi(cost * parts_multiplier(cost, major_assembly))
+
+
+## Labor is diagnosis plus repair, rounded up to the next 0.25 hour.
+static func billed_labor_hours(diagnosis_minutes: float, repair_minutes: float) -> float:
+	var minutes := maxf(diagnosis_minutes, 0.0) + maxf(repair_minutes, 0.0)
+	if minutes <= 0.0:
+		return 0.0
+	return ceili(minutes / 15.0) * 0.25
+
+
+## Customer total, parts cost, and profit. Profit is what cash gains: the part was already paid for.
+static func quote(diagnosis_minutes: float, repair_minutes: float, drive_minutes: float, crane_minutes: float, part_cost: float, labor_rate: int, service_call: int, travel_rate: int) -> Dictionary:
+	var hours := billed_labor_hours(diagnosis_minutes, repair_minutes)
+	var labor := roundi(hours * float(labor_rate))
+	var travel := roundi(maxf(drive_minutes, 0.0) / 60.0 * float(travel_rate))
+	var crane := roundi(maxf(crane_minutes, 0.0) / 60.0 * float(CRANE_HOURLY_FEE))
+	var parts := sell_price(part_cost)
+	var cost := roundi(part_cost)
+	var total := service_call + labor + travel + FIELD_SUPPLIES_FEE + parts + crane
+	return {
+		"labor_hours": hours,
+		"labor": labor,
+		"travel": travel,
+		"crane": crane,
+		"parts": parts,
+		"parts_cost": cost,
+		"supplies": FIELD_SUPPLIES_FEE,
+		"service_call": service_call,
+		"total": total,
+		"profit": total - cost,
+	}
 
 
 static func money(amount: int) -> String:

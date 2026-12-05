@@ -40,6 +40,7 @@ func _ready() -> void:
 	add_child(sale)
 	_label(sale, "FOR SALE", 2.6)
 	_forklift(Vector3(12, 0, 38))
+	_terminal()
 
 
 func _ground() -> void:
@@ -108,15 +109,32 @@ func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, roof: 
 
 
 func _forklift(pos: Vector3) -> void:
-	var size := Vector3(1.15, 1.9, 2.35)
-	var body := _solid("Forklift", pos, size, Color(0.95, 0.72, 0.15), Color(0, 0, 0, 0))
-	_child_box(body, Vector3(0, 1.45, -size.z * 0.42), Vector3(0.14, 1.35, 0.14), Color(0.28, 0.28, 0.3))
-	_child_box(body, Vector3(-0.28, 0.2, -size.z * 0.5 - 0.5), Vector3(0.1, 0.06, 1.25), Color(0.62, 0.64, 0.66))
-	_child_box(body, Vector3(0.28, 0.2, -size.z * 0.5 - 0.5), Vector3(0.1, 0.06, 1.25), Color(0.62, 0.64, 0.66))
-	_label(body, "FORKLIFT", size.y + 0.7)
+	var body := StaticBody3D.new()
+	body.name = "Forklift"
+	body.set_script(load("res://scripts/forklift_unit.gd"))
+	body.position = pos
+	add_child(body)
 
 
-func _child_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
+func _terminal() -> void:
+	var root := Node3D.new()
+	root.name = "JobTerminal"
+	root.position = Vector3(-22, 0, -53.7)
+	add_child(root)
+	var desk := _child_box(root, Vector3(0, 0.4, 0), Vector3(1.25, 0.8, 0.62), Color(0.28, 0.3, 0.33))
+	desk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var laptop := _child_box(root, Vector3(0, 0.86, 0.02), Vector3(0.46, 0.06, 0.32), Color(0.12, 0.13, 0.15))
+	laptop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var screen := _child_box(root, Vector3(0, 1.08, -0.1), Vector3(0.42, 0.28, 0.03), Color(0.35, 0.78, 0.86))
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var spot := Marker3D.new()
+	spot.name = "Spot"
+	spot.position = Vector3(0, 0.9, 0.7)
+	root.add_child(spot)
+	_label(root, "JOBS", 1.55)
+
+
+func _child_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
@@ -126,6 +144,7 @@ func _child_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> vo
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(mesh_instance)
+	return mesh_instance
 
 
 func _label(parent: Node3D, text: String, height: float) -> void:
