@@ -2,7 +2,7 @@
 
 The mechanic view is data. Art can replace the grey boxes. Driving code does not need to change.
 
-Press **R** during a job. Esc closes the view. Left click selects a part. Hold **E** on the selected bolt. Right-drag orbits the truck.
+Press **R** during a job, when you are not on the crane. On the crane, **R** still raises the hook and **F** lowers it. Esc closes the view. Left click selects a part. Hold **E** on the selected bolt. Right-drag orbits the truck. The grey boxes use a plain material so a realistic PBR model can replace them. Node names stay the same.
 
 You start with the basic hand tool set. `ToolInventory.has_tool` and `ToolInventory.add_tool` are what a shop calls. There is no shop screen here.
 

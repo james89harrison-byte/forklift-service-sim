@@ -171,4 +171,4 @@ The second test accepts each job, diagnoses it, swaps the part, and checks the i
 
 The repair test walks the part tree: covers and bolts in order, tools you have not bought, each diagnosis reading, a two-fault job, a comeback, cleaning a screen, and labor minutes on the invoice. It prints `REPAIR_OK`.
 
-On a job, press **R** for that view. You start with a hand tool set only. A step you cannot do yet names the tool it needs.
+On a job, press **R** for that view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs.
