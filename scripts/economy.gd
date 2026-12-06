@@ -73,8 +73,10 @@ const PART_LPG_REGULATOR_COST := 180
 const PART_CONTACTOR_COST := 160
 
 ## Field tools. The player starts with the hand set only. data/tools/tools.json names them.
-const TOOL_RATCHET_PRICE := 180
-const TOOL_IMPACT_PRICE := 600
+## A 3/8 drive ratchet. Socket sets that grant the same gate have their own prices.
+const TOOL_RATCHET_PRICE := 65
+## A cordless 1/2 drive impact gun. The old gun-and-compressor lump is gone.
+const TOOL_IMPACT_PRICE := 240
 const TOOL_MULTIMETER_PRICE := 150
 const TOOL_HYD_GAUGE_PRICE := 400
 const TOOL_CODE_READER_PRICE := 1200
@@ -106,6 +108,42 @@ const TOOL_PRICES := {
 	"drain_pan": TOOL_DRAIN_PAN_PRICE,
 	"brake_gauge": TOOL_BRAKE_GAUGE_PRICE,
 	"tire_press": TOOL_TIRE_PRESS_PRICE,
+}
+
+## Store items that are not themselves a gate id. Gate ids use TOOL_PRICES.
+## data/tools/catalog.json repeats these numbers and is checked on load.
+const CATALOG_PRICES := {
+	"socket_38_sae": 100,
+	"socket_38_metric": 100,
+	"socket_12_sae": 150,
+	"socket_12_metric": 160,
+	"socket_38_lot": 55,
+	"socket_38_pair": 180,
+	"ratchet_12": 80,
+	"breaker_12": 50,
+	"wrench_sae": 200,
+	"wrench_metric": 220,
+	"wrench_lot": 75,
+	"wrench_set": 380,
+	"torque_38": 100,
+	"torque_lot": 50,
+	"screwdriver_set": 50,
+	"pliers_set": 120,
+	"seal_picks": 25,
+	"pry_set": 60,
+	"hand_lot": 70,
+	"clamp_meter": 140,
+	"battery_load": 90,
+	"hydrometer": 20,
+	"multimeter_lot": 45,
+	"meter_roll": 320,
+	"lpg_lot": 45,
+	"pressure_gauges": 80,
+	"code_lot": 280,
+	"jack_lot": 190,
+	"impact_lot": 110,
+	"brake_day": 450,
+	"drive_38_kit": 300,
 }
 
 ## Stored from the first job. Milestone 3 is what spends it.
@@ -224,6 +262,13 @@ static func part_cost(part_id: String) -> int:
 
 static func tool_price(tool_id: String) -> int:
 	return int(TOOL_PRICES.get(tool_id, 0))
+
+
+## What the store charges. A gate id uses TOOL_PRICES. Anything else is CATALOG_PRICES.
+static func catalog_price(item_id: String) -> int:
+	if CATALOG_PRICES.has(item_id):
+		return int(CATALOG_PRICES[item_id])
+	return tool_price(item_id)
 
 
 ## Labor is diagnosis plus repair, rounded up to the next 0.25 hour.

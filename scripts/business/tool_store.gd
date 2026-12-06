@@ -1,6 +1,6 @@
 extends RefCounted
-## The tool truck. Names come from ToolRegistry. Ownership is ToolInventory.
-## A later wage start can sell the hand set too: buy works whenever has_tool is false.
+## Buying one catalog item. Names and prices come from ToolCatalog.
+## Gates land on ToolInventory. Cash is the only requirement. No truck, no shop.
 
 func setup(_host: Node) -> void:
 	pass
@@ -8,6 +8,10 @@ func setup(_host: Node) -> void:
 
 func has_tool(id: String) -> bool:
 	return ToolInventory.has_tool(id)
+
+
+func has_item(id: String) -> bool:
+	return ToolInventory.has_item(id)
 
 
 func add_tool(id: String) -> void:
@@ -20,57 +24,53 @@ func find(id: String) -> Dictionary:
 
 
 func price_of(id: String) -> int:
-	return Economy.tool_price(id)
+	return ToolCatalog.price(id)
 
 
 func tool_name(id: String) -> String:
+	var item := ToolCatalog.get_item(id)
+	if not item.is_empty():
+		return str(item["name"])
 	return ToolRegistry.display_name(id)
 
 
-func catalog() -> Array:
-	var rows: Array = []
-	for raw_id in ToolRegistry.ids():
-		var id := str(raw_id)
-		var tool: Dictionary = ToolRegistry.get_tool(id)
-		rows.append({
+func rows(category_id: String) -> Array:
+	var list: Array = []
+	for item in ToolCatalog.items_in(category_id):
+		var id := str(item["id"])
+		list.append({
 			"id": id,
-			"name": str(tool.get("name", id)),
-			"price": Economy.tool_price(id),
-			"category": str(tool.get("category", "")),
+			"name": str(item["name"]),
+			"tier_label": ToolCatalog.tier_label(str(item.get("tier", "pro"))),
+			"price": int(item["price"]),
+			"detail": str(item.get("detail", "")),
+			"steps": ToolCatalog.steps_for_item(id),
+			"owned": has_item(id),
 		})
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["price"]) < int(b["price"]))
-	return rows
+	return list
 
 
 func buy(id: String, wallet, ledger) -> bool:
-	if find(id).is_empty() or wallet == null or has_tool(id):
+	var item := ToolCatalog.get_item(id)
+	if item.is_empty() or wallet == null or has_item(id):
 		return false
-	var price := price_of(id)
-	if price < 0 or wallet.cash < price:
+	var price := int(item["price"])
+	if price < 0 or int(wallet.cash) < price:
 		return false
 	if price > 0:
 		wallet.cash -= price
 		if ledger != null:
-			ledger.add_expense(tool_name(id), price)
-	add_tool(id)
+			ledger.add_expense(str(item["name"]), price)
+	ToolInventory.add_item(id, item.get("grants", []))
 	return true
-
-
-func next_purchase() -> Dictionary:
-	var best := {}
-	var best_price := 99999999
-	for item in catalog():
-		if has_tool(str(item["id"])):
-			continue
-		var price := int(item["price"])
-		if price < best_price:
-			best = item
-			best_price = price
-	return best
 
 
 func owned_ids() -> Array:
 	return ToolInventory.owned_ids()
+
+
+func owned_item_ids() -> Array:
+	return ToolInventory.owned_item_ids()
 
 
 func restore_owned(ids: Array) -> void:
@@ -79,3 +79,14 @@ func restore_owned(ids: Array) -> void:
 		var id := str(raw_id)
 		if id != "" and not ToolInventory.has_tool(id):
 			ToolInventory.add_tool(id)
+
+
+func restore_items(ids: Array) -> void:
+	ToolInventory.clear_items()
+	for raw_id in ids:
+		var id := str(raw_id)
+		if id == "":
+			continue
+		var item := ToolCatalog.get_item(id)
+		var grants: Array = item.get("grants", []) if not item.is_empty() else []
+		ToolInventory.add_item(id, grants)

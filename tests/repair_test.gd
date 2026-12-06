@@ -15,7 +15,7 @@ func _run() -> void:
 	_check(not ToolInventory.has_tool("ratchet"), "ratchet is not owned yet")
 	_check(ToolRegistry.price("hand_tools") == Economy.HAND_TOOLS_PRICE, "hand tools use the economy price")
 	_check(ToolRegistry.price("multimeter") == 150, "multimeter price")
-	_check(ToolRegistry.price("impact") == 600, "impact gun price")
+	_check(ToolRegistry.price("impact") == 240, "impact gun price")
 	_check(ToolRegistry.price("hose_crimper") == 2500, "hose crimper price")
 	_check(ToolRegistry.price("battery_beam") == 900, "battery beam price")
 	for tool_id in ToolRegistry.ids():

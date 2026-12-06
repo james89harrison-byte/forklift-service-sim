@@ -4,7 +4,7 @@ The mechanic view is data. Art can replace the grey boxes. Driving code does not
 
 Press **R** during a job, when you are not on the crane. On the crane, **R** still raises the hook and **F** lowers it. Esc closes the view. Left click selects a part. Hold **E** on the selected bolt. Right-drag orbits the truck. The grey boxes use a plain material so a realistic PBR model can replace them. Node names stay the same.
 
-You start with the basic hand tool set. `ToolInventory.has_tool` and `ToolInventory.add_tool` are what a shop calls. There is no shop screen here.
+You start with the basic hand tool set. `ToolInventory.has_tool` and `ToolInventory.add_tool` are what the store calls. The store sells catalog items. Each item grants one or more of these ids.
 
 ## Node names
 
@@ -40,8 +40,8 @@ Prices live in `scripts/economy.gd`.
 | Id | Name | Price |
 |---|---|---|
 | `hand_tools` | Basic hand tool set | $1,500 |
-| `ratchet` | Ratchet / socket set | $180 |
-| `impact` | Impact gun and compressor | $600 |
+| `ratchet` | Ratchet / socket set | $65 |
+| `impact` | Impact gun | $240 |
 | `multimeter` | Multimeter | $150 |
 | `hyd_gauge` | Hydraulic pressure gauge kit | $400 |
 | `code_reader` | Fault-code reader | $1,200 |
@@ -57,6 +57,8 @@ Prices live in `scripts/economy.gd`.
 | `tire_press` | Tire press access | $1,800 |
 
 The hose crimper is for making a hose. A hose that is already on the truck does not need it. Lug nuts take the ratchet, or the impact gun. The tire press is the expensive outside step for a press-on tire.
+
+The $65 ratchet row is the 3/8 drive ratchet. Socket sets, wrench sets, and the breaker bar grant that same id. The $240 impact row is the cordless gun. Other store prices are `Economy.catalog_price`. A small set can grant more than one id. The catalog is `data/tools/catalog.json`.
 
 ## Diagnosis
 
