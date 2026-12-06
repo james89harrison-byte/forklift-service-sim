@@ -14,6 +14,7 @@ var crane_lock := false
 
 var _jump_queued := false
 var _vehicle = null
+var _boarding := Boarding.new()
 
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _look: FirstPersonLook = $CameraPivot
@@ -56,11 +57,12 @@ func refresh_look() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Crane mode owns F (hook down). Do not enter or exit while standing at the station.
-	if menu_lock or crane_lock:
+	if event.is_action_released("enter_exit"):
+		_boarding.release_f()
+	# On foot at the crane, F lowers the hook. A seated player is not at that station.
+	if menu_lock or (crane_lock and not driving):
 		return
 	if event.is_action_pressed("enter_exit"):
-		# F leaves the truck only from the cab. On foot it enters the truck the crosshair is on.
 		try_toggle_vehicle()
 		get_viewport().set_input_as_handled()
 		return
@@ -91,17 +93,44 @@ func _physics_process(delta: float) -> void:
 
 
 func try_toggle_vehicle() -> bool:
-	if driving and _vehicle != null:
-		if str(_vehicle.camera_view_name) != "CAB":
-			return false
-		_vehicle.exit_vehicle(self)
+	var speed := 0.0
+	var camera := ""
+	if _vehicle != null:
+		speed = _flat_speed(_vehicle)
+		camera = str(_vehicle.camera_view_name)
+	var action := _boarding.decide(driving, speed, crane_lock, camera)
+	if action == "held" or action == "hook":
+		return false
+	if action == "too_fast":
+		_boarding.commit(action)
+		_note(_boarding.hint)
+		return false
+	if action == "exit":
+		_boarding.commit(action)
+		var truck = _vehicle
 		_vehicle = null
+		if truck != null:
+			truck.exit_vehicle(self)
 		return true
 	var truck = _focused_truck()
 	if truck != null and truck.can_enter() and truck.is_near_door(global_position) and truck.enter_vehicle(self):
 		_vehicle = truck
+		_boarding.commit("enter")
 		return true
 	return false
+
+
+func _flat_speed(truck) -> float:
+	var body_velocity: Vector3 = truck.linear_velocity
+	return Vector2(body_velocity.x, body_velocity.z).length()
+
+
+func _note(text: String) -> void:
+	if text == "":
+		return
+	var wallet = get_tree().get_first_node_in_group("wallet")
+	if wallet != null and wallet.has_method("note"):
+		wallet.note(text)
 
 
 func try_buy() -> bool:
@@ -176,9 +205,12 @@ func set_boarded(boarded: bool) -> void:
 	_collision.disabled = boarded
 	set_physics_process(not boarded)
 	velocity = Vector3.ZERO
-	_look.set_active(not boarded)
-	if not boarded:
-		_hide_body()
+	if boarded:
+		_look.set_active(false)
+		return
+	_hide_body()
+	_look.set_active(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _hide_body() -> void:

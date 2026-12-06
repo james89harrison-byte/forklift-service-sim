@@ -115,7 +115,7 @@ if (Test-Path $gdunit) {
     Invoke-Godot @(
         "--headless", "--path", $Root,
         "--script", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
-        "--", "-a", "res://tests", "-c"
+        "--", "-a", "res://tests", "-c", "--ignoreHeadlessMode"
     ) -PassThru | Out-Null
 } else {
     Write-Host "gdUnit4 not installed; tests/*.gd only (see tests/README.md)"

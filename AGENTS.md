@@ -100,8 +100,8 @@ How James runs it: open `scenes/perf/perf_test.tscn` and press **F6** (run curre
 
 ## gdUnit4
 
-Not vendored. The existing tests are `SceneTree` scripts that print `*_OK`, and gdUnit4 would not run them. Enabling it also means an `[editor_plugins]` entry in `project.godot`, which other work is editing. gdUnit4 stays out until someone needs its runner. It is MIT, from the official GitHub release of [godot-gdunit-labs/gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4). If `addons/gdUnit4/bin/GdUnitCmdTool.gd` is added later, verify runs:
+Vendored at `addons/gdUnit4` (v6.2.3, MIT, [godot-gdunit-labs/gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4)). The `SceneTree` scripts in `tests/*.gd` still print `*_OK`. Suites that extend `GdUnitTestSuite` live under `tests/gdunit/` so that glob does not launch them. There is no `[editor_plugins]` entry. Godot 4.7 puts the tokens after `--` in user args, and the runner reads those. Headless runs need `--ignoreHeadlessMode`:
 
 ```bash
-godot --headless --path . --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -- -a res://tests -c
+godot --headless --path . --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -- -a res://tests -c --ignoreHeadlessMode
 ```

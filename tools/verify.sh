@@ -132,7 +132,7 @@ run_tests() {
   done
   if [[ -f addons/gdUnit4/bin/GdUnitCmdTool.gd ]]; then
     log "== gdUnit4 =="
-    run_godot --headless --path "$ROOT" --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -- -a res://tests -c
+    run_godot --headless --path "$ROOT" --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -- -a res://tests -c --ignoreHeadlessMode
   else
     log "gdUnit4 not installed; tests/*.gd only (see tests/README.md)"
   fi
