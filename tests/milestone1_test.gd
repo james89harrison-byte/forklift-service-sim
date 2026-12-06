@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check: spawn on foot, buy the pickup, drive it, refuse the F-750, crane placement.
+## Headless check: spawn on foot, buy the pickup, drive it, refuse the Hart 70, crane placement.
 ## godot --headless --path . --script res://tests/milestone1_test.gd
 
 var _failed := false
@@ -173,20 +173,20 @@ func _run(main) -> void:
 	_aim_at(player, service.get_node("DriverDoor").global_position)
 	for _i in 3:
 		await physics_frame
-	_check(prompt.text.contains("75,000") and prompt.text.contains("Not enough cash"), "F-750 is too expensive (prompt: %s)" % prompt.text)
+	_check(prompt.text.contains("75,000") and prompt.text.contains("Not enough cash"), "Hart 70 is too expensive (prompt: %s)" % prompt.text)
 	_tap("interact")
 	await physics_frame
-	_check(not service.owned and main.cash == Economy.STARTING_CASH - Economy.PICKUP_PRICE, "E does not buy the F-750")
+	_check(not service.owned and main.cash == Economy.STARTING_CASH - Economy.PICKUP_PRICE, "E does not buy the Hart 70")
 	_tap("enter_exit")
 	await physics_frame
-	_check(not service.occupied, "F does not enter the unaffordable F-750")
+	_check(not service.occupied, "F does not enter the unaffordable Hart 70")
 	_tap("debug_drive")
 	await physics_frame
 	_check(service.debug_drive, "F4 unlocks a debug drive")
 	_tap("enter_exit")
 	await physics_frame
-	_check(service.occupied, "debug drive lets you enter the F-750")
-	await _assert_steers_left(service, "F-750")
+	_check(service.occupied, "debug drive lets you enter the Hart 70")
+	await _assert_steers_left(service, "Hart 70")
 	_tap("enter_exit")
 	await physics_frame
 	_check(not service.occupied, "F exits the debug drive")

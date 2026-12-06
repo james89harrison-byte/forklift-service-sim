@@ -20,7 +20,7 @@ center_of_mass_mode = 1
 center_of_mass = Vector3(0, 0.5, -0.25)
 script = ExtResource("1_truck")
 kind = 1
-display_name = "F-750"
+display_name = "Hart 70"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)

@@ -114,17 +114,9 @@ func place_on_ground(battery: Node3D) -> void:
 
 func _build_body() -> void:
 	var size := _BODY_SIZE
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _paint(Color(0.95, 0.72, 0.15))
-	mesh_instance.position.y = size.y * 0.5
-	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(mesh_instance)
-	_box(Vector3(0, 1.45, -size.z * 0.42), Vector3(0.14, 1.35, 0.14), Color(0.28, 0.28, 0.3))
-	_box(Vector3(-0.28, 0.2, -size.z * 0.5 - 0.5), Vector3(0.1, 0.06, 1.25), Color(0.62, 0.64, 0.66))
-	_box(Vector3(0.28, 0.2, -size.z * 0.5 - 0.5), Vector3(0.1, 0.06, 1.25), Color(0.62, 0.64, 0.66))
+	var visual := PropModels.spawn("forklift_worn.glb", self, 1.0, 0.0)
+	visual.name = "BodyMesh"
+	PropModels.seat(visual)
 	var shape_node := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
@@ -133,10 +125,10 @@ func _build_body() -> void:
 	add_child(shape_node)
 	var label := Label3D.new()
 	label.text = "FORKLIFT"
-	label.font_size = 56
-	label.pixel_size = 0.012
-	label.position = Vector3(0, size.y + 0.7, 0)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 32
+	label.pixel_size = 0.004
+	label.position = Vector3(0, 1.15, 1.55)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	label.outline_size = 8
 	label.modulate = Color(0.98, 0.96, 0.88)
 	label.outline_modulate = Color(0.12, 0.09, 0.07)
@@ -174,7 +166,9 @@ func _build_battery_job() -> void:
 	pallet.name = "Pallet"
 	pallet.position = Vector3(-1.35, 0, -1.15)
 	add_child(pallet)
-	_box_on(pallet, Vector3(0, 0.08, 0), Vector3(1.15, 0.12, 0.95), Color(0.45, 0.32, 0.18))
+	var wood := PropModels.spawn("pallet.glb", pallet, 1.0, 0.0)
+	wood.rotation.x = PI * 0.5
+	PropModels.seat(wood)
 	old_battery = _battery("OldBattery", compartment.position, Color(0.16, 0.28, 0.62))
 	add_child(old_battery)
 	new_battery = _battery("NewBattery", Vector3(-1.35, 0.39, -1.15), Color(0.22, 0.72, 0.34))

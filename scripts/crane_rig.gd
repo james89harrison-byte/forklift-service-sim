@@ -50,9 +50,13 @@ func setup() -> void:
 	inner = MeshInstance3D.new()
 	inner.name = "InnerBoom"
 	var inner_mesh := BoxMesh.new()
-	inner_mesh.size = Vector3(0.14, 0.1, 1.7)
+	inner_mesh.size = Vector3(0.11, 0.09, 1.7)
 	inner.mesh = inner_mesh
-	inner.material_override = _paint(Color(0.62, 0.46, 0.1))
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.48, 0.5, 0.52)
+	steel.metallic = 0.7
+	steel.roughness = 0.36
+	inner.material_override = steel
 	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	inner.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	boom_pivot.add_child(inner)

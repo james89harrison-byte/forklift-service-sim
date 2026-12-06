@@ -64,7 +64,7 @@ func setup_pickup() -> void:
 
 
 func setup_service() -> void:
-	# Used F-750. Six forward ratios in the neighborhood of an Allison automatic.
+	# Hart 70. Six forward ratios for the automatic.
 	forward_ratios = [3.49, 1.86, 1.41, 1.00, 0.75, 0.65]
 	reverse_ratio = 4.80
 	final_drive = 4.88

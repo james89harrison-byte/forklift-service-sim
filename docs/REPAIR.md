@@ -76,4 +76,4 @@ Labor minutes are the steps. Diagnosis minutes are separate. Both go to the exis
 
 ## Crane battery
 
-`ready_for_crane` is true when the cables and the retainer are off, the lifting beam is owned, and the crane truck counts as yours. The hook work is still the crane already on the F-750.
+`ready_for_crane` is true when the cables and the retainer are off, the lifting beam is owned, and the crane truck counts as yours. The hook work is still the crane already on the Hart 70.
