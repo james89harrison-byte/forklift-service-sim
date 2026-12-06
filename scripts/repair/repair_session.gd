@@ -93,6 +93,30 @@ func fastener_ids(part_id: String) -> Array:
 	return tree.state(part_id)["fasteners"].keys()
 
 
+## Next fastener after after_id whose on flag matches want_on. Empty when none remain.
+func next_fastener(part_id: String, after_id: String, want_on: bool) -> String:
+	var state := _state(part_id)
+	if state.is_empty():
+		return ""
+	var ids: Array = fastener_ids(part_id)
+	if ids.is_empty():
+		return ""
+	var start := ids.find(after_id)
+	if start < 0:
+		start = -1
+	var count := ids.size()
+	for step in count:
+		var fid := str(ids[(start + 1 + step) % count])
+		var bolt: Dictionary = state["fasteners"][fid]
+		if bool(bolt["on"]) == want_on:
+			return fid
+	return ""
+
+
+func fastener_torqued(part_id: String, fastener_id: String) -> bool:
+	return bool(tree.state(part_id)["fasteners"][fastener_id]["torqued"])
+
+
 func condition_of(part_id: String) -> int:
 	return int(tree.state(part_id)["condition"])
 
@@ -134,6 +158,29 @@ func pick_faults(part_ids: Array) -> void:
 			picks.append(str(part_id))
 
 
+## The part is in hand. A real fault is written onto the sheet.
+func spot_fault(part_id: String) -> Dictionary:
+	var state := _state(part_id)
+	if state.is_empty():
+		return _fail("No such part")
+	if not bool(state["removed"]):
+		return _fail("Take it off first")
+	var wear := WearLook.describe(state)
+	var fault := bool(wear["fault"])
+	if fault and not picks.has(part_id):
+		picks.append(part_id)
+	return {
+		"ok": true,
+		"reason": "",
+		"requires": "",
+		"minutes": 0,
+		"fault": fault,
+		"wear": str(wear["kind"]),
+		"text": str(wear["label"]),
+		"condition": int(wear["condition"]),
+	}
+
+
 func can_quote() -> bool:
 	return not picks.is_empty()
 
@@ -154,6 +201,7 @@ func remove_fastener(part_id: String, fastener_id: String) -> Dictionary:
 	if blocked != "":
 		return _fail(blocked)
 	bolt["on"] = false
+	bolt["torqued"] = false
 	state["torqued"] = false
 	tray.append("%s — %s" % [state["name"], bolt["name"]])
 	return _spent(MIN_BOLT)
@@ -174,6 +222,8 @@ func install_fastener(part_id: String, fastener_id: String) -> Dictionary:
 	if missing != "":
 		return _blocked(missing)
 	bolt["on"] = true
+	bolt["torqued"] = not bool(bolt["torque"])
+	_sync_torque(state)
 	_drop_tray("%s — %s" % [state["name"], bolt["name"]])
 	return _spent(MIN_BOLT)
 
@@ -294,7 +344,34 @@ func torque_part(part_id: String) -> Dictionary:
 	var missing := _missing_tool("torque_wrench")
 	if missing != "":
 		return _blocked(missing)
+	for fid in state["fasteners"]:
+		var bolt: Dictionary = state["fasteners"][fid]
+		if bool(bolt["torque"]):
+			bolt["torqued"] = true
 	state["torqued"] = true
+	return _spent(MIN_TORQUE)
+
+
+func torque_fastener(part_id: String, fastener_id: String) -> Dictionary:
+	var state := _state(part_id)
+	if state.is_empty():
+		return _fail("No such part")
+	if bool(state["removed"]):
+		return _fail("The part is still off")
+	var bolt: Dictionary = state["fasteners"].get(fastener_id, {})
+	if bolt.is_empty():
+		return _fail("No such fastener")
+	if not bool(bolt["on"]):
+		return _fail("The bolt is still out")
+	if not bool(bolt["torque"]):
+		bolt["torqued"] = true
+		_sync_torque(state)
+		return _spent(0)
+	var missing := _missing_tool("torque_wrench")
+	if missing != "":
+		return _blocked(missing)
+	bolt["torqued"] = true
+	_sync_torque(state)
 	return _spent(MIN_TORQUE)
 
 
@@ -305,8 +382,22 @@ func snug_part(part_id: String) -> Dictionary:
 	var missing := _missing_tool("ratchet")
 	if missing != "":
 		return _blocked(missing)
+	for fid in state["fasteners"]:
+		state["fasteners"][fid]["torqued"] = false
 	state["torqued"] = false
 	return _spent(MIN_TORQUE)
+
+
+func _sync_torque(state: Dictionary) -> void:
+	if not bool(state["needs_torque"]):
+		state["torqued"] = true
+		return
+	for fid in state["fasteners"]:
+		var bolt: Dictionary = state["fasteners"][fid]
+		if bool(bolt["torque"]) and (not bool(bolt["on"]) or not bool(bolt["torqued"])):
+			state["torqued"] = false
+			return
+	state["torqued"] = true
 
 
 func drain(fluid_id: String) -> Dictionary:
