@@ -48,6 +48,7 @@ func _ready() -> void:
 	_forklift(Vector3(12, 0, 38))
 	_terminal()
 	WorldDressing.apply(self)
+	_trim_shells()
 
 
 func _ground() -> void:
@@ -198,6 +199,13 @@ func _dress_storage(body: Node3D) -> void:
 	_child_box(body, Vector3(-4.05, 3.4, 2.55), Vector3(3.5, 6.8, 0.28), Color(0.55, 0.56, 0.58)).material_override = wall
 	_child_box(body, Vector3(4.05, 3.4, 2.55), Vector3(3.5, 6.8, 0.28), Color(0.55, 0.56, 0.58)).material_override = wall
 	_child_box(body, Vector3(0, 6.15, 2.55), Vector3(4.7, 1.5, 0.28), Color(0.55, 0.56, 0.58)).material_override = wall
+	var trim := _paint(Color(0.2, 0.21, 0.22))
+	var glass := _glass()
+	_child_box(body, Vector3(3.15, 1.15, 2.72), Vector3(0.9, 2.15, 0.06), Color(0.14, 0.14, 0.15)).material_override = trim
+	_child_box(body, Vector3(-5.9, 3.3, 0.6), Vector3(0.06, 0.7, 1.3), Color(0.15, 0.2, 0.24)).material_override = glass
+	_child_box(body, Vector3(5.9, 3.3, -0.8), Vector3(0.06, 0.7, 1.3), Color(0.15, 0.2, 0.24)).material_override = glass
+	_child_box(body, Vector3(0, 7.12, 2.85), Vector3(12.0, 0.08, 0.14), Color(0.25, 0.26, 0.28)).material_override = trim
+	_child_box(body, Vector3(5.7, 3.6, 2.85), Vector3(0.08, 7.0, 0.08), Color(0.25, 0.26, 0.28)).material_override = trim
 	var door := PropModels.spawn("garage_door.glb", body, 1.0, 0.0)
 	door.name = "GarageDoor"
 	_close_garage_door(door)
@@ -225,6 +233,16 @@ func _dress_warehouse(body: Node3D) -> void:
 	var model := PropModels.spawn("warehouse.glb", body, 0.42, 0.0)
 	model.name = "WarehouseMesh"
 	PropModels.seat(model)
+	var bounds := PropModels.bounds_in(body, model)
+	var front := bounds.position.z - 0.04
+	var glass := _glass()
+	var trim := _paint(Color(0.22, 0.23, 0.25))
+	_child_box(body, Vector3(bounds.get_center().x, 1.15, front), Vector3(1.05, 2.2, 0.06), Color(0.16, 0.16, 0.17)).material_override = trim
+	_child_box(body, Vector3(bounds.get_center().x - 2.2, 2.4, front), Vector3(1.2, 0.7, 0.05), Color(0.16, 0.2, 0.24)).material_override = glass
+	_child_box(body, Vector3(bounds.get_center().x + 2.2, 2.4, front), Vector3(1.2, 0.7, 0.05), Color(0.16, 0.2, 0.24)).material_override = glass
+	var eave_y := bounds.position.y + bounds.size.y - 0.15
+	_child_box(body, Vector3(bounds.get_center().x, eave_y, front), Vector3(minf(bounds.size.x, 14.0), 0.1, 0.16), Color(0.28, 0.29, 0.3)).material_override = trim
+	_child_box(body, Vector3(bounds.position.x + 0.2, eave_y * 0.5, front), Vector3(0.08, eave_y, 0.08), Color(0.28, 0.29, 0.3)).material_override = trim
 
 
 func _yard_props() -> void:
@@ -233,6 +251,42 @@ func _yard_props() -> void:
 	# Faces +Z, same as the drivable trucks. Not a vehicle, so it is not in the truck group.
 	PropModels.place("utility_lightbody.glb", self, Vector3(20, 0, -56), -PI * 0.5, 1.0)
 	PropModels.place("forklift_lpg.glb", self, Vector3(16.2, 0, 36.5), PI, 0.01)
+
+
+func _trim_shells() -> void:
+	for node_name in ["Office", "Storefront", "Apartments"]:
+		var body := get_node(node_name) as StaticBody3D
+		var size := Vector3.ONE
+		for child in body.get_children():
+			if child is CollisionShape3D:
+				size = ((child as CollisionShape3D).shape as BoxShape3D).size
+		_facade(body, size)
+
+
+func _facade(body: Node3D, size: Vector3) -> void:
+	var glass := _glass()
+	var trim := _paint(Color(0.22, 0.23, 0.25))
+	var face_z := size.z * 0.5 + 0.04
+	var rows := 1 if size.y < 7.0 else 2
+	for row in rows:
+		var y := 1.7 + float(row) * 2.5
+		for x_frac in [-0.28, 0.28]:
+			var window := _child_box(body, Vector3(size.x * x_frac, y, face_z), Vector3(0.95, 0.7, 0.05), Color(0.16, 0.2, 0.24))
+			window.material_override = glass
+	var door := _child_box(body, Vector3(0, 1.15, face_z), Vector3(0.95, 2.15, 0.06), Color(0.14, 0.15, 0.16))
+	door.material_override = trim
+	var gutter := _child_box(body, Vector3(0, size.y + 0.12, face_z - 0.08), Vector3(size.x * 0.98, 0.08, 0.12), Color(0.3, 0.31, 0.32))
+	gutter.material_override = trim
+	var spout := _child_box(body, Vector3(size.x * 0.46, size.y * 0.5, face_z), Vector3(0.07, size.y, 0.07), Color(0.3, 0.31, 0.32))
+	spout.material_override = trim
+
+
+func _glass() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.18, 0.24, 0.28)
+	mat.metallic = 0.45
+	mat.roughness = 0.12
+	return mat
 
 
 func _paint(color: Color) -> StandardMaterial3D:

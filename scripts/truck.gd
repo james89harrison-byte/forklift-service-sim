@@ -929,9 +929,10 @@ func _build_crane() -> void:
 	var turret := Node3D.new()
 	turret.name = "Turret"
 	crane.add_child(turret)
-	var yellow := Color(0.95, 0.76, 0.16)
-	_part(turret, "Pedestal", Vector3(0, 0.16, 0), Vector3(0.62, 0.32, 0.62), yellow)
-	_part(turret, "Mast", Vector3(0, 0.48, 0), Vector3(0.26, 0.42, 0.26), yellow)
+	var steel := _steel(Color(0.62, 0.64, 0.66))
+	var dark := _steel(Color(0.18, 0.19, 0.2))
+	_round(turret, "Pedestal", Vector3(0, 0.12, 0), 0.22, 0.28, steel)
+	_round(turret, "Mast", Vector3(0, 0.42, 0), 0.1, 0.38, steel)
 
 	var boom_pivot := Node3D.new()
 	boom_pivot.name = "BoomPivot"
@@ -939,10 +940,23 @@ func _build_crane() -> void:
 	boom_pivot.position = Vector3(0, 0.7, 0.05)
 	turret.add_child(boom_pivot)
 	var boom_length := 4.2
-	_part(boom_pivot, "Boom", Vector3(0, 0.06, boom_length * 0.5), Vector3(0.2, 0.14, boom_length), Color(0.78, 0.58, 0.12))
-	_part(boom_pivot, "Hook", Vector3(0, -0.24, boom_length - 0.08), Vector3(0.1, 0.32, 0.1), Color(0.2, 0.2, 0.22))
+	# Boom stays a BoxMesh. crane_rig reads its length from size.z.
+	_part(boom_pivot, "Boom", Vector3(0, 0.06, boom_length * 0.5), Vector3(0.16, 0.12, boom_length), Color(0.5, 0.52, 0.54))
+	var boom := boom_pivot.get_node("Boom") as MeshInstance3D
+	boom.material_override = steel
+	_flange(boom, Vector3(0, 0.07, 0), Vector3(0.2, 0.025, boom_length * 0.96), steel)
+	_flange(boom, Vector3(0, -0.07, 0), Vector3(0.2, 0.025, boom_length * 0.96), steel)
+	_ram(boom_pivot, Vector3(0.12, -0.08, 1.15), 1.7, 0.045, dark)
+	_ram(boom_pivot, Vector3(-0.1, 0.02, 0.45), 0.7, 0.02, dark)
+	_part(boom_pivot, "Hook", Vector3(0, -0.16, boom_length - 0.06), Vector3(0.08, 0.16, 0.08), Color(0.12, 0.12, 0.13))
+	var hook := boom_pivot.get_node("Hook") as MeshInstance3D
+	hook.material_override = dark
+	_flange(hook, Vector3(0, -0.12, 0.02), Vector3(0.05, 0.1, 0.05), dark)
 
-	_part(crane, "Outrigger", Vector3(-0.42, -0.85, 0.0), Vector3(0.12, 1.55, 0.14), Color(0.25, 0.25, 0.27))
+	_part(crane, "Outrigger", Vector3(-0.42, -0.85, 0.0), Vector3(0.1, 1.45, 0.12), Color(0.22, 0.23, 0.24))
+	var leg := crane.get_node("Outrigger") as MeshInstance3D
+	leg.material_override = dark
+	_flange(leg, Vector3(-0.02, -0.7, 0), Vector3(0.22, 0.04, 0.18), steel)
 
 
 func _add_parts_bin() -> void:
@@ -967,8 +981,8 @@ func _add_crane_station() -> void:
 	station.name = "CraneStation"
 	station.position = at
 	add_child(station)
-	_box(at + Vector3(0.2, -0.4, 0), Vector3(0.32, 1.05, 0.32), Color(0.22, 0.22, 0.24), "CranePedestal")
-	_box(at + Vector3(0.2, 0.17, 0), Vector3(0.38, 0.1, 0.38), Color(0.95, 0.76, 0.16), "CranePanel")
+	_box(at + Vector3(0.2, -0.4, 0), Vector3(0.16, 1.05, 0.16), Color(0.16, 0.16, 0.17), "CranePedestal")
+	_box(at + Vector3(0.2, 0.17, 0), Vector3(0.28, 0.08, 0.22), Color(0.2, 0.22, 0.24), "CranePanel")
 
 
 func _build_pickup() -> void:
@@ -1028,6 +1042,55 @@ func _part(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, color
 	mesh_instance.position = pos
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(mesh_instance)
+
+
+func _round(parent: Node3D, node_name: String, pos: Vector3, radius: float, height: float, mat: Material) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius * 1.05
+	mesh.height = height
+	mesh.radial_segments = 10
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = mat
+	mesh_instance.position = pos
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	parent.add_child(mesh_instance)
+
+
+func _ram(parent: Node3D, pos: Vector3, length: float, radius: float, mat: Material) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius * 1.15
+	mesh.height = length
+	mesh.radial_segments = 8
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = mat
+	mesh_instance.position = pos
+	mesh_instance.rotation_degrees = Vector3(90, 0, 0)
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	parent.add_child(mesh_instance)
+
+
+func _flange(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = mat
+	mesh_instance.position = pos
+	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	parent.add_child(mesh_instance)
+
+
+func _steel(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.72
+	mat.roughness = 0.38
+	return mat
 
 
 func _paint(color: Color) -> StandardMaterial3D:

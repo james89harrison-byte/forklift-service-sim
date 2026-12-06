@@ -18,6 +18,9 @@ Author: Poly Haven. License: [CC0 1.0](https://creativecommons.org/publicdomain/
 | `dirt_floor` | Shoulders | https://polyhaven.com/a/dirt_floor |
 | `grass_ground` | Ground and distant rises | https://polyhaven.com/a/grass_ground |
 | `gravel_road` | Used-lot pad | https://polyhaven.com/a/gravel_road |
+| `metal_plate` | Hart 70 deck and crane plate | https://polyhaven.com/a/metal_plate |
+| `bark_brown_02` | Tree trunks | https://polyhaven.com/a/bark_brown_02 |
+| `brown_mud_dry` | Tire tracks and wet patches on the yard | https://polyhaven.com/a/brown_mud_dry |
 | `lonely_road_afternoon_puresky` | Sky, ATS daylight | https://polyhaven.com/a/lonely_road_afternoon_puresky |
 
 ## Sketchfab models (`assets/sketchfab/`)
@@ -45,7 +48,7 @@ Author: Kenney. License: [CC0 1.0](https://creativecommons.org/publicdomain/zero
 
 | Files | Use | Source |
 |---|---|---|
-| `assets/kenney/nature/` trees, bushes, `fence_planks`, `fence_simple` | Treeline, shrubs, wood fence, rail fence | https://kenney.nl/assets/nature-kit |
+| `assets/kenney/nature/fence_planks.glb`, `fence_simple.glb` | Wood fence and rail fence | https://kenney.nl/assets/nature-kit |
 | `assets/kenney/city-roads/light-curved.glb` | Street lights. Texture `Textures/colormap.png` is 512 px | https://kenney.nl/assets/city-kit-roads |
 
-The chain-link panels along the lot and the site are original meshes.
+The chain-link panels are original meshes. `assets/foliage/leaf_cluster.png` and `grass_clump.png` are original 512 px cards used for the live oak, mesquite, pecan, and grass clumps. The Kenney nature-kit trees are in the repo and are not instanced.

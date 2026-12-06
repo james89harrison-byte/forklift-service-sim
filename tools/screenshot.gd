@@ -136,6 +136,18 @@ func _shots(main: Node) -> Array:
 			"look": pickup.global_position + Vector3(0, 1.2, 0),
 			"fov": 74.0,
 		},
+		{
+			"name": "service_rear",
+			"at": service.global_position + Vector3(-5.2, 2.3, -5.4),
+			"look": service.global_position + Vector3(-0.5, 1.5, -2.0),
+			"fov": 38.0,
+		},
+		{
+			"name": "trees",
+			"at": Vector3(-18, 3.2, -30),
+			"look": Vector3(-42, 2.2, -16),
+			"fov": 42.0,
+		},
 	]
 
 
