@@ -18,6 +18,7 @@ Current scripts:
 
 | File | Proves |
 |---|---|
+| `tests/first_person_test.gd` | Eye-height camera, hidden body mesh, center ray on a truck. Prints `FIRST_PERSON_OK`. |
 | `tests/milestone1_test.gd` | On foot, buy the pickup, drive, crane side. Prints `MILESTONE1_OK`. |
 | `tests/milestone2_test.gd` | Job board, diagnosis, part swap, invoice, crane. Prints `MILESTONE2_OK`. |
 | `tests/repair_test.gd` | Part order, tools, readings, two faults, comeback, cleaning. Prints `REPAIR_OK`. |

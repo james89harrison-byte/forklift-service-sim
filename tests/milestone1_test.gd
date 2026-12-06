@@ -82,9 +82,12 @@ func _run(main) -> void:
 	player.global_position = pickup.get_node("ExitPoint").global_position
 	for _i in 5:
 		await physics_frame
-	var hint: Label = hud.get_node("HintLabel")
+	_aim_at(player, pickup.get_node("DriverDoor").global_position)
+	for _i in 3:
+		await physics_frame
+	var prompt: Label = hud.get_node("InteractPrompt")
 	_check(pickup.is_near_door(player.global_position), "player can stand at the pickup door")
-	_check(hint.text.contains("E: Buy Pickup") and hint.text.contains("4,500"), "hint offers the pickup at its price")
+	_check(prompt.text.contains("[E]") and prompt.text.contains("Buy Pickup") and prompt.text.contains("4,500"), "prompt offers the pickup at its price (%s)" % prompt.text)
 	_tap("enter_exit")
 	await physics_frame
 	_check(not pickup.occupied and not player.driving, "F does not enter a truck you have not bought")
@@ -93,9 +96,9 @@ func _run(main) -> void:
 		await physics_frame
 	_check(pickup.owned, "E buys the pickup")
 	_check(main.cash == Economy.STARTING_CASH - Economy.PICKUP_PRICE, "cash drops by the pickup price")
-	_check(hint.text.contains("F: Enter Pickup"), "owned pickup can be entered")
+	_check(prompt.text.contains("[F]") and prompt.text.contains("Enter Pickup"), "owned pickup can be entered (%s)" % prompt.text)
 
-	var foot_cam := player.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	var foot_cam := player.get_node("CameraPivot/Camera3D") as Camera3D
 	var chase_cam := pickup.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
 	_check(foot_cam.current and not chase_cam.current, "on-foot camera starts current")
 	_tap("enter_exit")
@@ -107,6 +110,9 @@ func _run(main) -> void:
 	_check(cab_cam.current and not foot_cam.current and not chase_cam.current, "cab camera is the driving view")
 	_tap("camera_cycle")
 	await physics_frame
+	_tap("enter_exit")
+	await physics_frame
+	_check(pickup.occupied, "F does not exit from the hood")
 	_tap("camera_cycle")
 	await physics_frame
 	_check(chase_cam.current and not cab_cam.current, "two camera cycles reach the chase view")
@@ -149,7 +155,13 @@ func _run(main) -> void:
 	var exit_point := pickup.get_node("ExitPoint") as Marker3D
 	_tap("enter_exit")
 	await physics_frame
-	_check(not pickup.occupied and not player.driving, "F exits the pickup")
+	_check(pickup.occupied and player.driving, "F does not exit from the chase view")
+	_tap("camera_cycle")
+	await physics_frame
+	_check(cab_cam.current, "the next cycle returns to the cab")
+	_tap("enter_exit")
+	await physics_frame
+	_check(not pickup.occupied and not player.driving, "F exits the pickup from the cab")
 	_check(player.global_position.distance_to(exit_point.global_position) < 0.75, "player exits beside the door")
 	_check(player.visible and not (player.get_node("CollisionShape3D") as CollisionShape3D).disabled, "player collision returns")
 	_check(foot_cam.current and not chase_cam.current, "on-foot camera returns")
@@ -158,7 +170,10 @@ func _run(main) -> void:
 	player.global_position = service.get_node("ExitPoint").global_position
 	for _i in 5:
 		await physics_frame
-	_check(hint.text.contains("75,000") and hint.text.contains("Not enough cash"), "F-750 is too expensive (hint: %s)" % hint.text)
+	_aim_at(player, service.get_node("DriverDoor").global_position)
+	for _i in 3:
+		await physics_frame
+	_check(prompt.text.contains("75,000") and prompt.text.contains("Not enough cash"), "F-750 is too expensive (prompt: %s)" % prompt.text)
 	_tap("interact")
 	await physics_frame
 	_check(not service.owned and main.cash == Economy.STARTING_CASH - Economy.PICKUP_PRICE, "E does not buy the F-750")
@@ -249,16 +264,22 @@ func _assert_steers_left(vehicle, label: String) -> void:
 func _check_camera_clip(player: CharacterBody3D, office: Node3D) -> void:
 	var half: Vector2 = office.get_meta("half_xz")
 	var face_x := office.global_position.x + half.x
-	player.global_position = Vector3(face_x + 0.9, 0.3, office.global_position.z)
+	player.global_position = Vector3(face_x + 0.55, 0.3, office.global_position.z)
 	var pivot := player.get_node("CameraPivot") as Node3D
-	pivot.rotation = Vector3(0, -PI * 0.5, 0)
-	for _i in 5:
+	pivot.rotation = Vector3(0, PI * 0.5, 0)
+	for _i in 8:
 		await physics_frame
-	var cam := player.get_node("CameraPivot/SpringArm3D/Camera3D") as Camera3D
-	var arm := player.get_node("CameraPivot/SpringArm3D") as SpringArm3D
-	var along := pivot.global_position.distance_to(cam.global_position)
-	_check(cam.global_position.x > face_x - 0.2, "orbit camera stays outside the office (cam x %s, wall %s)" % [snapped(cam.global_position.x, 0.01), snapped(face_x, 0.01)])
-	_check(along < arm.spring_length - 0.4, "orbit camera shortens against the wall (%s m)" % snapped(along, 0.01))
+	var cam := player.get_node("CameraPivot/Camera3D") as Camera3D
+	var eye := cam.global_position.y - player.global_position.y
+	_check(cam.global_position.x > face_x + 0.05, "eye stays outside the office (cam x %s, wall %s)" % [snapped(cam.global_position.x, 0.01), snapped(face_x, 0.01)])
+	_check(eye > 1.5 and eye < 1.8, "eye height against the wall (%s m)" % snapped(eye, 0.01))
+
+
+func _aim_at(player: CharacterBody3D, at: Vector3) -> void:
+	var pivot := player.get_node("CameraPivot") as Node3D
+	if pivot.global_position.distance_squared_to(at) < 0.01:
+		return
+	pivot.look_at(at, Vector3.UP)
 
 
 func _tap(action: String) -> void:

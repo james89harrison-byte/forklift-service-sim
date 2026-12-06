@@ -86,8 +86,10 @@ func _shots(main: Node) -> Array:
 	var forklift := _need(main, "CityBlock/Forklift")
 	var warehouse := _need(main, "CityBlock/Warehouse")
 	var crane := _need(main, "ServiceTruck/Crane")
-	if storage == null or pickup == null or service == null or forklift == null or warehouse == null or crane == null:
+	var player := _need(main, "Player")
+	if storage == null or pickup == null or service == null or forklift == null or warehouse == null or crane == null or player == null:
 		return []
+	var eye := player.global_position + Vector3(0.0, 1.64, 0.0)
 	var lot := (pickup.global_position + service.global_position) * 0.5
 	var site := (forklift.global_position + warehouse.global_position) * 0.5
 	# Offsets are in world space. Trucks face +Z, driver +X, passenger -X.
@@ -121,6 +123,12 @@ func _shots(main: Node) -> Array:
 			"at": crane.global_position + Vector3(-4.2, 2.6, -3.4),
 			"look": crane.global_position + Vector3(0, 0.6, 0.5),
 			"fov": 36.0,
+		},
+		{
+			"name": "eye_height",
+			"at": eye,
+			"look": pickup.global_position + Vector3(0, 1.2, 0),
+			"fov": 74.0,
 		},
 	]
 
