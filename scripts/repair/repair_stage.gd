@@ -4,30 +4,47 @@ extends Node3D
 ## Node names under Model stay Part_<id>, Bolt_<id>_<fastener>, Hotspot_<id>.
 
 const SPIN_SECONDS := 0.35
-const BENCH_AT := Vector3(2.45, 0.74, 0.15)
-const ASSEMBLY_AT := {
-	"operator_station": Vector3(-0.15, 1.02, -0.35),
-	"battery_pack": Vector3(-0.1, 0.62, -1.05),
-	"control": Vector3(0.45, 0.78, -0.55),
-	"hydraulics": Vector3(0.05, 0.9, 0.15),
-	"lift_circuit": Vector3(0.0, 0.72, 0.85),
-	"mast": Vector3(0.0, 1.35, 1.45),
-	"drive_axle": Vector3(0.85, 0.38, 0.1),
-	"brakes": Vector3(0.85, 0.38, -0.55),
-	"steering": Vector3(-0.85, 0.48, 0.35),
-	"engine": Vector3(0.0, 0.88, -1.25),
-	"cooling": Vector3(0.55, 0.78, -1.35),
-	"fuel": Vector3(-0.6, 0.85, -1.15),
-	"traction_motor": Vector3(0.15, 0.55, 0.35),
+const BENCH_AT := Vector3(2.55, 0.78, 0.15)
+const PART_AT := {
+	"seat_deck": Vector3(0.0, 0.7, -0.22),
+	"floorplate": Vector3(0.02, 0.5, 0.28),
+	"battery_cover": Vector3(-0.12, 0.78, -0.72),
+	"battery": Vector3(-0.12, 0.62, -1.02),
+	"battery_retainer": Vector3(0.22, 0.7, -0.9),
+	"battery_cables": Vector3(0.18, 0.74, -0.62),
+	"fuse": Vector3(0.46, 0.68, -0.28),
+	"contactor": Vector3(0.48, 0.64, -0.05),
+	"dirty_connector": Vector3(0.42, 0.6, 0.16),
+	"service_cover": Vector3(0.02, 0.9, -0.48),
+	"motor_cover": Vector3(-0.42, 0.62, 0.12),
+	"traction_motor": Vector3(-0.46, 0.5, 0.42),
+	"mast_hose": Vector3(0.3, 1.15, 0.95),
+	"lift_cylinder": Vector3(0.0, 1.0, 1.05),
+	"hyd_pump": Vector3(-0.3, 0.62, -0.32),
+	"hyd_filter_screen": Vector3(0.24, 0.64, -0.18),
+	"chain_guard": Vector3(-0.32, 1.35, 1.12),
+	"mast_chain": Vector3(0.2, 1.42, 1.18),
+	"drive_wheel": Vector3(0.62, 0.34, 0.4),
+	"drive_tire": Vector3(0.82, 0.34, 0.4),
+	"brake_shoes": Vector3(0.58, 0.3, -0.05),
+	"steer_hose": Vector3(-0.52, 0.52, 0.35),
+	"engine_hood": Vector3(0.0, 0.98, -0.7),
+	"starter": Vector3(0.34, 0.58, -0.55),
+	"starter_battery": Vector3(-0.35, 0.58, -0.85),
+	"water_pump": Vector3(0.32, 0.7, -0.35),
+	"radiator_hose": Vector3(0.22, 0.85, 0.05),
+	"lpg_lockoff": Vector3(-0.28, 0.78, -0.55),
+	"lpg_regulator": Vector3(-0.22, 0.7, -0.25),
+	"lpg_hose": Vector3(-0.35, 0.85, -0.1),
 }
 
 var model: Node3D
 var session: RepairSession
+var style_id := ShopLook.FIELD
 var _lit: MeshInstance3D
-var _outline: StandardMaterial3D
+var _base_mat: Material
 var _spins: Array = []
 var _tray_used := 0
-var _assembly_n := {}
 
 
 func build(tree_session: RepairSession) -> void:
@@ -69,25 +86,27 @@ func highlight(part_id: String, fastener_id: String) -> void:
 		mesh = bolt_mesh(part_id, fastener_id)
 	if mesh == null:
 		mesh = part_mesh(part_id)
-	if mesh == null:
+	if mesh == null or mesh.material_override == null:
 		return
-	var mat := mesh.material_override as StandardMaterial3D
-	if mat == null:
+	_base_mat = mesh.material_override
+	var rim := _base_mat.duplicate() as StandardMaterial3D
+	if rim == null:
 		return
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.55, 0.12)
-	mat.emission_energy_multiplier = 1.15
-	mat.next_pass = _outline_mat()
+	rim.rim_enabled = true
+	rim.rim = 0.4
+	rim.rim_tint = 0.55
+	rim.emission_enabled = true
+	rim.emission = Color(0.7, 0.82, 0.92)
+	rim.emission_energy_multiplier = 0.18
+	mesh.material_override = rim
 	_lit = mesh
 
 
 func clear_highlight() -> void:
-	if _lit != null and is_instance_valid(_lit):
-		var mat := _lit.material_override as StandardMaterial3D
-		if mat != null:
-			mat.emission_enabled = false
-			mat.next_pass = null
+	if _lit != null and is_instance_valid(_lit) and _base_mat != null:
+		_lit.material_override = _base_mat
 	_lit = null
+	_base_mat = null
 
 
 func highlighted_mesh() -> MeshInstance3D:
@@ -204,31 +223,109 @@ func _next_slot() -> Vector3:
 
 
 func _build_bay() -> void:
-	_box(self, "Pad", Vector3(7.2, 0.04, 6.2), Vector3(0.5, 0.0, 0.05), Color(0.2, 0.21, 0.22))
-	_box(self, "Chassis", Vector3(1.25, 0.36, 2.05), Vector3(0.0, 0.4, -0.15), Color(0.16, 0.18, 0.2))
-	_box(self, "Mast", Vector3(0.14, 1.65, 0.16), Vector3(-0.28, 1.15, 1.35), Color(0.3, 0.32, 0.34))
-	_box(self, "MastRight", Vector3(0.14, 1.65, 0.16), Vector3(0.28, 1.15, 1.35), Color(0.3, 0.32, 0.34))
-	_box(self, "Counterweight", Vector3(1.15, 0.62, 0.4), Vector3(0.0, 0.52, -1.22), Color(0.12, 0.13, 0.14))
-	_box(self, "PartsBench", Vector3(1.9, 0.06, 0.92), BENCH_AT, Color(0.36, 0.24, 0.14))
-	_box(self, "BenchLegL", Vector3(0.08, 0.7, 0.08), BENCH_AT + Vector3(-0.82, -0.38, -0.36), Color(0.18, 0.18, 0.19))
-	_box(self, "BenchLegR", Vector3(0.08, 0.7, 0.08), BENCH_AT + Vector3(0.82, -0.38, 0.36), Color(0.18, 0.18, 0.19))
+	_floor()
+	_wall("WallBack", Vector3(0.6, 1.7, -3.7), Vector3(9.2, 3.4, 0.08))
+	_wall("WallFrontL", Vector3(-2.6, 1.7, 4.3), Vector3(3.6, 3.4, 0.08))
+	_wall("WallFrontR", Vector3(3.5, 1.7, 4.3), Vector3(3.4, 3.4, 0.08))
+	_wall("WallFrontHead", Vector3(0.5, 3.05, 4.3), Vector3(2.6, 0.7, 0.08))
+	_wall("WallLeft", Vector3(-4.0, 1.7, 0.3), Vector3(0.08, 3.4, 8.2))
+	_wall("WallRight", Vector3(5.2, 1.7, 0.3), Vector3(0.08, 3.4, 8.2))
+	_wall("Ceiling", Vector3(0.6, 3.42, 0.3), Vector3(9.3, 0.08, 8.2))
+	for i in 10:
+		_prop("DoorSlat%d" % i, PartMeshes.dressing("slat"), "wall", Vector3(0.15, 0.4 + float(i) * 0.24, -3.58), Vector3.ONE)
+	_prop("DoorRailL", PartMeshes.dressing("mast"), "bare", Vector3(-1.15, 1.55, -3.64), Vector3(0.35, 1.4, 0.35))
+	_prop("DoorRailR", PartMeshes.dressing("mast"), "bare", Vector3(1.45, 1.55, -3.64), Vector3(0.35, 1.4, 0.35))
+	_build_machine()
+	_build_bench()
+	_build_lamps()
+
+
+func _floor() -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Floor"
+	var box := BoxMesh.new()
+	box.size = Vector3(9.4, 0.06, 8.3)
+	mesh.mesh = box
+	mesh.position = Vector3(0.6, 0.0, 0.3)
+	mesh.material_override = ShopLook.material(style_id, "floor")
+	add_child(mesh)
+
+
+func _wall(node_name: String, at: Vector3, size: Vector3) -> void:
+	_solid(node_name, at, size, "wall")
+
+
+func _solid(node_name: String, at: Vector3, size: Vector3, slot: String) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = node_name
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.position = at
+	mesh.material_override = ShopLook.material(style_id, slot)
+	add_child(mesh)
+
+
+func _build_machine() -> void:
+	_solid("Chassis", Vector3(0.0, 0.36, -0.05), Vector3(1.15, 0.28, 1.85), "paint")
+	_prop("Counterweight", PartMeshes.dressing("counterweight"), "paint", Vector3(0.0, 0.48, -1.15), Vector3.ONE)
+	_prop("MastLeft", PartMeshes.dressing("mast"), "bare", Vector3(-0.34, 1.2, 1.22), Vector3.ONE)
+	_prop("MastRight", PartMeshes.dressing("mast"), "bare", Vector3(0.34, 1.2, 1.22), Vector3.ONE)
+	_prop("ForkLeft", PartMeshes.dressing("fork"), "bare", Vector3(-0.16, 0.28, 1.35), Vector3.ONE)
+	_prop("ForkRight", PartMeshes.dressing("fork"), "bare", Vector3(0.16, 0.28, 1.35), Vector3.ONE)
+	_prop("Overhead", PartMeshes.dressing("guard"), "paint", Vector3(0.0, 2.05, 0.15), Vector3.ONE)
+	_prop("GuardPostL", PartMeshes.dressing("mast"), "paint", Vector3(-0.42, 1.25, -0.15), Vector3(0.35, 0.85, 0.35))
+	_prop("GuardPostR", PartMeshes.dressing("mast"), "paint", Vector3(0.42, 1.25, -0.15), Vector3(0.35, 0.85, 0.35))
+	_prop("Seat", PartMeshes.dressing("seat"), "rubber", Vector3(0.0, 0.86, -0.28), Vector3.ONE)
+	_prop("EngineBlock", PartMeshes.dressing("engine"), "bare", Vector3(0.0, 0.68, -0.58), Vector3.ONE)
+	_prop("ValveCover", PartMeshes.dressing("valve_cover"), "paint", Vector3(0.0, 0.86, -0.58), Vector3.ONE)
+	_prop("Alternator", PartMeshes.dressing("alternator"), "bare", Vector3(0.28, 0.7, -0.48), Vector3.ONE)
+	_prop("Radiator", PartMeshes.dressing("radiator"), "bare", Vector3(0.0, 0.72, 0.02), Vector3.ONE)
+	_prop("ControlValve", PartMeshes.dressing("control_valve"), "bare", Vector3(-0.22, 0.78, -0.15), Vector3.ONE)
+	_prop("WheelFL", PartMeshes.dressing("tire"), "rubber", Vector3(-0.62, 0.2, 0.55), Vector3.ONE)
+	_prop("WheelRL", PartMeshes.dressing("tire"), "rubber", Vector3(-0.62, 0.2, -0.7), Vector3.ONE)
+	_prop("WheelRR", PartMeshes.dressing("tire"), "rubber", Vector3(0.62, 0.2, -0.7), Vector3.ONE)
+
+
+func _build_bench() -> void:
+	_prop("PartsBench", PartMeshes.dressing("plate"), "bare", BENCH_AT, Vector3(3.6, 1.2, 2.4))
+	_prop("BenchLegL", PartMeshes.dressing("mast"), "bare", BENCH_AT + Vector3(-0.7, -0.4, -0.3), Vector3(0.25, 0.45, 0.25))
+	_prop("BenchLegR", PartMeshes.dressing("mast"), "bare", BENCH_AT + Vector3(0.7, -0.4, 0.3), Vector3(0.25, 0.45, 0.25))
+	_prop("ToolChest", PartMeshes.dressing("chest"), "chest", Vector3(3.35, 0.5, 1.15), Vector3.ONE)
+
+
+func _build_lamps() -> void:
+	var spots: Array[Vector3] = [
+		Vector3(-1.1, 3.22, -0.6),
+		Vector3(1.5, 3.22, 0.4),
+		Vector3(0.2, 3.22, 2.0),
+	]
+	var color := ShopLook.light_color(style_id)
+	var energy := 0.45 if style_id == ShopLook.FIELD else 0.85
+	for i in spots.size():
+		var at: Vector3 = spots[i]
+		var lamp := OmniLight3D.new()
+		lamp.name = "Overhead%d" % i
+		lamp.position = at
+		lamp.light_color = color
+		lamp.light_energy = energy
+		lamp.omni_range = 6.5
+		lamp.shadow_enabled = false
+		add_child(lamp)
+		_prop("Fixture%d" % i, PartMeshes.dressing("cover"), "lamp", at + Vector3(0, 0.08, 0), Vector3(1.6, 0.6, 3.2))
 
 
 func _build_part(part_id: String, index: int) -> void:
 	var state: Dictionary = session.tree.state(part_id)
-	var at := _anchor(state, index)
+	var at := _anchor(part_id, index)
+	var height := PartMeshes.height_for(part_id, state)
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Part_" + part_id
-	var box := BoxMesh.new()
-	box.size = Vector3(0.55, 0.08, 0.4) if bool(state["cover"]) else Vector3(0.42, 0.22, 0.34)
-	mesh.mesh = box
+	mesh.mesh = PartMeshes.mesh_for(part_id, state)
 	mesh.position = at
 	mesh.set_meta("home", at)
 	mesh.set_meta("on_tray", false)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.72, 0.52, 0.22) if bool(state["cover"]) else Color(0.34, 0.4, 0.46)
-	mat.roughness = 0.82
-	mesh.material_override = mat
+	mesh.material_override = ShopLook.material(style_id, PartMeshes.slot_for(part_id, state))
 	model.add_child(mesh)
 	var hot := StaticBody3D.new()
 	hot.name = "Hotspot_" + part_id
@@ -237,35 +334,28 @@ func _build_part(part_id: String, index: int) -> void:
 	hot.set_meta("part_id", part_id)
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
-	box_shape.size = box.size
+	box_shape.size = Vector3(0.3, maxf(height * 0.75, 0.08), 0.24)
 	shape.shape = box_shape
 	hot.add_child(shape)
 	model.add_child(hot)
 	var bolt_index := 0
-	for fid in state["fasteners"]:
+	var fasteners: Dictionary = state["fasteners"]
+	for fid in fasteners:
 		var bolt := MeshInstance3D.new()
 		bolt.name = "Bolt_%s_%s" % [part_id, fid]
-		var cap := CylinderMesh.new()
-		cap.top_radius = 0.035
-		cap.bottom_radius = 0.035
-		cap.height = 0.05
-		bolt.mesh = cap
-		var bolt_at := at + Vector3(-0.12 + float(bolt_index) * 0.16, 0.16, 0.12)
+		bolt.mesh = PartMeshes.bolt()
+		var bolt_at := at + Vector3(-0.07 + float(bolt_index) * 0.11, height * 0.5 + 0.02, 0.16)
 		bolt.position = bolt_at
 		bolt.set_meta("home", bolt_at)
 		bolt.set_meta("on_tray", false)
-		var bolt_mat := StandardMaterial3D.new()
-		bolt_mat.albedo_color = Color(0.14, 0.14, 0.15)
-		bolt_mat.metallic = 0.65
-		bolt_mat.roughness = 0.35
-		bolt.material_override = bolt_mat
+		bolt.material_override = ShopLook.material(style_id, "bare")
 		var body := StaticBody3D.new()
 		body.name = "Hit"
 		body.set_meta("part_id", part_id)
 		body.set_meta("fastener_id", str(fid))
 		var col := CollisionShape3D.new()
 		var sphere := SphereShape3D.new()
-		sphere.radius = 0.055
+		sphere.radius = 0.04
 		col.shape = sphere
 		body.add_child(col)
 		bolt.add_child(body)
@@ -273,37 +363,18 @@ func _build_part(part_id: String, index: int) -> void:
 		bolt_index += 1
 
 
-func _anchor(state: Dictionary, index: int) -> Vector3:
-	var assembly := str(state["assembly"])
-	var origin: Vector3 = ASSEMBLY_AT.get(assembly, Vector3(-1.6 + float(index % 6) * 0.7, 0.45, 1.9))
-	var n := int(_assembly_n.get(assembly, 0))
-	_assembly_n[assembly] = n + 1
-	var column := n % 2
-	var row := int(float(n) / 2.0)
-	return origin + Vector3(float(column) * 0.48 - 0.2, float(row) * 0.28, 0.0)
+func _anchor(part_id: String, index: int) -> Vector3:
+	if PART_AT.has(part_id):
+		return PART_AT[part_id]
+	return Vector3(-2.4 + float(index % 4) * 0.4, 0.55, -2.4)
 
 
-func _outline_mat() -> StandardMaterial3D:
-	if _outline != null:
-		return _outline
-	_outline = StandardMaterial3D.new()
-	_outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	_outline.grow = true
-	_outline.grow_amount = 0.012
-	_outline.albedo_color = Color(1.0, 0.62, 0.12)
-	return _outline
-
-
-func _box(parent: Node, node_name: String, size: Vector3, at: Vector3, color: Color) -> void:
-	var mesh := MeshInstance3D.new()
-	mesh.name = node_name
-	var box := BoxMesh.new()
-	box.size = size
-	mesh.mesh = box
-	mesh.position = at
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.86
-	mesh.material_override = mat
-	parent.add_child(mesh)
+func _prop(node_name: String, mesh: Mesh, slot: String, at: Vector3, scale: Vector3) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = mesh
+	node.position = at
+	node.scale = scale
+	node.material_override = ShopLook.material(style_id, slot)
+	add_child(node)
+	return node

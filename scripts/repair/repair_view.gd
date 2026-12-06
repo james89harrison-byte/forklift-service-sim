@@ -27,9 +27,10 @@ var _tooltip_label: Label
 var _readout: Label
 var _key: SpotLight3D
 var _fill: OmniLight3D
+var _world: WorldEnvironment
 
 
-func start_job(which: String, crane_ready: bool) -> void:
+func start_job(which: String, crane_ready: bool, style: String = ShopLook.FIELD) -> void:
 	session = RepairSession.new()
 	session.name = "Session"
 	add_child(session)
@@ -40,9 +41,11 @@ func start_job(which: String, crane_ready: bool) -> void:
 	session.crane_available = crane_ready
 	stage = RepairStage.new()
 	stage.name = "Stage"
+	stage.style_id = style
 	add_child(stage)
 	stage.build(session)
 	model = stage.model
+	_apply_style(style)
 	hand = RepairInspect.new()
 	hand.name = "Hand"
 	add_child(hand)
@@ -128,6 +131,7 @@ func turn_ratchet(amount: float) -> void:
 	ratchet = minf(ratchet + amount, 1.0)
 	if _bar != null:
 		_bar.value = ratchet * 100.0
+		_bar.visible = ratchet > 0.02
 	if ratchet < 1.0:
 		if stage != null:
 			stage.nudge(selected, selected_fastener, amount)
@@ -135,6 +139,7 @@ func turn_ratchet(amount: float) -> void:
 	ratchet = 0.0
 	if _bar != null:
 		_bar.value = 0.0
+		_bar.visible = false
 	var outward := bool(bolt["on"])
 	var result: Dictionary = session.remove_fastener(selected, selected_fastener) if outward else session.install_fastener(selected, selected_fastener)
 	if not bool(result.get("ok", false)):
@@ -160,11 +165,12 @@ func _ready() -> void:
 	position = Vector3(0, 80, 0)
 	_cam = Camera3D.new()
 	_cam.name = "RepairCamera"
-	_cam.fov = 52.0
-	var eye := Vector3(3.15, 2.05, 3.25)
+	_cam.fov = 46.0
+	var eye := Vector3(2.35, 1.55, 2.85)
 	_cam.position = eye
-	_cam.basis = Basis.looking_at(Vector3(0.55, 0.75, 0.05) - eye, Vector3.UP)
+	_cam.basis = Basis.looking_at(Vector3(0.05, 0.85, 0.15) - eye, Vector3.UP)
 	add_child(_cam)
+	_ensure_environment()
 	_build_lights()
 	_build_ui()
 	audio = RepairAudio.new()
@@ -239,24 +245,64 @@ func _inspect_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _ensure_environment() -> void:
+	if _has_other_environment(get_tree().root):
+		return
+	_world = WorldEnvironment.new()
+	_world.name = "ShopEnvironment"
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = ShopLook.background(ShopLook.FIELD)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = ShopLook.ambient(ShopLook.FIELD)
+	environment.ambient_light_energy = 0.28
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.05
+	_world.environment = environment
+	add_child(_world)
+
+
+func _has_other_environment(node: Node) -> bool:
+	if node is WorldEnvironment and node != _world:
+		return true
+	for child in node.get_children():
+		if _has_other_environment(child):
+			return true
+	return false
+
+
+func _apply_style(style: String) -> void:
+	var field := style == ShopLook.FIELD
+	if _key != null:
+		_key.light_color = ShopLook.light_color(style)
+		_key.light_energy = 16.0 if field else 12.0
+	if _fill != null:
+		_fill.light_color = ShopLook.fill_color(style)
+		_fill.light_energy = 0.28 if field else 0.65
+	if _world != null and _world.environment != null:
+		_world.environment.background_color = ShopLook.background(style)
+		_world.environment.ambient_light_color = ShopLook.ambient(style)
+		_world.environment.ambient_light_energy = 0.2 if field else 0.4
+
+
 func _build_lights() -> void:
 	_key = SpotLight3D.new()
 	_key.name = "WorkKey"
-	_key.position = Vector3(1.35, 2.55, 1.7)
-	_key.light_energy = 8.0
-	_key.light_color = Color(1.0, 0.97, 0.92)
-	_key.spot_range = 9.0
-	_key.spot_angle = 42.0
+	_key.position = Vector3(1.15, 2.35, 1.55)
+	_key.light_energy = 12.0
+	_key.light_color = ShopLook.light_color(ShopLook.FIELD)
+	_key.spot_range = 8.0
+	_key.spot_angle = 48.0
 	_key.shadow_enabled = true
-	_key.shadow_bias = 0.03
+	_key.shadow_bias = 0.04
 	add_child(_key)
-	_key.look_at(global_position + Vector3(0.35, 0.7, 0.1), Vector3.UP)
+	_key.look_at(global_position + Vector3(0.05, 0.75, 0.15), Vector3.UP)
 	_fill = OmniLight3D.new()
 	_fill.name = "WorkFill"
-	_fill.position = Vector3(-1.3, 1.7, 2.0)
-	_fill.light_energy = 0.55
-	_fill.light_color = Color(0.82, 0.88, 1.0)
-	_fill.omni_range = 7.5
+	_fill.position = Vector3(-1.6, 1.8, 1.4)
+	_fill.light_energy = 0.45
+	_fill.light_color = ShopLook.fill_color(ShopLook.FIELD)
+	_fill.omni_range = 8.0
 	_fill.shadow_enabled = false
 	add_child(_fill)
 	if _another_shadow():
@@ -283,18 +329,20 @@ func _build_ui() -> void:
 	layer.layer = 30
 	add_child(layer)
 	_title = Label.new()
-	_title.position = Vector2(48, 36)
-	_title.add_theme_font_size_override("font_size", 28)
-	_title.add_theme_color_override("font_color", Color(0.96, 0.94, 0.9))
+	_title.position = Vector2(28, 22)
+	_title.add_theme_font_size_override("font_size", 18)
+	_title.add_theme_color_override("font_color", Color(0.9, 0.88, 0.82, 0.9))
 	layer.add_child(_title)
 	_actions = VBoxContainer.new()
 	_actions.position = Vector2(48, 120)
 	_actions.custom_minimum_size = Vector2(360, 0)
 	layer.add_child(_actions)
 	_bar = ProgressBar.new()
-	_bar.position = Vector2(48, 640)
-	_bar.size = Vector2(360, 24)
+	_bar.position = Vector2(28, 640)
+	_bar.size = Vector2(280, 14)
 	_bar.max_value = 100
+	_bar.visible = false
+	_bar.show_percentage = false
 	layer.add_child(_bar)
 	_sheet = Label.new()
 	_sheet.position = Vector2(1280, 80)
@@ -335,21 +383,24 @@ func _build_ui() -> void:
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.visible = false
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.09, 0.9)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
+	style.bg_color = Color(0.05, 0.05, 0.06, 0.72)
+	style.border_color = Color(0.78, 0.72, 0.58, 0.55)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
 	_tooltip.add_theme_stylebox_override("panel", style)
 	_tooltip.set_anchors_preset(Control.PRESET_CENTER)
-	_tooltip.offset_left = 36.0
-	_tooltip.offset_top = 18.0
-	_tooltip.offset_right = 340.0
-	_tooltip.offset_bottom = 120.0
+	_tooltip.offset_left = 22.0
+	_tooltip.offset_top = 16.0
+	_tooltip.offset_right = 250.0
+	_tooltip.offset_bottom = 92.0
 	_tooltip_label = Label.new()
 	_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_label.add_theme_font_size_override("font_size", 20)
-	_tooltip_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9))
+	_tooltip_label.add_theme_font_size_override("font_size", 15)
+	_tooltip_label.add_theme_color_override("font_color", Color(0.94, 0.92, 0.86))
 	_tooltip.add_child(_tooltip_label)
 	layer.add_child(_tooltip)
 	_readout = Label.new()
@@ -357,8 +408,11 @@ func _build_ui() -> void:
 	_readout.visible = false
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_readout.add_theme_font_size_override("font_size", 22)
-	_readout.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86))
+	_readout.add_theme_font_size_override("font_size", 16)
+	_readout.add_theme_color_override("font_color", Color(0.94, 0.91, 0.84))
+	_readout.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.65))
+	_readout.add_theme_constant_override("shadow_offset_x", 1)
+	_readout.add_theme_constant_override("shadow_offset_y", 1)
 	_readout.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_readout.offset_left = -280.0
 	_readout.offset_top = -150.0
@@ -469,7 +523,7 @@ func _refresh_actions() -> void:
 	for child in _actions.get_children():
 		child.queue_free()
 	if selected == "":
-		_title.text = "Forklift"
+		_title.text = "Mechanic"
 		return
 	var state: Dictionary = session.tree.state(selected)
 	_title.text = str(state["name"])
@@ -490,7 +544,28 @@ func _add_button(label: String, action: String) -> void:
 	button.text = label if look["requires"] == "" else "%s — Requires: %s" % [label, look["requires"]]
 	button.disabled = not bool(look["enabled"])
 	button.pressed.connect(_run_action.bind(action))
+	_style_button(button)
 	_actions.add_child(button)
+
+
+func _style_button(button: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.08, 0.09, 0.1, 0.78)
+	normal.border_color = Color(0.55, 0.5, 0.4, 0.45)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(2)
+	normal.content_margin_left = 8
+	normal.content_margin_right = 8
+	normal.content_margin_top = 3
+	normal.content_margin_bottom = 3
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.08, 0.08, 0.08, 0.45)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", normal)
+	button.add_theme_stylebox_override("disabled", disabled)
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color(0.92, 0.9, 0.84))
+	button.add_theme_color_override("font_disabled_color", Color(0.55, 0.52, 0.46))
 
 
 func _button_state(action: String) -> Dictionary:
