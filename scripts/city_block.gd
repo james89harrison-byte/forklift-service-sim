@@ -32,8 +32,11 @@ func _ready() -> void:
 	_flat("SitePad", Vector3(18, 0, 42), Vector2(22, 16), _SITE_PAD)
 	for entry in _BUILDINGS:
 		_solid(entry[0], entry[1], entry[2], entry[3], entry[4])
-	_label(get_node("Storage"), "STORAGE", 5.4)
+	_dress_storage(get_node("Storage"))
+	_label(get_node("Storage"), "STORAGE", 7.6)
+	_dress_warehouse(get_node("Warehouse"))
 	_label(get_node("Warehouse"), "SITE", 8.2)
+	_yard_props()
 	var sale := Node3D.new()
 	sale.name = "ForSaleSign"
 	sale.position = Vector3(9, 0, -41.5)
@@ -50,7 +53,7 @@ func _ground() -> void:
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2(140, 140)
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _paint(_GRASS)
+	mesh_instance.material_override = PropModels.surface("grass_ground", Vector3(28, 28, 1))
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	body.add_child(mesh_instance)
@@ -69,7 +72,7 @@ func _flat(node_name: String, pos: Vector3, footprint: Vector2, color: Color) ->
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(footprint.x, 0.04, footprint.y)
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _paint(color)
+	mesh_instance.material_override = _ground_material(node_name, footprint)
 	mesh_instance.position = Vector3(pos.x, 0.02, pos.z)
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
@@ -85,7 +88,7 @@ func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, roof: 
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _paint(color)
+	mesh_instance.material_override = PropModels.surface("concrete_floor_02", Vector3(size.x / 4.0, size.y / 3.0, size.z / 4.0))
 	mesh_instance.position.y = size.y * 0.5
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	body.add_child(mesh_instance)
@@ -94,7 +97,7 @@ func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, roof: 
 		var roof_box := BoxMesh.new()
 		roof_box.size = Vector3(size.x * 0.94, 0.4, size.z * 0.94)
 		roof_mesh.mesh = roof_box
-		roof_mesh.material_override = _paint(roof)
+		roof_mesh.material_override = PropModels.surface("worn_corrugated_iron", Vector3(size.x / 5.0, size.z / 5.0, 1))
 		roof_mesh.position.y = size.y + 0.18
 		roof_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		body.add_child(roof_mesh)
@@ -158,6 +161,62 @@ func _label(parent: Node3D, text: String, height: float) -> void:
 	label.modulate = Color(0.98, 0.96, 0.88)
 	label.outline_modulate = Color(0.12, 0.09, 0.07)
 	parent.add_child(label)
+
+
+func _ground_material(node_name: String, footprint: Vector2) -> Material:
+	var repeats := Vector3(maxf(footprint.x / 4.0, 1.0), maxf(footprint.y / 4.0, 1.0), 1.0)
+	if node_name.begins_with("Road"):
+		return PropModels.surface("asphalt_02", repeats)
+	if node_name.begins_with("Walk") or node_name == "UnitPad" or node_name == "SitePad":
+		return PropModels.surface("concrete_floor_02", repeats)
+	return PropModels.surface("dirt_floor", repeats)
+
+
+func _dress_storage(body: Node3D) -> void:
+	for child in body.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+	var wall := PropModels.surface("concrete_floor_02", Vector3(3, 2, 3))
+	var metal := PropModels.surface("worn_corrugated_iron", Vector3(3, 2, 1))
+	_child_box(body, Vector3(0, 3.4, -2.6), Vector3(11.6, 6.8, 0.35), Color(0.45, 0.47, 0.5)).material_override = metal
+	_child_box(body, Vector3(-5.7, 3.4, 0.2), Vector3(0.35, 6.8, 5.4), Color(0.55, 0.56, 0.58)).material_override = wall
+	_child_box(body, Vector3(5.7, 3.4, 0.2), Vector3(0.35, 6.8, 5.4), Color(0.55, 0.56, 0.58)).material_override = wall
+	_child_box(body, Vector3(0, 6.95, 0.1), Vector3(12.0, 0.22, 6.0), Color(0.4, 0.42, 0.44)).material_override = wall
+	var door := PropModels.spawn("garage_door.glb", body, 1.0, 0.0)
+	door.name = "GarageDoor"
+	_close_garage_door(door)
+	PropModels.seat(door)
+	door.position.z = 2.55
+
+
+func _close_garage_door(door: Node3D) -> void:
+	var player := door.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if player == null or player.get_animation_list().is_empty():
+		return
+	var anim_name: String = player.get_animation_list()[0]
+	var clip := player.get_animation(anim_name)
+	player.play(anim_name)
+	# The rest pose is rolled up. The clip's far end is the closed door.
+	player.seek(clip.length, true)
+	player.pause()
+
+
+func _dress_warehouse(body: Node3D) -> void:
+	for child in body.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+	# The source mesh is about 46 m long. 0.42 keeps it on the site pad.
+	var model := PropModels.spawn("warehouse.glb", body, 0.42, 0.0)
+	model.name = "WarehouseMesh"
+	PropModels.seat(model)
+
+
+func _yard_props() -> void:
+	PropModels.place("container_classic.glb", self, Vector3(-34, 0, -48), 0.0, 1.0)
+	PropModels.place("container_rusted.glb", self, Vector3(30, 0, 44), PI * 0.5, 0.4)
+	# Faces +Z, same as the drivable trucks. Not a vehicle, so it is not in the truck group.
+	PropModels.place("utility_lightbody.glb", self, Vector3(20, 0, -56), -PI * 0.5, 1.0)
+	PropModels.place("forklift_lpg.glb", self, Vector3(16.2, 0, 36.5), PI, 0.01)
 
 
 func _paint(color: Color) -> StandardMaterial3D:

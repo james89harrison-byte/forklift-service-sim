@@ -30,7 +30,7 @@ Rules for changing this repo. The design lives in [DESIGN.md](DESIGN.md). This f
 
 ## Art
 
-Realistic, in the vein of American Truck Simulator and Farming Simulator 25. PBR materials. Poly Haven textures and one Poly Haven HDRI for the sky. Do not mix in a stylized or toon look.
+Realistic PBR. The chosen lighting grade is ATS daylight: Poly Haven `lonely_road_afternoon` HDRI, one directional sun, soft shadows, SSAO, ACES, mild fog. No toon grade, and no SSR, SSIL, or glow. Poly Haven textures and that one HDRI for the sky. Vehicle and prop meshes may be CC-BY Sketchfab files when `assets/CREDITS.md` lists the author, source, and license.
 
 - Textures and the HDRI are **1024 max**, and 512 on small props. That is what keeps the RX 580 inside its VRAM budget.
 - The target is a Ryzen 5 3600, 16 GB RAM, and a **Radeon RX 580 4 GB** at **1080p** and a **steady 60 fps**.

@@ -883,7 +883,8 @@ func _configure_wheels() -> void:
 		if not front:
 			_drive_wheels += 1
 		var dual_rear := kind == Kind.SERVICE_TRUCK and not front
-		_add_wheel_visual(wheel, dual_rear)
+		if kind != Kind.PICKUP:
+			_add_wheel_visual(wheel, dual_rear)
 
 
 func _add_wheel_visual(wheel: VehicleWheel3D, dual: bool) -> void:
@@ -983,25 +984,10 @@ func _add_crane_station() -> void:
 
 
 func _build_pickup() -> void:
-	var chassis := Color(0.16, 0.15, 0.14)
-	var cab := Color(0.42, 0.52, 0.58)
-	var bed := Color(0.55, 0.5, 0.34)
-	var rust := Color(0.52, 0.26, 0.12)
-	_box(Vector3(0, 0.62, 0.15), Vector3(1.85, 0.32, 4.9), chassis)
-	_box(Vector3(0, 1.28, 1.25), Vector3(1.8, 1.15, 1.55), cab)
-	_box(Vector3(0, 0.95, 2.35), Vector3(1.7, 0.48, 1.05), Color(0.48, 0.5, 0.4))
-	_box(Vector3(0, 1.55, 2.05), Vector3(1.55, 0.42, 0.08), Color(0.55, 0.62, 0.6))
-	_box(Vector3(0.92, 1.2, 1.2), Vector3(0.06, 0.7, 0.7), Color(0.5, 0.48, 0.4))
-	_box(Vector3(0.96, 1.05, 1.35), Vector3(0.08, 0.28, 0.36), rust)
-	# Dented bed: the box sits a little low and proud of the rail.
-	_box(Vector3(0, 0.88, -0.85), Vector3(1.85, 0.48, 2.15), bed)
-	_box(Vector3(0.96, 1.05, -0.7), Vector3(0.1, 0.22, 0.7), bed)
-	_box(Vector3(-0.98, 0.95, -1.35), Vector3(0.14, 0.2, 0.45), rust)
-	_box(Vector3(0.35, 1.28, -0.45), Vector3(0.55, 0.38, 0.7), Color(0.22, 0.24, 0.26), "Toolbox")
-	_box(Vector3(0, 0.55, 2.85), Vector3(1.9, 0.22, 0.18), chassis)
-	_box(Vector3(0, 0.55, -2.15), Vector3(1.9, 0.28, 0.22), chassis)
-	_box(Vector3(-0.55, 0.62, 2.95), Vector3(0.22, 0.12, 0.06), Color(0.7, 0.55, 0.2))
-	_box(Vector3(0.55, 0.62, 2.95), Vector3(0.22, 0.12, 0.06), Color(0.45, 0.2, 0.15))
+	# Lightbody faces +X in the file. Yaw +90 turns the nose to +Z.
+	var body := PropModels.spawn("pickup_lightbody.glb", self, 1.0, -PI * 0.5)
+	body.name = "PickupBody"
+	PropModels.seat(body)
 
 
 var _sign: Label3D
