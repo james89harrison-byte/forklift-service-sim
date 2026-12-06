@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Third-person on-foot movement. The truck owns driving.
+## First-person on-foot movement. The truck owns driving.
 
 @export var walk_speed := 4.5
 @export var run_speed := 7.8
@@ -15,15 +15,15 @@ var crane_lock := false
 var _jump_queued := false
 var _vehicle = null
 
-@onready var _body: Node3D = $Body
 @onready var _collision: CollisionShape3D = $CollisionShape3D
-@onready var _camera: OrbitCamera = $CameraPivot
+@onready var _look: FirstPersonLook = $CameraPivot
+@onready var _probe: Node = $InteractProbe
 
 
 func _ready() -> void:
 	add_to_group("player")
-	_camera.exclude_rid(get_rid())
 	floor_snap_length = 0.25
+	_hide_body()
 
 
 func set_menu_lock(on: bool) -> void:
@@ -38,27 +38,36 @@ func set_crane_lock(on: bool) -> void:
 		velocity = Vector3.ZERO
 
 
+func interact_focus() -> Dictionary:
+	if _probe != null and _probe.has_method("refresh"):
+		return _probe.refresh()
+	return {}
+
+
+func interact_prompt() -> String:
+	if _probe == null:
+		return ""
+	return str(_probe.focus.get("prompt", ""))
+
+
+func refresh_look() -> void:
+	if _probe != null and _probe.has_method("refresh"):
+		_probe.refresh()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Crane mode owns F (hook down). Do not enter or exit while standing at the station.
 	if menu_lock or crane_lock:
 		return
 	if event.is_action_pressed("enter_exit"):
-		# F leaves the truck only from the cab. On foot it enters a truck you can use.
+		# F leaves the truck only from the cab. On foot it enters the truck the crosshair is on.
 		try_toggle_vehicle()
 		get_viewport().set_input_as_handled()
 		return
 	if driving:
 		return
 	if event.is_action_pressed("interact"):
-		if not try_buy():
-			var handled := false
-			var jobs := get_tree().get_first_node_in_group("jobs")
-			if jobs != null:
-				handled = jobs.try_interact(self)
-			if not handled:
-				var business := get_tree().get_first_node_in_group("business")
-				if business != null:
-					business.try_interact(self)
+		_activate_focus()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("jump"):
@@ -78,29 +87,31 @@ func _physics_process(delta: float) -> void:
 	elif _jump_queued:
 		velocity.y = jump_velocity
 	_jump_queued = false
-	if wish.length_squared() > 0.05:
-		var facing := global_position + wish
-		_body.look_at(Vector3(facing.x, _body.global_position.y, facing.z), Vector3.UP)
 	move_and_slide()
 
 
 func try_toggle_vehicle() -> bool:
 	if driving and _vehicle != null:
+		if str(_vehicle.camera_view_name) != "CAB":
+			return false
 		_vehicle.exit_vehicle(self)
 		_vehicle = null
 		return true
-	var truck = _nearest_truck(true)
-	if truck != null and truck.enter_vehicle(self):
+	var truck = _focused_truck()
+	if truck != null and truck.can_enter() and truck.is_near_door(global_position) and truck.enter_vehicle(self):
 		_vehicle = truck
 		return true
 	return false
 
 
 func try_buy() -> bool:
-	if driving:
+	return try_buy_truck(_nearest_truck(false))
+
+
+func try_buy_truck(truck) -> bool:
+	if driving or truck == null or truck.owned or truck.debug_drive:
 		return false
-	var truck = _nearest_truck(false)
-	if truck == null or truck.owned:
+	if not truck.is_near_door(global_position):
 		return false
 	var wallet = get_tree().get_first_node_in_group("wallet")
 	if wallet == null:
@@ -113,6 +124,33 @@ func try_buy() -> bool:
 	truck.owned = true
 	truck.refresh_sign()
 	return true
+
+
+func _activate_focus() -> void:
+	var focus := interact_focus()
+	var kind := str(focus.get("kind", ""))
+	var node: Node = focus.get("node") as Node
+	if kind == "truck":
+		try_buy_truck(node)
+		return
+	if node == null:
+		return
+	if kind == "forklift" or kind == "terminal" or kind == "station" or kind == "bin":
+		var jobs := get_tree().get_first_node_in_group("jobs")
+		if jobs != null:
+			jobs.try_interact(self, node)
+		return
+	if kind == "Cot" or kind == "PartsCounter" or kind == "ToolTruck" or kind == "OpenLot":
+		var business := get_tree().get_first_node_in_group("business")
+		if business != null:
+			business.try_interact(self)
+
+
+func _focused_truck():
+	var focus := interact_focus()
+	if str(focus.get("kind", "")) != "truck":
+		return null
+	return focus.get("node")
 
 
 func _nearest_truck(enterable: bool):
@@ -138,12 +176,21 @@ func set_boarded(boarded: bool) -> void:
 	_collision.disabled = boarded
 	set_physics_process(not boarded)
 	velocity = Vector3.ZERO
-	_camera.set_active(not boarded)
+	_look.set_active(not boarded)
+	if not boarded:
+		_hide_body()
+
+
+func _hide_body() -> void:
+	for node_name in ["Body/Mesh", "Body/Nose"]:
+		var mesh := get_node_or_null(node_name) as GeometryInstance3D
+		if mesh != null:
+			mesh.visible = false
 
 
 func _wish_direction() -> Vector3:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
-	var basis := _camera.global_transform.basis
+	var basis := _look.camera.global_transform.basis
 	var forward := -basis.z
 	forward.y = 0.0
 	var right := basis.x

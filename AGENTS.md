@@ -47,7 +47,7 @@ This is a public repo. Customers, shops, and places use fictional names. No real
 - Game rules live in plain scripts under `scripts/` that a test can run. Scenes place nodes and hold exports. They do not hide formulas.
 - Keep scripts short. Remove a special case before adding one.
 - Do not call the work ready until `bash tools/verify.sh` exits 0.
-- Every PR attaches the screenshots in `artifacts/screenshots/` (storage unit, for-sale lot, job site, truck close-up, crane, road view).
+- Every PR attaches the screenshots in `artifacts/screenshots/` (storage unit, for-sale lot, job site, truck close-up, crane, road view, eye height).
 
 ## Verify
 

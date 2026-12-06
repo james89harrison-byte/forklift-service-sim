@@ -82,17 +82,29 @@ func _prices_and_coverage() -> void:
 	_check(ToolCatalog.price("impact") == Economy.TOOL_IMPACT_PRICE, "the impact gun uses the economy price")
 	_check(ToolCatalog.price("code_reader") > ToolCatalog.price("impact"), "the code reader costs more than the impact gun")
 
-	_check(_has_prefix(ToolCatalog.steps_for_item("socket_38_sae"), "Unbolt"), "a socket set unlocks unbolting")
+	_check(_joined(ToolCatalog.steps_for_item("socket_38_sae")).contains("SAE cover bolts"), "a 3/8 SAE socket set names its cover bolts")
+	_check(not _joined(ToolCatalog.steps_for_item("socket_38_sae")).contains("Metric cover bolts"), "SAE sockets do not list the metric bolts")
+	_check(_joined(ToolCatalog.steps_for_item("socket_12_sae")).contains("Drive axle bolts (also needs 1/2 breaker bar)"), "a 1/2 socket set still needs the breaker bar")
 	_check(_has_prefix(ToolCatalog.steps_for_item("torque_wrench"), "Torque"), "a torque wrench unlocks torque")
-	_check(_joined(ToolCatalog.steps_for_item("impact")).contains("drive wheel"), "the impact gun unlocks the drive wheel")
+	_check(_joined(ToolCatalog.steps_for_item("impact")).contains("Drive axle bolts"), "the impact gun cracks the drive axle bolts")
 	_check(_joined(ToolCatalog.steps_for_item("jack")).contains("Lift the drive wheel"), "the jack lifts the drive wheel")
-	_check(_joined(ToolCatalog.steps_for_item("hyd_gauge")).contains("Hydraulic pressure gauge"), "the hydraulic kit unlocks the pressure check")
+	_check(_joined(ToolCatalog.steps_for_item("hyd_gauge")).contains("Hydraulic pressure test"), "the hydraulic kit unlocks the pressure check")
 	_check(_joined(ToolCatalog.steps_for_item("lpg_detector")).contains("LPG leak check"), "the detector unlocks the leak check")
 	_check(_joined(ToolCatalog.steps_for_item("battery_beam")).contains("traction battery"), "the beam unlocks the battery")
 	_check(_joined(ToolCatalog.steps_for_item("drain_pan")).contains("Drain the hydraulic oil"), "the pan unlocks the drain")
 	_check(_joined(ToolCatalog.steps_for_item("grease_gun")).contains("Grease the fittings"), "the grease gun unlocks grease")
-	var kit := _joined(ToolCatalog.steps_for_item("drive_38_kit"))
-	_check(kit.contains("Unbolt") and kit.contains("Torque"), "the service set unlocks bolts and torque")
+	var kit_steps := ToolCatalog.steps_for_item("drive_38_kit")
+	var lone_steps := ToolCatalog.steps_for_item("ratchet")
+	var kit := _joined(kit_steps)
+	_check(kit.contains("SAE cover bolts") and kit.contains("Torque the cover bolts"), "the service set unlocks bolts and torque")
+	_check(not kit.contains("also needs"), "the service set covers its own steps")
+	var lone_misses := false
+	for line in kit_steps:
+		if not lone_steps.has(line):
+			lone_misses = true
+	_check(lone_misses, "a lone ratchet does not list everything the 3/8 service set does")
+	_check(_joined(lone_steps).contains("also needs 3/8 SAE sockets"), "the ratchet still needs sockets for the SAE bolts")
+	_check(not _joined(lone_steps).contains("Torque the cover bolts"), "the ratchet does not torque on its own")
 
 
 func _buying() -> void:

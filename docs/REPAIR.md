@@ -58,7 +58,7 @@ Prices live in `scripts/economy.gd`.
 
 The hose crimper is for making a hose. A hose that is already on the truck does not need it. Lug nuts take the ratchet, or the impact gun. The tire press is the expensive outside step for a press-on tire.
 
-The $65 ratchet row is the 3/8 drive ratchet. Socket sets, wrench sets, and the breaker bar grant that same id. The $240 impact row is the cordless gun. Other store prices are `Economy.catalog_price`. A small set can grant more than one id. The catalog is `data/tools/catalog.json`.
+The $65 ratchet row is the 3/8 drive ratchet. Socket sets, wrench sets, and the breaker bar grant that same id. The $240 impact row is the cordless gun. Other store prices are `Economy.catalog_price`. A small set can grant more than one id. The catalog is `data/tools/catalog.json`. The unlock line is what that one item can do by itself. A step that still needs another tool says so, for example drive axle bolts also need a 1/2 breaker bar.
 
 ## Diagnosis
 
