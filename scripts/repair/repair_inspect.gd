@@ -19,11 +19,11 @@ func show_part(state: Dictionary, source: MeshInstance3D, camera: Camera3D) -> v
 	_pivot = Node3D.new()
 	_pivot.name = "InspectPivot"
 	camera.add_child(_pivot)
-	_pivot.position = Vector3(0.02, -0.04, -0.78)
+	_pivot.position = Vector3(0.12, -0.06, -0.92)
 	_mesh = MeshInstance3D.new()
 	_mesh.name = "InspectMesh"
 	_mesh.mesh = _mesh_for(str(wear["kind"]), source)
-	_mesh.scale = Vector3(1.7, 1.7, 1.7)
+	_mesh.scale = Vector3(1.15, 1.15, 1.15)
 	_mesh.material_override = WearLook.material(wear)
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pivot.add_child(_mesh)
@@ -55,12 +55,8 @@ func clear() -> void:
 
 
 func _mesh_for(kind: String, source: MeshInstance3D) -> Mesh:
-	if kind == "cracked_hose":
-		var hose := CylinderMesh.new()
-		hose.top_radius = 0.055
-		hose.bottom_radius = 0.055
-		hose.height = 0.46
-		return hose
+	if source != null and source.mesh != null:
+		return source.mesh
 	if kind == "scored_seal":
 		var seal := CylinderMesh.new()
 		seal.top_radius = 0.16
