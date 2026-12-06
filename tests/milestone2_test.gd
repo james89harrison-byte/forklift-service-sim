@@ -45,20 +45,20 @@ func _run(main: Node) -> void:
 	var battery_line: String = jobs.offer_line(0)
 	_check(battery_line.contains("dies after an hour"), "battery symptom is on the board")
 	_check(battery_line.to_lower().contains("needs a crane truck"), "board says the battery needs a crane truck")
-	_check(not battery_line.contains("F-750 is available"), "the board does not offer the F-750 before debug drive")
+	_check(not battery_line.contains("Hart 70 is available"), "the board does not offer the Hart 70 before debug drive")
 	service.debug_drive = true
 	battery_line = jobs.offer_line(0)
-	_check(battery_line.to_lower().contains("needs a crane truck") and battery_line.contains("F-750 is available"), "debug drive counts on the job panel")
+	_check(battery_line.to_lower().contains("needs a crane truck") and battery_line.contains("Hart 70 is available"), "debug drive counts on the job panel")
 	service.debug_drive = false
 	_check(jobs.accept_index(0), "accept the battery job")
 	player.global_position = forklift.global_position + Vector3(2.0, 0.3, 0)
 	_check(jobs.try_interact(player), "open battery diagnosis")
 	_check(jobs.panel_text().to_lower().contains("needs a crane truck"), "diagnosis says needs a crane truck")
-	_check(not jobs.panel_text().contains("F-750 is available"), "diagnosis waits for a crane truck")
+	_check(not jobs.panel_text().contains("Hart 70 is available"), "diagnosis waits for a crane truck")
 	service.debug_drive = true
 	jobs.close_panel()
 	_check(jobs.try_interact(player), "reopen diagnosis with debug drive")
-	_check(jobs.panel_text().to_lower().contains("needs a crane truck") and jobs.panel_text().contains("F-750 is available"), "debug drive counts on the diagnosis")
+	_check(jobs.panel_text().to_lower().contains("needs a crane truck") and jobs.panel_text().contains("Hart 70 is available"), "debug drive counts on the diagnosis")
 	service.debug_drive = false
 	jobs.close_panel()
 	_check(jobs.guess_fault("battery"), "battery fault is correct")
@@ -72,11 +72,11 @@ func _run(main: Node) -> void:
 	_check(jobs.last_message.to_lower().contains("needs a crane truck"), "forklift prompt names the crane truck")
 
 	service.debug_drive = true
-	_check(not service.owned, "debug drive does not buy the F-750")
-	_check(jobs.hud_job().to_lower().contains("needs a crane truck") and jobs.hud_job().contains("F-750 is available"), "the job line treats debug drive as the crane truck")
+	_check(not service.owned, "debug drive does not buy the Hart 70")
+	_check(jobs.hud_job().to_lower().contains("needs a crane truck") and jobs.hud_job().contains("Hart 70 is available"), "the job line treats debug drive as the crane truck")
 	await _park_crane(service, forklift)
-	_check(service.global_basis.y.dot(Vector3.UP) > 0.8, "parked F-750 stays upright")
-	_check(service.global_position.distance_to(forklift.global_position) < 14.0, "parked F-750 is next to the forklift")
+	_check(service.global_basis.y.dot(Vector3.UP) > 0.8, "parked Hart 70 stays upright")
+	_check(service.global_position.distance_to(forklift.global_position) < 14.0, "parked Hart 70 is next to the forklift")
 	player.global_position = service.get_node("CraneStation").global_position
 	_check(jobs.try_interact(player), "E enters crane mode")
 	var crane = service.get_node("Crane")

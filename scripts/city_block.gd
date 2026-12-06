@@ -29,21 +29,25 @@ func _ready() -> void:
 	_flat("WalkEast", Vector3(24.2, 0, 0), Vector2(3.2, 48), _WALK)
 	_flat("UnitPad", Vector3(-22, 0, -50), Vector2(20, 18), _UNIT_PAD)
 	_flat("UsedLot", Vector3(9, 0, -50), Vector2(22, 16), _LOT_PAD)
+	_flat("RoadLinkSouth", Vector3(-4, 0, -40), Vector2(8, 18), _ROAD)
+	_flat("RoadYard", Vector3(-8, 0, -46), Vector2(40, 7), _ROAD)
+	_flat("RoadSite", Vector3(14, 0, 36), Vector2(8, 16), _ROAD)
 	_flat("SitePad", Vector3(18, 0, 42), Vector2(22, 16), _SITE_PAD)
 	for entry in _BUILDINGS:
 		_solid(entry[0], entry[1], entry[2], entry[3], entry[4])
 	_dress_storage(get_node("Storage"))
-	_label(get_node("Storage"), "STORAGE", 7.6)
+	_board(get_node("Storage"), "HART STORAGE", Vector3(0, 3.2, 2.95), 0.0)
 	_dress_warehouse(get_node("Warehouse"))
-	_label(get_node("Warehouse"), "SITE", 8.2)
+	_board(get_node("Warehouse"), "NORTH PIER", Vector3(0, 2.6, -5.3), PI)
 	_yard_props()
 	var sale := Node3D.new()
 	sale.name = "ForSaleSign"
 	sale.position = Vector3(9, 0, -41.5)
 	add_child(sale)
-	_label(sale, "FOR SALE", 2.6)
+	_board(sale, "FOR SALE", Vector3(0, 1.7, 0), 0.0)
 	_forklift(Vector3(12, 0, 38))
 	_terminal()
+	WorldDressing.apply(self)
 
 
 func _ground() -> void:
@@ -53,7 +57,9 @@ func _ground() -> void:
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2(140, 140)
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = PropModels.surface("grass_ground", Vector3(28, 28, 1))
+	var grass := PropModels.surface("grass_ground", Vector3(28, 28, 1))
+	grass.albedo_color = Color(0.55, 0.78, 0.48)
+	mesh_instance.material_override = grass
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	body.add_child(mesh_instance)
@@ -134,7 +140,7 @@ func _terminal() -> void:
 	spot.name = "Spot"
 	spot.position = Vector3(0, 0.9, 0.7)
 	root.add_child(spot)
-	_label(root, "JOBS", 1.55)
+	_board(root, "JOBS", Vector3(0, 1.35, 0.55), 0.0)
 
 
 func _child_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -150,17 +156,22 @@ func _child_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> Me
 	return mesh_instance
 
 
-func _label(parent: Node3D, text: String, height: float) -> void:
+func _board(parent: Node3D, text: String, pos: Vector3, yaw: float) -> void:
+	# yaw 0 is readable from +Z. The post sits under the board.
+	var post := _child_box(parent, Vector3(pos.x, pos.y * 0.45, pos.z), Vector3(0.08, maxf(pos.y * 0.9, 0.4), 0.08), Color(0.35, 0.36, 0.38))
+	var face := Basis.from_euler(Vector3(0, yaw, 0))
+	var board := _child_box(parent, pos, Vector3(1.45, 0.42, 0.06), Color(0.93, 0.9, 0.82))
+	board.rotation.y = yaw
 	var label := Label3D.new()
 	label.text = text
-	label.font_size = 56
-	label.pixel_size = 0.012
-	label.position = Vector3(0, height, 0)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.outline_size = 8
-	label.modulate = Color(0.98, 0.96, 0.88)
-	label.outline_modulate = Color(0.12, 0.09, 0.07)
+	label.font_size = 40
+	label.pixel_size = 0.0055
+	label.position = pos + face * Vector3(0, 0, 0.05)
+	label.rotation.y = yaw
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.modulate = Color(0.16, 0.15, 0.13)
 	parent.add_child(label)
+	post.rotation.y = yaw
 
 
 func _ground_material(node_name: String, footprint: Vector2) -> Material:
@@ -169,6 +180,8 @@ func _ground_material(node_name: String, footprint: Vector2) -> Material:
 		return PropModels.surface("asphalt_02", repeats)
 	if node_name.begins_with("Walk") or node_name == "UnitPad" or node_name == "SitePad":
 		return PropModels.surface("concrete_floor_02", repeats)
+	if node_name == "UsedLot":
+		return PropModels.surface("gravel_road", repeats)
 	return PropModels.surface("dirt_floor", repeats)
 
 
@@ -182,6 +195,9 @@ func _dress_storage(body: Node3D) -> void:
 	_child_box(body, Vector3(-5.7, 3.4, 0.2), Vector3(0.35, 6.8, 5.4), Color(0.55, 0.56, 0.58)).material_override = wall
 	_child_box(body, Vector3(5.7, 3.4, 0.2), Vector3(0.35, 6.8, 5.4), Color(0.55, 0.56, 0.58)).material_override = wall
 	_child_box(body, Vector3(0, 6.95, 0.1), Vector3(12.0, 0.22, 6.0), Color(0.4, 0.42, 0.44)).material_override = wall
+	_child_box(body, Vector3(-4.05, 3.4, 2.55), Vector3(3.5, 6.8, 0.28), Color(0.55, 0.56, 0.58)).material_override = wall
+	_child_box(body, Vector3(4.05, 3.4, 2.55), Vector3(3.5, 6.8, 0.28), Color(0.55, 0.56, 0.58)).material_override = wall
+	_child_box(body, Vector3(0, 6.15, 2.55), Vector3(4.7, 1.5, 0.28), Color(0.55, 0.56, 0.58)).material_override = wall
 	var door := PropModels.spawn("garage_door.glb", body, 1.0, 0.0)
 	door.name = "GarageDoor"
 	_close_garage_door(door)

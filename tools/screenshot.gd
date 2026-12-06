@@ -122,6 +122,12 @@ func _shots(main: Node) -> Array:
 			"look": crane.global_position + Vector3(0, 0.6, 0.5),
 			"fov": 36.0,
 		},
+		{
+			"name": "road_view",
+			"at": Vector3(18, 3.4, -22),
+			"look": Vector3(-6, 0.6, -30),
+			"fov": 50.0,
+		},
 	]
 
 

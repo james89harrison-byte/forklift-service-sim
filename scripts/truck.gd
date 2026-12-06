@@ -1,5 +1,5 @@
 extends VehicleBody3D
-## Shared driver for the pickup and the F-750.
+## Shared driver for the pickup and the Hart 70.
 ## These vehicles drive toward local +Z (VehicleBody3D MODEL_FRONT), not Godot's -Z.
 ## Facing that way, local +X is the driver's side. The passenger side is -X.
 ## Positive steering yaws toward +X, a left turn, so A is applied as positive steer.
@@ -26,10 +26,10 @@ const _MPH := 2.2369362921
 const _DASH_SCENE := preload("res://scenes/ui/dashboard.tscn")
 
 @export var kind: Kind = Kind.SERVICE_TRUCK
-@export var display_name := "F-750"
+@export var display_name := "Hart 70"
 ## Bought trucks can be entered. For-sale trucks cannot.
 @export var owned := false
-## Inspector toggle. F4 flips this at runtime on the F-750 so it can be test-driven without buying it.
+## Inspector toggle. F4 flips this at runtime on the Hart 70 so it can be test-driven without buying it.
 ## While this is on, the truck counts as owned for enter, parts, and the crane.
 @export var debug_drive := false
 ## Above 0, replaces the Economy catalog price.
@@ -909,31 +909,14 @@ func _add_wheel_visual(wheel: VehicleWheel3D, dual: bool) -> void:
 
 
 func _build_service_truck() -> void:
-	var cab := Color(0.93, 0.91, 0.85)
-	var chassis := Color(0.14, 0.14, 0.15)
-	var service := Color(0.80, 0.28, 0.13)
-	var compartment := Color(0.55, 0.16, 0.08)
-	_box(Vector3(0, 0.78, 0.1), Vector3(2.15, 0.42, 7.05), chassis)
-	_box(Vector3(0, 1.68, 1.85), Vector3(2.15, 1.45, 1.85), cab)
-	_box(Vector3(0, 1.12, 3.15), Vector3(2.0, 0.62, 1.35), cab)
-	_box(Vector3(0, 1.95, 2.72), Vector3(1.9, 0.62, 0.08), Color(0.50, 0.72, 0.84))
-	_box(Vector3(1.12, 1.55, 1.8), Vector3(0.08, 1.05, 0.95), Color(0.72, 0.70, 0.64))
-	_box(Vector3(1.28, 0.72, 1.8), Vector3(0.32, 0.08, 1.15), chassis)
-	_box(Vector3(0, 1.5, -1.35), Vector3(2.3, 1.25, 3.15), service)
-	_box(Vector3(-1.18, 1.45, -0.85), Vector3(0.08, 0.72, 1.15), compartment)
-	_box(Vector3(-1.18, 1.45, -2.15), Vector3(0.08, 0.72, 1.15), compartment)
-	_box(Vector3(-1.18, 1.45, -0.7), Vector3(0.08, 0.72, 1.35), compartment)
-	_box(Vector3(1.18, 1.45, -1.2), Vector3(0.08, 0.72, 1.15), compartment)
-	# Rear-most curbside compartment. Passenger side is -X when the nose points +Z.
-	_box(Vector3(-0.72, 2.2, -2.75), Vector3(1.05, 0.16, 1.1), Color(0.45, 0.48, 0.52))
-	_box(Vector3(0, 0.68, 3.78), Vector3(2.25, 0.32, 0.28), chassis)
-	_box(Vector3(0, 0.78, -3.55), Vector3(2.35, 0.55, 0.62), chassis, "WorkbenchBumper")
-	_box(Vector3(0, 1.02, -3.55), Vector3(2.1, 0.08, 0.5), Color(0.35, 0.36, 0.38))
-	_box(Vector3(0, 1.05, 3.9), Vector3(1.35, 0.38, 0.08), Color(0.22, 0.22, 0.24))
-	_box(Vector3(-0.55, 0.78, 3.9), Vector3(0.28, 0.18, 0.08), Color(0.95, 0.86, 0.35))
-	_box(Vector3(0.55, 0.78, 3.9), Vector3(0.28, 0.18, 0.08), Color(0.95, 0.86, 0.35))
-	_box(Vector3(-0.82, 2.32, 0.15), Vector3(0.34, 0.14, 0.4), Color(0.3, 0.32, 0.34), "BoomRest")
+	var rig := (load("res://scenes/vehicles/crane_truck_body.tscn") as PackedScene).instantiate()
+	rig.name = "CraneTruckBody"
+	add_child(rig)
+	var mount := rig.get_node("CraneMount") as Marker3D
 	_build_crane()
+	var crane := get_node("Crane") as Node3D
+	crane.position = mount.position
+	_box(mount.position + Vector3(0.7, -1.5, -0.35), Vector3(2.2, 0.28, 0.22), Color(0.16, 0.16, 0.17), "WorkbenchBumper")
 
 
 func _build_crane() -> void:
@@ -969,22 +952,27 @@ func _add_parts_bin() -> void:
 	if kind == Kind.PICKUP:
 		bin.position = Vector3(1.45, 0.95, -1.15)
 	else:
-		bin.position = Vector3(-1.9, 1.15, -0.85)
+		var mount := get_node_or_null("CraneTruckBody/CraneMount") as Marker3D
+		bin.position = mount.position + Vector3(0.45, -1.05, 0.9) if mount != null else Vector3(-1.9, 1.15, -0.85)
 	add_child(bin)
 
 
 func _add_crane_station() -> void:
 	# Passenger rear corner. Passenger side is -X when the nose points +Z.
+	var mount := get_node_or_null("CraneTruckBody/CraneMount") as Marker3D
+	var at := Vector3(-2.35, 0.95, -2.9)
+	if mount != null:
+		at = Vector3(mount.position.x - 0.9, 0.95, mount.position.z - 0.1)
 	var station := Marker3D.new()
 	station.name = "CraneStation"
-	station.position = Vector3(-2.35, 0.95, -2.9)
+	station.position = at
 	add_child(station)
-	_box(Vector3(-2.15, 0.55, -2.9), Vector3(0.32, 1.05, 0.32), Color(0.22, 0.22, 0.24), "CranePedestal")
-	_box(Vector3(-2.15, 1.12, -2.9), Vector3(0.38, 0.1, 0.38), Color(0.95, 0.76, 0.16), "CranePanel")
+	_box(at + Vector3(0.2, -0.4, 0), Vector3(0.32, 1.05, 0.32), Color(0.22, 0.22, 0.24), "CranePedestal")
+	_box(at + Vector3(0.2, 0.17, 0), Vector3(0.38, 0.1, 0.38), Color(0.95, 0.76, 0.16), "CranePanel")
 
 
 func _build_pickup() -> void:
-	# Lightbody faces +X in the file. Yaw +90 turns the nose to +Z.
+	# Lightbody faces +X in the file. Yaw -90 turns the nose to +Z.
 	var body := PropModels.spawn("pickup_lightbody.glb", self, 1.0, -PI * 0.5)
 	body.name = "PickupBody"
 	PropModels.seat(body)
@@ -996,13 +984,31 @@ var _sign: Label3D
 func _build_sale_sign() -> void:
 	_sign = Label3D.new()
 	_sign.name = "SaleSign"
-	_sign.font_size = 42
-	_sign.pixel_size = 0.01
-	_sign.position = Vector3(0, 3.15, 0.4)
-	_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_sign.outline_size = 8
-	_sign.modulate = Color(0.98, 0.94, 0.75)
-	_sign.outline_modulate = Color(0.1, 0.08, 0.05)
+	_sign.font_size = 28
+	_sign.pixel_size = 0.004
+	_sign.outline_size = 6
+	_sign.modulate = Color(0.12, 0.12, 0.14)
+	_sign.outline_modulate = Color(0.95, 0.92, 0.82)
+	if kind == Kind.SERVICE_TRUCK:
+		var board := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.04, 0.42, 0.85)
+		board.mesh = mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.93, 0.9, 0.78)
+		mat.roughness = 0.7
+		board.material_override = mat
+		board.position = Vector3(1.42, 1.45, 1.35)
+		add_child(board)
+		_sign.position = Vector3(1.5, 1.45, 1.35)
+		_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_sign.modulate = Color(0.1, 0.1, 0.12)
+		_sign.outline_modulate = Color(0.95, 0.93, 0.84)
+	else:
+		_sign.position = Vector3(0.0, 1.85, -0.4)
+		_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_sign.modulate = Color(0.98, 0.94, 0.75)
+		_sign.outline_modulate = Color(0.1, 0.08, 0.05)
 	add_child(_sign)
 	refresh_sign()
 

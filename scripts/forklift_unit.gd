@@ -125,10 +125,10 @@ func _build_body() -> void:
 	add_child(shape_node)
 	var label := Label3D.new()
 	label.text = "FORKLIFT"
-	label.font_size = 56
-	label.pixel_size = 0.012
-	label.position = Vector3(0, size.y + 0.7, 0)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 32
+	label.pixel_size = 0.004
+	label.position = Vector3(0, 1.15, 1.55)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	label.outline_size = 8
 	label.modulate = Color(0.98, 0.96, 0.88)
 	label.outline_modulate = Color(0.12, 0.09, 0.07)

@@ -38,6 +38,42 @@ static func seat(node: Node3D) -> void:
 	node.position -= Vector3(center.x, box.position.y, center.z)
 
 
+static func bounds_in(parent: Node3D, node: Node3D) -> AABB:
+	return _aabb_in(parent, node)
+
+
+static func scatter(parent: Node, path: String, transforms: Array, shadows := false) -> void:
+	if transforms.is_empty():
+		return
+	var probe := (load(path) as PackedScene).instantiate()
+	var pieces: Array = []
+	_collect_meshes(probe, Transform3D.IDENTITY, pieces)
+	for piece in pieces:
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = piece["mesh"] as Mesh
+		multi.instance_count = transforms.size()
+		var local: Transform3D = piece["xform"]
+		for index in transforms.size():
+			multi.set_instance_transform(index, transforms[index] * local)
+		var instance := MultiMeshInstance3D.new()
+		instance.multimesh = multi
+		instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(instance)
+	probe.free()
+
+
+static func _collect_meshes(node: Node, parent_xform: Transform3D, out: Array) -> void:
+	var here := parent_xform
+	if node is Node3D:
+		here = parent_xform * (node as Node3D).transform
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		out.append({"mesh": (node as MeshInstance3D).mesh, "xform": here})
+	for child in node.get_children():
+		_collect_meshes(child, here, out)
+
+
 static func surface(prefix: String, repeats: Vector3) -> StandardMaterial3D:
 	var base := "res://assets/polyhaven/textures/%s" % prefix
 	var mat := StandardMaterial3D.new()

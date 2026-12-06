@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://ccranetruckbody"]
+
+[ext_resource type="Script" path="res://scripts/crane_truck_body.gd" id="1_body"]
+
+[node name="CraneTruckBody" type="Node3D"]
+script = ExtResource("1_body")
+
+[node name="MeshSlot" type="Node3D" parent="."]
+
+[node name="CraneMount" type="Marker3D" parent="."]
+gizmo_extents = 0.35

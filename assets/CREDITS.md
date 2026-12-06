@@ -15,8 +15,9 @@ Author: Poly Haven. License: [CC0 1.0](https://creativecommons.org/publicdomain/
 | `asphalt_02` | Roads | https://polyhaven.com/a/asphalt_02 |
 | `concrete_floor_02` | Sidewalks, pads, storage walls | https://polyhaven.com/a/concrete_floor_02 |
 | `worn_corrugated_iron` | Roofs and the storage rear wall | https://polyhaven.com/a/worn_corrugated_iron |
-| `dirt_floor` | Used-lot pad | https://polyhaven.com/a/dirt_floor |
-| `grass_ground` | Ground | https://polyhaven.com/a/grass_ground |
+| `dirt_floor` | Shoulders | https://polyhaven.com/a/dirt_floor |
+| `grass_ground` | Ground and distant rises | https://polyhaven.com/a/grass_ground |
+| `gravel_road` | Used-lot pad | https://polyhaven.com/a/gravel_road |
 | `lonely_road_afternoon_puresky` | Sky, ATS daylight | https://polyhaven.com/a/lonely_road_afternoon_puresky |
 
 ## Sketchfab models (`assets/sketchfab/`)
@@ -36,3 +37,15 @@ Modified before this repo: optimized (binary glTF, dedup/prune/weld) and texture
 | `garage_door.glb` | Garage Door | FrodoUndead (FrodoUndead) | https://sketchfab.com/3d-models/garage-door-d5c417514e834a04b27b1a013d86a805 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `warehouse.glb` | Warehouse FBX Model Free | Nicholas-3D (Nicholas01) | https://sketchfab.com/3d-models/warehouse-fbx-model-free-daa7fd3ff88945298d00045ca40a4c03 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `pallet.glb` | Wooden Pallet Low-poly | MaX3Dd (MaX3Dd) | https://sketchfab.com/3d-models/wooden-pallet-low-poly-2f1abd705d4f4118b4c8d0b275441505 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `kodiak_c70.glb` | Kodiak C70 | dugito03 | https://sketchfab.com/3d-models/kodiak-c70-a4620b6a4c6845faa90019522d249bc6 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified (textures resized, manufacturer badges removed) |
+
+## Kenney
+
+Author: Kenney. License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Files | Use | Source |
+|---|---|---|
+| `assets/kenney/nature/` trees, bushes, `fence_planks`, `fence_simple` | Treeline, shrubs, wood fence, rail fence | https://kenney.nl/assets/nature-kit |
+| `assets/kenney/city-roads/light-curved.glb` | Street lights. Texture `Textures/colormap.png` is 512 px | https://kenney.nl/assets/city-kit-roads |
+
+The chain-link panels along the lot and the site are original meshes.

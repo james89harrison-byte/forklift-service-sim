@@ -310,7 +310,7 @@ func hint_for(player: Node3D) -> String:
 			return "E: Test run"
 		if not _crane_available():
 			return "needs a crane truck"
-		return "Crane: park the F-750, brake on, E at the rear station"
+		return "Crane: park the Hart 70, brake on, E at the rear station"
 	if phase == "travel" or phase == "diagnose":
 		if _near_forklift(player):
 			return "E: Diagnose the forklift"
@@ -397,7 +397,7 @@ func _enter_crane(player: Node3D) -> bool:
 		return false
 	var forklift = _forklift()
 	if forklift == null or _flat(truck.global_position, forklift.global_position) > 12.0:
-		_say("Park the F-750 next to the forklift.")
+		_say("Park the Hart 70 next to the forklift.")
 		return false
 	var crane = truck.get_node("Crane")
 	crane.enter(player)
@@ -742,10 +742,10 @@ func _crane_available() -> bool:
 	return truck != null and truck.can_enter()
 
 
-## The job still needs a crane. Debug drive, or owning the F-750, means you have one.
+## The job still needs a crane. Debug drive, or owning the Hart 70, means you have one.
 func _crane_status_line() -> String:
 	if _crane_available():
-		return "needs a crane truck. The F-750 is available."
+		return "needs a crane truck. The Hart 70 is available."
 	return "needs a crane truck"
 
 

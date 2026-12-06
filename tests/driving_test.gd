@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/driving_test.gd
 ##
 ## Stopping distance is from 30 mph, along the ground, until the truck is nearly stopped.
-## Pickup target is a worn hydraulic stop. The F-750 target includes air-brake lag.
+## Pickup target is a worn hydraulic stop. The Hart 70 target includes air-brake lag.
 
 const _PICKUP_STOP := Vector2(18.0, 26.0)
 const _TRUCK_STOP := Vector2(23.0, 33.0)
@@ -34,9 +34,9 @@ func _run(main: Node) -> void:
 		await physics_frame
 
 	await _exercise(pickup, "Pickup", 4, 2100.0, 2600.0, _PICKUP_STOP, true)
-	await _exercise(service, "F-750", 6, 10000.0, 12000.0, _TRUCK_STOP, false)
+	await _exercise(service, "Hart 70", 6, 10000.0, 12000.0, _TRUCK_STOP, false)
 	await _slope(pickup, "Pickup")
-	await _slope(service, "F-750")
+	await _slope(service, "Hart 70")
 
 	if _failed:
 		push_error("Driving test failed")
@@ -50,7 +50,7 @@ func _exercise(vehicle, label: String, gears: int, mass_min: float, mass_max: fl
 	_check(vehicle.mass >= mass_min and vehicle.mass <= mass_max, "%s mass is %.0f kg" % [label, vehicle.mass])
 	_check(vehicle.forward_gears == gears, "%s has %d forward gears" % [label, vehicle.forward_gears])
 	_check(not vehicle.engine_running, "%s engine is off until the key" % label)
-	_check(vehicle.has_air_brakes == (label == "F-750"), "%s air brakes match the truck" % label)
+	_check(vehicle.has_air_brakes == (label == "Hart 70"), "%s air brakes match the truck" % label)
 	await _board(vehicle, Vector3(0, 31.1, -180))
 	_check(not vehicle.engine_running, "%s still waits for the key after you sit down" % label)
 	await _ignite(vehicle)
@@ -140,7 +140,7 @@ func _exercise(vehicle, label: String, gears: int, mass_min: float, mass_max: fl
 	if label == "Pickup":
 		_check(business.ledger.gas_gallons > 0.001, "pickup miles are the gas bill (%.3f gal)" % business.ledger.gas_gallons)
 	else:
-		_check(business.ledger.diesel_gallons > 0.001, "F-750 miles are the diesel bill (%.3f gal)" % business.ledger.diesel_gallons)
+		_check(business.ledger.diesel_gallons > 0.001, "Hart 70 miles are the diesel bill (%.3f gal)" % business.ledger.diesel_gallons)
 	var clock_now: float = vehicle.get_tree().get_first_node_in_group("jobs").clock_minutes
 	_check(clock_now > clock_before + 2.0, "the day clock runs while driving")
 	await _steer_left(vehicle, label)

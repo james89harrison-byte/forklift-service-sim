@@ -30,7 +30,7 @@ Rules for changing this repo. The design lives in [DESIGN.md](DESIGN.md). This f
 
 ## Art
 
-Realistic PBR. The chosen lighting grade is ATS daylight: Poly Haven `lonely_road_afternoon` HDRI, one directional sun, soft shadows, SSAO, ACES, mild fog. No toon grade, and no SSR, SSIL, or glow. Poly Haven textures and that one HDRI for the sky. Vehicle and prop meshes may be CC-BY Sketchfab files when `assets/CREDITS.md` lists the author, source, and license.
+Realistic PBR. The chosen lighting grade is ATS daylight: Poly Haven `lonely_road_afternoon` HDRI, one directional sun, soft shadows, SSAO, ACES, mild fog. No toon grade, and no SSR, SSIL, or glow. Poly Haven textures and that one HDRI for the sky. Kenney CC0 props are fine for repeated dressing (trees, fences, lights). Vehicle and prop meshes may be CC-BY Sketchfab files when `assets/CREDITS.md` lists the author, source, and license. In-game vehicle names stay fictional.
 
 - Textures and the HDRI are **1024 max**, and 512 on small props. That is what keeps the RX 580 inside its VRAM budget.
 - The target is a Ryzen 5 3600, 16 GB RAM, and a **Radeon RX 580 4 GB** at **1080p** and a **steady 60 fps**.
@@ -47,7 +47,7 @@ This is a public repo. Customers, shops, and places use fictional names. No real
 - Game rules live in plain scripts under `scripts/` that a test can run. Scenes place nodes and hold exports. They do not hide formulas.
 - Keep scripts short. Remove a special case before adding one.
 - Do not call the work ready until `bash tools/verify.sh` exits 0.
-- Every PR attaches the five screenshots in `artifacts/screenshots/` (storage unit, for-sale lot, job site, truck close-up, crane).
+- Every PR attaches the screenshots in `artifacts/screenshots/` (storage unit, for-sale lot, job site, truck close-up, crane, road view).
 
 ## Verify
 
