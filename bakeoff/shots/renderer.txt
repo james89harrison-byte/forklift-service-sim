@@ -1,0 +1,8 @@
+engine=Godot 4.7.2-stable (official)
+adapter=llvmpipe (LLVM 20.1.2, 256 bits)
+vendor=Unknown
+api=1.4.318
+preview=false
+viewport=1920x1080
+renderer=Forward+
+features=AgX,SSAO,SSR,SDFGI,glow,volumetric fog
