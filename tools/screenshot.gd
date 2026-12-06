@@ -74,6 +74,10 @@ func _run() -> void:
 		saved.append(shot["name"])
 		print("SHOT %s %s" % [shot["name"], path])
 
+	if not await _ui_shots(main, out_dir, saved):
+		quit(1)
+		return
+
 	_write_renderer_note(out_dir)
 	print("SCREENSHOT_OK %s" % " ".join(saved))
 	quit(0)
@@ -87,7 +91,11 @@ func _shots(main: Node) -> Array:
 	var warehouse := _need(main, "CityBlock/Warehouse")
 	var crane := _need(main, "ServiceTruck/Crane")
 	var player := _need(main, "Player")
+	var shop_cam := _need(main, "Business/DealerShop/ShotCam")
+	var shop_look := _need(main, "Business/DealerShop/ShotLook")
 	if storage == null or pickup == null or service == null or forklift == null or warehouse == null or crane == null or player == null:
+		return []
+	if shop_cam == null or shop_look == null:
 		return []
 	var eye := player.global_position + Vector3(0.0, 1.64, 0.0)
 	var lot := (pickup.global_position + service.global_position) * 0.5
@@ -130,7 +138,52 @@ func _shots(main: Node) -> Array:
 			"look": pickup.global_position + Vector3(0, 1.2, 0),
 			"fov": 74.0,
 		},
+		{
+			"name": "dealer_shop",
+			"at": shop_cam.global_position,
+			"look": shop_look.global_position,
+			"fov": 55.0,
+		},
 	]
+
+
+func _ui_shots(main: Node, out_dir: String, saved: PackedStringArray) -> bool:
+	var office := main.get_node_or_null("Business")
+	if office == null:
+		push_error("Business node missing for the UI shots")
+		return false
+	office.employer.week_minutes = 40 * 60
+	office.employer.pay_week(main, office.ledger)
+	office.open_stub(office.employer.last_stub)
+	if not await _grab_named(out_dir, "paycheck_stub", saved):
+		return false
+	office.close_screen()
+	office.open_startup()
+	if not await _grab_named(out_dir, "startup_screen", saved):
+		return false
+	office.close_screen()
+	return true
+
+
+func _grab_named(out_dir: String, shot_name: String, saved: PackedStringArray) -> bool:
+	for _i in 2:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var image := _grab()
+	if image == null:
+		push_error("Could not read the viewport for %s." % shot_name)
+		return false
+	var path := out_dir.path_join("%s.png" % shot_name)
+	var write_err := image.save_png(path)
+	if write_err != OK:
+		push_error("save_png %s failed: %s" % [path, error_string(write_err)])
+		return false
+	if not _varied(image):
+		push_error("Shot %s is a flat image." % shot_name)
+		return false
+	saved.append(shot_name)
+	print("SHOT %s %s" % [shot_name, path])
+	return true
 
 
 func _need(main: Node, path: String) -> Node3D:

@@ -25,6 +25,7 @@ Current scripts:
 | `tests/mechanic_view_test.gd` | Highlight ray, per-bolt removal order, torque per bolt, inspect revealing a fault. Prints `MECHANIC_VIEW_OK`. |
 | `tests/jobs_test.gd` | Every catalog job: diagnosis, the swap, invoice math. Prints `JOBS_OK`. |
 | `tests/tool_store_test.gd` | Tool catalog prices, repair-gate coverage, and the store screen. Prints `TOOL_STORE_OK`. |
+| `tests/chapter0_test.gd` | Hourly paycheck, the startup gate, and the switch into business mode. Prints `CHAPTER0_OK`. |
 
 ## gdUnit4
 

@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 func _run(main: Node) -> void:
 	var jobs = main.get_node("Jobs")
+	main.get_node("Business").open_field_books()
 	var player := main.get_node("Player") as CharacterBody3D
 	var pickup = main.get_node("Pickup")
 	var service = main.get_node("ServiceTruck")

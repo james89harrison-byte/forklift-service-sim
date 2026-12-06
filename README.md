@@ -1,6 +1,6 @@
 # Forklift Field Service
 
-You start a forklift service company from nothing. v1 is Chapter 1: on foot, with some savings and a rented storage unit. The first truck you can buy is a worn-out pickup. A used crane truck and an open lot come later.
+You start on the clock at Pellam Lift, a fictional forklift dealer. Save the hourly paychecks, buy tools and a used service truck, then pay the startup costs and open your own company. Chapter 1 is that company. A used crane truck and an open lot come later.
 
 The design doc is the source of truth: [DESIGN.md](DESIGN.md).
 

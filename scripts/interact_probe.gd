@@ -108,7 +108,7 @@ func _markers() -> Array:
 		_add_point(found, "truck", truck, truck.get_node_or_null("DriverDoor"), 0.6)
 		_add_point(found, "bin", truck.get_node_or_null("PartsBin"), truck.get_node_or_null("PartsBin"), 0.65)
 		_add_point(found, "station", truck.get_node_or_null("CraneStation"), truck.get_node_or_null("CraneStation"), 0.7)
-	var forklift := get_tree().get_first_node_in_group("forklift") as Node3D
+	var forklift := _active_forklift()
 	if forklift != null and forklift.has_method("work_global"):
 		found.append({
 			"kind": "forklift",
@@ -123,6 +123,10 @@ func _markers() -> Array:
 			var mesh_target := _mesh_target(prop, prop_name)
 			if not mesh_target.is_empty():
 				found.append(mesh_target)
+		if business.has_method("extra_markers"):
+			for marker in business.extra_markers():
+				if marker is Dictionary:
+					found.append(marker)
 	return found
 
 
@@ -179,6 +183,9 @@ func _prompt(kind: String, node: Node, player: CharacterBody3D) -> String:
 		"Cot", "PartsCounter", "ToolTruck", "OpenLot":
 			return _office_prompt(node, player)
 		_:
+			var business := get_tree().get_first_node_in_group("business")
+			if business != null and business.has_method("prompt_for_kind"):
+				return str(business.prompt_for_kind(kind, node, player))
 			return ""
 
 
@@ -201,6 +208,10 @@ func _forklift_prompt(forklift: Node, player: CharacterBody3D) -> String:
 	var jobs := get_tree().get_first_node_in_group("jobs")
 	if jobs == null:
 		return ""
+	if jobs.has_method("job_forklift"):
+		var active_fork: Node = jobs.job_forklift()
+		if active_fork != null and forklift != active_fork:
+			return ""
 	var near_body := _flat(player.global_position, forklift.global_position) <= FORKLIFT_RANGE
 	var near_work := _flat(player.global_position, forklift.work_global()) <= WORK_RANGE
 	if not near_body and not near_work:
@@ -250,6 +261,9 @@ func _terminal_prompt(terminal: Node, player: CharacterBody3D) -> String:
 	var jobs := get_tree().get_first_node_in_group("jobs")
 	if jobs != null and jobs.panel != null:
 		return ""
+	var business := get_tree().get_first_node_in_group("business")
+	if business != null and business.has_method("is_employed") and bool(business.is_employed()):
+		return "Field calls start when you leave the dealer"
 	return "[E] Job board"
 
 
@@ -309,6 +323,15 @@ func _show_repair(jobs: Node) -> bool:
 	if phase == "none" or phase == "invoice":
 		return false
 	return jobs.repair_view == null or not is_instance_valid(jobs.repair_view)
+
+
+func _active_forklift() -> Node3D:
+	var jobs := get_tree().get_first_node_in_group("jobs")
+	if jobs != null and jobs.has_method("job_forklift"):
+		var node := jobs.job_forklift() as Node3D
+		if node != null:
+			return node
+	return get_tree().get_first_node_in_group("forklift") as Node3D
 
 
 func _flat(a: Vector3, b: Vector3) -> float:

@@ -22,6 +22,9 @@ func _initialize() -> void:
 func _run(main: Node) -> void:
 	var office = main.get_node("Business")
 	var jobs = main.get_node("Jobs")
+	_check(office.is_employed() and office.chapter == 0, "a new game starts employed at the dealer")
+	office.open_field_books()
+	_check(not office.is_employed() and office.chapter == 1, "the books test runs after the dealer job")
 	var player := main.get_node("Player") as CharacterBody3D
 	var pickup = main.get_node("Pickup")
 	var service = main.get_node("ServiceTruck")
@@ -70,7 +73,8 @@ func _run(main: Node) -> void:
 	var month: int = office.calendar.month_number()
 	while office.calendar.month_number() == month:
 		office.end_day()
-	_check(main.cash == 5800, "storage rent is $200 at month end (cash %s)" % main.cash)
+	var open_bill := Economy.STORAGE_RENT_MONTH + OpeningTable.gl_month()
+	_check(main.cash == 6000 - open_bill, "month end bills storage and liability (cash %s)" % main.cash)
 	_check(not service.owned, "insurance waits until the work truck is owned")
 
 	var gun: int = office.tool_price("impact")
@@ -142,8 +146,8 @@ func _run(main: Node) -> void:
 	month = office.calendar.month_number()
 	while office.calendar.month_number() == month:
 		office.end_day()
-	var truck_bill := Economy.STORAGE_RENT_MONTH + Economy.STARTUP_INSURANCE_MONTH + Economy.STARTUP_PHONE_MONTH + 10
-	_check(main.cash == 20000 - truck_bill, "work-truck month deducts rent, insurance, phone, and the card fee (cash %s)" % main.cash)
+	var truck_bill := Economy.STORAGE_RENT_MONTH + Economy.STARTUP_INSURANCE_MONTH + Economy.STARTUP_PHONE_MONTH + OpeningTable.gl_month() + 10
+	_check(main.cash == 20000 - truck_bill, "work-truck month deducts rent, liability, truck insurance, phone, and the card fee (cash %s)" % main.cash)
 
 	office.game_over = false
 	office.chapter_complete = false

@@ -140,10 +140,13 @@ func _activate_focus() -> void:
 		if jobs != null:
 			jobs.try_interact(self, node)
 		return
+	var business := get_tree().get_first_node_in_group("business")
 	if kind == "Cot" or kind == "PartsCounter" or kind == "ToolTruck" or kind == "OpenLot":
-		var business := get_tree().get_first_node_in_group("business")
 		if business != null:
 			business.try_interact(self)
+		return
+	if business != null and business.has_method("try_focus"):
+		business.try_focus(kind, node, self)
 
 
 func _focused_truck():

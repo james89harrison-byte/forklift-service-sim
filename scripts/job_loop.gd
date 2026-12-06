@@ -51,6 +51,7 @@ var last_message := ""
 var session_done := false
 var callback := false
 var repair_view: Node = null
+var target_forklift: Node = null
 
 var panel: CanvasLayer
 var highlight: MeshInstance3D
@@ -145,9 +146,14 @@ func accept_index(index: int) -> bool:
 	session_done = false
 	callback = false
 	_show_carry(false)
-	_forklift().configure(str(active["fault"]))
+	var bay = _forklift()
+	if bay != null:
+		bay.configure(str(active["fault"]))
 	close_panel()
-	_say("Job accepted. The marker is at SITE.")
+	if bool(active.get("shop_ticket", false)):
+		_say("Ticket taken. The bay forklift is marked. Pay is your hourly wage.")
+	else:
+		_say("Job accepted. The marker is at SITE.")
 	return true
 
 
@@ -216,7 +222,10 @@ func try_interact(player: Node3D, focus: Node = null) -> bool:
 	if phase == "repair" and not bool(active["needs_crane"]):
 		if not removed and _near_work(player) and _focus_ok(focus, _forklift()):
 			removed = true
-			_say("Old part is off. Get the new one from the truck.")
+			if bool(active.get("shop_ticket", false)):
+				_say("Old part is off. Get the new one from the parts window.")
+			else:
+				_say("Old part is off. Get the new one from the truck.")
 			return true
 		if removed and carrying == "" and _near_bin(player) and _focus_ok(focus, _usable_bin(player)):
 			return _grab()
@@ -241,6 +250,9 @@ func try_interact(player: Node3D, focus: Node = null) -> bool:
 		_show_diagnosis()
 		return true
 	if _near_terminal(player) and _focus_ok(focus, _terminal()):
+		if _employed():
+			_say("Field calls start when you leave the dealer.")
+			return true
 		_show_board()
 		return true
 	return false
@@ -301,6 +313,8 @@ func hint_for(player: Node3D) -> String:
 			return "E: Crane controls"
 		return "needs a crane truck"
 	if _near_terminal(player) and (active.is_empty() or phase == "none"):
+		if _employed():
+			return "Field calls start when you leave the dealer"
 		return "E: Job board"
 	if phase == "waiting_parts":
 		return "Waiting on Parts. Order it at the parts counter."
@@ -314,6 +328,8 @@ func hint_for(player: Node3D) -> String:
 		if not removed:
 			return "E: Remove the old part"
 		if carrying == "":
+			if bool(active.get("shop_ticket", false)):
+				return "E: Take the part from the parts window"
 			return "E: Take the part from the truck"
 		if not installed:
 			return "E: Install the part"
@@ -327,6 +343,8 @@ func hint_for(player: Node3D) -> String:
 	if phase == "travel" or phase == "diagnose":
 		if _near_forklift(player):
 			return "E: Diagnose the forklift"
+		if bool(active.get("shop_ticket", false)):
+			return "Walk to the bay forklift"
 		return "Drive to the SITE marker"
 	return ""
 
@@ -334,6 +352,15 @@ func hint_for(player: Node3D) -> String:
 func _finish() -> bool:
 	if paid or not _repair_ready():
 		return false
+	if bool(active.get("shop_ticket", false)):
+		paid = true
+		phase = "invoice"
+		last_invoice = {}
+		var shop := get_tree().get_first_node_in_group("business")
+		if shop != null and shop.has_method("on_shop_ticket_done"):
+			shop.on_shop_ticket_done()
+		_show_shop_closed()
+		return true
 	paid = true
 	var wallet = get_tree().get_first_node_in_group("wallet")
 	var visits := int(active.get("return_visits", 0))
@@ -381,6 +408,14 @@ func _repair_ready() -> bool:
 
 func _grab() -> bool:
 	var part := str(active["part"])
+	if bool(active.get("shop_ticket", false)):
+		if _usable_bin(_player()) == null:
+			_say("Use the parts window.")
+			return false
+		carrying = part
+		_show_carry(true)
+		_say("Carrying the new part.")
+		return true
 	if int(stock.get(part, 0)) <= 0:
 		var business := get_tree().get_first_node_in_group("business")
 		if business != null and business.has_method("on_missing_part"):
@@ -428,6 +463,7 @@ func _clear_job() -> void:
 		crane.exit_mode()
 	active = {}
 	phase = "none"
+	target_forklift = null
 	carrying = ""
 	paid = false
 	removed = false
@@ -459,6 +495,8 @@ func _open_repair_view() -> bool:
 
 func _roll_offers() -> void:
 	offers.clear()
+	if _employed():
+		return
 	var power := "electric" if randf() < 0.5 else "lpg"
 	var types: Array = JobData.pick(power, randi_range(1, 3))
 	if types.is_empty():
@@ -717,6 +755,16 @@ func _near_bin(player: Node3D) -> bool:
 
 
 func _usable_bin(player: Node3D) -> Node3D:
+	if bool(active.get("shop_ticket", false)):
+		var business := get_tree().get_first_node_in_group("business")
+		var window: Node3D = null
+		if business != null and business.has_method("shop_parts_bin"):
+			window = business.shop_parts_bin()
+		if window == null:
+			return null
+		if player == null or _flat(player.global_position, window.global_position) <= BIN_RANGE:
+			return window
+		return null
 	var best: Node3D = null
 	var best_distance := BIN_RANGE
 	for truck in get_tree().get_nodes_in_group("truck"):
@@ -820,8 +868,28 @@ func _say(text: String) -> void:
 		wallet.note(text)
 
 
+func job_forklift():
+	return _forklift()
+
+
 func _forklift():
+	if target_forklift != null and is_instance_valid(target_forklift):
+		return target_forklift
 	return get_tree().get_first_node_in_group("forklift")
+
+
+func _employed() -> bool:
+	var business := get_tree().get_first_node_in_group("business")
+	return business != null and business.has_method("is_employed") and bool(business.is_employed())
+
+
+func _show_shop_closed() -> void:
+	var body := OpeningTable.dealer_name()
+	body += "\nTicket closed."
+	body += "\n\nThis ticket does not pay a flat rate."
+	body += "\nYour wage is the hours on the time clock."
+	body += "\n\nE or Esc closes."
+	_open_panel("Shop ticket", body)
 
 
 func _crane():

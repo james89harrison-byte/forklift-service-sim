@@ -42,13 +42,15 @@ func settle_fuel() -> int:
 	return cost
 
 
-func month_bills(owns_work_truck: bool) -> int:
+func month_bills(owns_work_truck: bool, skip_truck_insurance: bool = false, skip_phone: bool = false) -> int:
 	var total := Economy.STORAGE_RENT_MONTH
 	add_expense("Storage rent", Economy.STORAGE_RENT_MONTH)
-	if owns_work_truck:
+	if owns_work_truck and not skip_truck_insurance:
 		add_expense("Insurance", Economy.STARTUP_INSURANCE_MONTH)
+		total += Economy.STARTUP_INSURANCE_MONTH
+	if owns_work_truck and not skip_phone:
 		add_expense("Phone", Economy.STARTUP_PHONE_MONTH)
-		total += Economy.STARTUP_INSURANCE_MONTH + Economy.STARTUP_PHONE_MONTH
+		total += Economy.STARTUP_PHONE_MONTH
 	var fee := card_pending
 	card_pending = 0
 	if fee > 0:

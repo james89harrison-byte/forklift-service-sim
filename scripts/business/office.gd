@@ -6,6 +6,7 @@ const _Ledger = preload("res://scripts/business/ledger.gd")
 const _Customers = preload("res://scripts/business/customers.gd")
 const _Rivals = preload("res://scripts/business/rivals.gd")
 const _Tools = preload("res://scripts/business/tool_store.gd")
+const _Employer = preload("res://scripts/business/employer.gd")
 const SAVE_PATH := "user://chapter1.json"
 const REACH := 2.2
 
@@ -34,9 +35,14 @@ var days_in_red := 0
 var game_over := false
 var chapter_complete := false
 var lot_bought := false
+var chapter := 0
+var employed := true
 var mode := "office"
+var screen_kind := ""
 var screen: CanvasLayer
 var store_screen: Node
+var employer = _Employer.new()
+var _bay_toggle := false
 var _ending := false
 var _last_pos := {}
 
@@ -44,7 +50,13 @@ var _last_pos := {}
 func _ready() -> void:
 	add_to_group("business")
 	tools.setup(self)
+	employer.setup(self, tools)
 	_spawn_yard()
+	_spawn_dealer()
+	if employed:
+		var jobs := _jobs()
+		if jobs != null:
+			jobs.offers.clear()
 
 
 func _process(_delta: float) -> void:
@@ -134,7 +146,10 @@ func banner_text() -> String:
 		lines.append("Game over")
 	elif _wallet() != null and _wallet().cash < 0:
 		lines.append("Cash is negative")
-	if can_buy_lot():
+	if employed:
+		lines.append(OpeningTable.dealer_name())
+		lines.append("Clocked in" if employer.clocked_in else "Clocked out")
+	elif can_buy_lot():
 		lines.append("Buy the open lot")
 	var text := ""
 	for line in lines:
@@ -167,6 +182,7 @@ func buy_tool(id: String) -> bool:
 	var price := tools.price_of(id)
 	var ok := tools.buy(id, _wallet(), ledger)
 	if ok:
+		employer.note_bought(id)
 		_say("Bought %s" % tools.tool_name(id))
 	elif not tools.has_item(id) and price > 0 and _wallet() != null and _wallet().cash < price:
 		_say("Not enough cash")
@@ -376,20 +392,31 @@ func sleep() -> void:
 	_say("You sleep at the storage unit. " + calendar.text())
 
 
+func is_employed() -> bool:
+	return employed
+
+
 func end_day() -> void:
 	if _ending or game_over or chapter_complete:
 		return
 	_ending = true
+	var jobs := _jobs()
+	if employed and jobs != null:
+		employer.clock_out(float(jobs.clock_minutes))
 	var fuel := ledger.settle_fuel()
 	if fuel > 0:
 		_wallet().cash -= fuel
+	var week_before := calendar.week_index()
 	var rolled: bool = calendar.advance()
-	if rolled:
+	var stub: Dictionary = {}
+	if employed:
+		if calendar.week_index() != week_before:
+			stub = employer.pay_week(_wallet(), ledger)
+	elif rolled:
 		ledger.close_month()
-		var bill := ledger.month_bills(owns_work_truck())
+		var bill := _independent_month_bill()
 		_wallet().cash -= bill
 		customers.on_month()
-	var jobs := _jobs()
 	if jobs != null:
 		jobs.clock_minutes = float(Economy.DAY_START_MINUTES)
 	if _wallet().cash < 0:
@@ -402,13 +429,22 @@ func end_day() -> void:
 			return
 	else:
 		days_in_red = 0
-	if jobs == null or jobs.active.is_empty() or str(jobs.phase) == "none":
+	if employed:
+		if not stub.is_empty():
+			open_stub(stub)
+	elif jobs == null or jobs.active.is_empty() or str(jobs.phase) == "none":
 		_post_board()
 	_say("Day ended. " + calendar.text())
 	_ending = false
 
 
 func screen_text() -> String:
+	if screen_kind == "stub":
+		return Paycheck.text(employer.last_stub, OpeningTable.dealer_name())
+	if screen_kind == "startup" and employed:
+		return StartupCosts.screen_text(startup_report())
+	if screen_kind == "startup":
+		return "The company is already yours.\n\nEsc closes    Y save    U load"
 	return _screen_body()
 
 
@@ -434,10 +470,15 @@ func save_game(path: String = "") -> bool:
 		"days_in_red": days_in_red,
 		"lot_bought": lot_bought,
 		"chapter_complete": chapter_complete,
+		"chapter": chapter,
+		"employed": employed,
 		"card_pending": ledger.card_pending,
 		"income": ledger.income,
 		"expenses": ledger.expenses,
 	}
+	var shift: Dictionary = employer.to_save()
+	for key in shift.keys():
+		data[key] = shift[key]
 	var file := FileAccess.open(use, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -465,6 +506,12 @@ func load_game(path: String = "") -> bool:
 	days_in_red = int(parsed.get("days_in_red", 0))
 	lot_bought = bool(parsed.get("lot_bought", false))
 	chapter_complete = bool(parsed.get("chapter_complete", false))
+	if parsed.has("chapter"):
+		chapter = int(parsed.get("chapter", 1))
+		employed = bool(parsed.get("employed", false))
+	else:
+		chapter = 1
+		employed = false
 	game_over = false
 	mode = "chapter" if chapter_complete else "office"
 	stock_is_real = bool(parsed.get("stock_is_real", false))
@@ -495,17 +542,16 @@ func load_game(path: String = "") -> bool:
 	var items = parsed.get("tool_items", null)
 	if typeof(items) == TYPE_ARRAY:
 		tools.restore_items(items)
+	employer.restore(parsed)
 	_say("Loaded")
 	_refresh_screen()
 	return true
 
 
 func open_screen() -> void:
-	if screen == null:
-		var packed := load("res://scenes/ui/office_screen.tscn") as PackedScene
-		screen = packed.instantiate()
-		add_child(screen)
-	if screen.has_method("show_text"):
+	screen_kind = "office"
+	_replace_screen(load("res://scenes/ui/office_screen.tscn") as PackedScene)
+	if screen != null and screen.has_method("show_text"):
 		screen.show_text(_screen_body())
 	_lock_menu()
 
@@ -514,6 +560,7 @@ func close_screen() -> void:
 	if screen != null:
 		screen.free()
 		screen = null
+	screen_kind = ""
 	_unlock_menu()
 
 
@@ -572,6 +619,21 @@ func owns_work_truck() -> bool:
 
 
 func _screen_key(key: Key) -> void:
+	if screen_kind == "stub":
+		if key == KEY_Y:
+			save_game()
+		elif key == KEY_U:
+			load_game()
+		return
+	if screen_kind == "startup":
+		if key == KEY_Y:
+			save_game()
+		elif key == KEY_U:
+			load_game()
+		elif key == KEY_C or key == KEY_ENTER or key == KEY_KP_ENTER:
+			go_independent()
+			open_startup()
+		return
 	if game_over or chapter_complete:
 		return
 	var wallet := _wallet()
@@ -644,7 +706,13 @@ func _screen_body() -> String:
 
 
 func _refresh_screen() -> void:
-	if screen != null and screen.has_method("show_text"):
+	if screen == null or not screen.has_method("show_text"):
+		return
+	if screen_kind == "startup":
+		screen.show_text(StartupCosts.screen_text(startup_report()))
+	elif screen_kind == "stub":
+		screen.show_text(Paycheck.text(employer.last_stub, OpeningTable.dealer_name()))
+	else:
 		screen.show_text(_screen_body())
 
 
@@ -776,6 +844,272 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	a.y = 0.0
 	b.y = 0.0
 	return a.distance_to(b)
+
+
+func open_field_books() -> void:
+	var jobs := _jobs()
+	if employer.clocked_in and jobs != null:
+		employer.clock_out(float(jobs.clock_minutes))
+	employed = false
+	chapter = 1
+	if jobs != null:
+		jobs._roll_offers()
+
+
+func clock_in() -> bool:
+	var ok := employer.clock_in(_minutes())
+	if ok:
+		_say("Clocked in at %s." % OpeningTable.dealer_name())
+	return ok
+
+
+func clock_out() -> void:
+	if not employer.clocked_in:
+		return
+	employer.clock_out(_minutes())
+	_say("Clocked out.")
+
+
+func toggle_clock() -> bool:
+	if not employed:
+		_say("You don't work at %s anymore." % OpeningTable.dealer_name())
+		return false
+	if employer.clocked_in:
+		clock_out()
+		return true
+	return clock_in()
+
+
+func give_shop_ticket(fault_id: String = "") -> bool:
+	if not employed:
+		_say("You don't work at %s anymore." % OpeningTable.dealer_name())
+		return false
+	if not employer.clocked_in:
+		_say("Clock in first.")
+		return false
+	var jobs := _jobs()
+	if jobs == null:
+		return false
+	if not jobs.active.is_empty() and str(jobs.phase) != "none":
+		_say("Finish the bay ticket first.")
+		return false
+	var fault := fault_id
+	if fault != "hose" and fault != "starter":
+		fault = "hose" if randi() % 2 == 0 else "starter"
+	var bay := _next_bay()
+	if bay == null:
+		return false
+	jobs.target_forklift = bay
+	var offer: Dictionary = jobs._make_offer(fault, OpeningTable.dealer_name())
+	offer["shop_ticket"] = true
+	offer["customer"] = OpeningTable.dealer_name()
+	jobs.offers = [offer]
+	var ok: bool = jobs.accept_index(0)
+	if not ok:
+		jobs.target_forklift = null
+	return ok
+
+
+func startup_report() -> Dictionary:
+	var report: Dictionary = StartupCosts.evaluate(owns_work_truck(), employer.personal_ids(), tool_cash())
+	var jobs := _jobs()
+	var busy := false
+	if jobs != null and not jobs.active.is_empty() and str(jobs.phase) != "none":
+		busy = true
+	report["busy"] = busy
+	if busy:
+		report["ok"] = false
+	return report
+
+
+func go_independent() -> bool:
+	if not employed:
+		return false
+	var report: Dictionary = startup_report()
+	if not bool(report["ok"]):
+		_say("You can't open the company yet.")
+		return false
+	var jobs := _jobs()
+	if employer.clocked_in and jobs != null:
+		employer.clock_out(float(jobs.clock_minutes))
+	ledger.close_month()
+	for line in StartupCosts.charge_lines():
+		ledger.add_expense(str(line["label"]), int(line["amount"]))
+	_wallet().cash -= StartupCosts.charge_total()
+	_stock_startup_parts()
+	employed = false
+	chapter = 1
+	employer.prepaid_gl = 1
+	employer.prepaid_truck = 1
+	employer.prepaid_phone = 1
+	_say("You left %s. The company is yours." % OpeningTable.dealer_name())
+	return true
+
+
+func open_startup() -> void:
+	screen_kind = "startup"
+	if employed:
+		_open_paper(StartupCosts.screen_text(startup_report()))
+	else:
+		_open_paper("The company is already yours.\n\nEsc closes    Y save    U load")
+
+
+func open_stub(stub: Dictionary) -> void:
+	employer.last_stub = stub
+	screen_kind = "stub"
+	_open_paper(Paycheck.text(stub, OpeningTable.dealer_name()))
+
+
+func shop_parts_bin() -> Node3D:
+	return get_node_or_null("DealerShop/PartsWindow") as Node3D
+
+
+func extra_markers() -> Array:
+	var found: Array = []
+	for path in [
+		"DealerShop/TimeClock",
+		"DealerShop/Manager",
+		"DealerShop/PartsWindow",
+		"DealerShop/Toolbox",
+		"DealerShop/OfficeDesk",
+		"DealerShop/Locker",
+		"ApartmentDoor",
+		"CityOffice",
+	]:
+		var node := get_node_or_null(path) as Node3D
+		if node == null:
+			continue
+		var spot := node.get_node_or_null("Spot") as Node3D
+		if spot == null:
+			continue
+		found.append({
+			"kind": str(node.name),
+			"node": node,
+			"point": spot.global_position,
+			"radius": 0.55,
+		})
+	return found
+
+
+func prompt_for_kind(kind: String, node: Node, player: Node3D) -> String:
+	if node == null or not _near(player, node.get_node_or_null("Spot") as Node3D):
+		return ""
+	match str(node.name):
+		"TimeClock":
+			if not employed:
+				return ""
+			if employer.clocked_in:
+				return "[E] Clock out"
+			return "[E] Clock in"
+		"Manager":
+			if not employed:
+				return ""
+			return "[E] Take a shop ticket"
+		"PartsWindow":
+			return _parts_prompt()
+		"Toolbox":
+			return "[E] Tool Store"
+		"OfficeDesk", "ApartmentDoor", "CityOffice":
+			return "[E] Start your business"
+		"Locker":
+			return "[E] End the day"
+		_:
+			return ""
+
+
+func try_focus(kind: String, node: Node, player: Node3D) -> bool:
+	if node == null or prompt_for_kind(kind, node, player) == "":
+		return false
+	match str(node.name):
+		"TimeClock":
+			return toggle_clock()
+		"Manager":
+			return give_shop_ticket()
+		"PartsWindow":
+			var jobs := _jobs()
+			if jobs == null:
+				return false
+			return jobs.try_interact(player, node)
+		"Toolbox":
+			open_store()
+			return true
+		"OfficeDesk", "ApartmentDoor", "CityOffice":
+			open_startup()
+			return true
+		"Locker":
+			end_day()
+			return true
+	return false
+
+
+func _parts_prompt() -> String:
+	var jobs := _jobs()
+	if jobs == null or not bool(jobs.active.get("shop_ticket", false)):
+		return "Parts window"
+	if bool(jobs.removed) and str(jobs.carrying) == "":
+		return "[E] Take the part"
+	return "Parts window"
+
+
+func _independent_month_bill() -> int:
+	var skip_truck := employer.take_prepaid_truck()
+	var skip_phone := employer.take_prepaid_phone()
+	var bill := ledger.month_bills(owns_work_truck(), skip_truck, skip_phone)
+	return bill + employer.take_gl(ledger)
+
+
+func _stock_startup_parts() -> void:
+	var jobs := _jobs()
+	for row in OpeningTable.part_rows():
+		if not row is Dictionary:
+			continue
+		var part_id := str(row.get("id", ""))
+		var count := int(row.get("count", 0))
+		if part_id == "" or count <= 0:
+			continue
+		purchased[part_id] = int(purchased.get(part_id, 0)) + count
+		if jobs != null and (part_id == "hose" or part_id == "starter"):
+			jobs.stock[part_id] = count
+			stock_is_real = true
+
+
+func _open_paper(body: String) -> void:
+	_replace_screen(load("res://scenes/ui/paper_screen.tscn") as PackedScene)
+	if screen != null and screen.has_method("show_text"):
+		screen.show_text(body)
+	_lock_menu()
+
+
+func _replace_screen(packed: PackedScene) -> void:
+	if screen != null:
+		screen.free()
+		screen = null
+	if packed == null:
+		return
+	screen = packed.instantiate()
+	add_child(screen)
+
+
+func _minutes() -> float:
+	var jobs := _jobs()
+	if jobs == null:
+		return float(Economy.DAY_START_MINUTES)
+	return float(jobs.clock_minutes)
+
+
+func _next_bay() -> Node3D:
+	var node_name := "Bay2" if _bay_toggle else "Bay1"
+	_bay_toggle = not _bay_toggle
+	return get_node_or_null("DealerShop/" + node_name) as Node3D
+
+
+func _spawn_dealer() -> void:
+	var shop := Node3D.new()
+	shop.name = "DealerShop"
+	shop.set_script(load("res://scripts/business/dealer_shop.gd"))
+	add_child(shop)
+	_prop("ApartmentDoor", Vector3(0.0, 0.0, 2.4), Vector3(1.2, 2.2, 0.2), Color(0.38, 0.52, 0.64), "APARTMENT")
+	_prop("CityOffice", Vector3(-8.0, 0.0, -2.2), Vector3(1.2, 2.2, 0.2), Color(0.82, 0.64, 0.38), "OFFICE")
 
 
 func _spawn_yard() -> void:

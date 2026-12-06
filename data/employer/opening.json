@@ -1,0 +1,33 @@
+{
+  "dealer_name": "Pellam Lift",
+  "pocket_cash": 200,
+  "wage_per_hour": 30,
+  "withholding_percent": 22,
+  "living": {
+    "rent": 240,
+    "food": 110,
+    "phone": 20
+  },
+  "bench_tools": ["hand_tools", "ratchet", "drain_pan", "grease_gun", "multimeter"],
+  "specialty_tools": ["torque_wrench", "hyd_gauge", "code_reader", "impact", "jack", "hose_crimper", "battery_beam", "chain_gauge", "lpg_detector", "brake_gauge", "tire_press"],
+  "minimum_tools": ["ratchet", "multimeter", "torque_wrench", "hyd_gauge", "drain_pan"],
+  "startup": {
+    "filing_and_license": 500,
+    "gl_down_payment": 100,
+    "truck_insurance_down_payment": 250,
+    "phone_line": 80,
+    "cash_cushion": 2000
+  },
+  "monthly": {
+    "general_liability": 100,
+    "truck_insurance": 250,
+    "business_phone": 80
+  },
+  "parts_stock": [
+    {"id": "hose", "count": 4},
+    {"id": "starter", "count": 1},
+    {"id": "seal_kit", "count": 2}
+  ],
+  "parts_supplies": 150,
+  "tool_rule": "While you are clocked in, Pellam Lift's bench loans the basic tools (hand tools, ratchet, drain pan, grease gun, multimeter). The loan ends when you clock out. Specialty tools are never on the bench. A step that needs one waits until that tool is in your personal toolbox. Tools bought at the Dorrin store stay yours."
+}

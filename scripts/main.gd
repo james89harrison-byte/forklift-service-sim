@@ -18,7 +18,7 @@ var status_time := 0.0
 
 func _ready() -> void:
 	add_to_group("wallet")
-	cash = starting_cash_override if starting_cash_override > 0 else Economy.STARTING_CASH
+	cash = starting_cash_override if starting_cash_override > 0 else OpeningTable.pocket_cash()
 	labor_rate = labor_rate_override if labor_rate_override > 0 else Economy.STARTING_LABOR_RATE
 	service_call_fee = service_call_override if service_call_override > 0 else Economy.STARTING_SERVICE_CALL
 	travel_rate = travel_rate_override if travel_rate_override > 0 else Economy.STARTING_TRAVEL_RATE

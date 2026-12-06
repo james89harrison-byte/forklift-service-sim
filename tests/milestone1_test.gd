@@ -39,7 +39,7 @@ func _run(main) -> void:
 	_check(is_equal_approx(Economy.parts_multiplier(Economy.PART_MAST_CHAIN_COST), 1.45), "mid parts sell at 1.45x")
 	_check(is_equal_approx(Economy.parts_multiplier(5000.0), 1.3), "expensive parts sell at 1.3x")
 	_check(is_equal_approx(Economy.parts_multiplier(400.0, true), 1.25), "major assemblies sell at 1.25x")
-	_check(main.cash == Economy.STARTING_CASH, "player starts with catalog savings")
+	_check(main.cash == OpeningTable.pocket_cash(), "a new game starts with pocket cash")
 	_check(not pickup.owned and not service.owned, "neither truck is owned")
 	_check(pickup.listing_price() == Economy.PICKUP_PRICE and service.listing_price() == Economy.USED_SERVICE_TRUCK_PRICE, "listings use the catalog")
 	var drive_forward := service.global_basis.z
@@ -79,6 +79,7 @@ func _run(main) -> void:
 			break
 	_check(player.is_on_floor(), "player lands after the jump")
 
+	main.cash = Economy.STARTING_CASH
 	player.global_position = pickup.get_node("ExitPoint").global_position
 	for _i in 5:
 		await physics_frame
