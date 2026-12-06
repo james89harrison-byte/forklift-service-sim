@@ -28,9 +28,9 @@ func _run(main: Node) -> void:
 	var forklift = main.get_node("CityBlock/Forklift")
 	_check(office != null and office.calendar.day == 1, "business calendar starts on day 1")
 	_check(office.date_text().contains("Week") and office.date_text().contains("Month"), "HUD date names the week and month")
-	_check(office.has_tool("basic_hand_tools"), "the basic hand tool set is already owned")
-	_check(not office.has_tool("impact_gun"), "the impact gun is not owned yet")
-	_check(str(office.tools.find("code_reader").get("category", "")) == "diagnostic", "code reader is a diagnostic tool")
+	_check(office.has_tool("hand_tools"), "the basic hand tool set is already owned")
+	_check(not office.has_tool("impact"), "the impact gun is not owned yet")
+	_check(str(office.tools.find("code_reader").get("category", "")) == "diag", "code reader is a diagnostic tool")
 
 	var cheap := _Rivals.score(70, 60, 0.10, 0)
 	var pricey := _Rivals.score(140, 160, 0.10, 0)
@@ -73,14 +73,15 @@ func _run(main: Node) -> void:
 	_check(main.cash == 5800, "storage rent is $200 at month end (cash %s)" % main.cash)
 	_check(not service.owned, "insurance waits until the work truck is owned")
 
-	var gun: int = office.tool_price("impact_gun")
+	var gun: int = office.tool_price("impact")
 	var reader: int = office.tool_price("code_reader")
 	_check(gun > 0 and reader > gun, "the tool ladder saves up from the impact gun to the code reader")
 	var expenses_before: int = office.ledger.expenses
 	main.cash = gun
-	_check(office.buy_tool("impact_gun"), "buying the impact gun succeeds")
+	_check(office.buy_tool("impact"), "buying the impact gun succeeds")
 	_check(main.cash == 0, "the impact gun deducts its price")
-	_check(office.has_tool("impact_gun"), "has_tool is true after the purchase")
+	_check(office.has_tool("impact"), "has_tool is true after the purchase")
+	_check(ToolInventory.has_tool("impact"), "the purchase is on ToolInventory")
 	_check(office.ledger.expenses == expenses_before + gun, "the tool purchase is a ledger expense")
 	main.cash = reader - 1
 	_check(not office.buy_tool("code_reader"), "a tool the player cannot afford is refused")
@@ -178,7 +179,7 @@ func _run(main: Node) -> void:
 	office.calendar.day = 19
 	office.customers.rows[0]["satisfaction"] = 11
 	office.customers.rows[0]["left"] = true
-	_check(office.has_tool("impact_gun"), "the impact gun is still owned before the save")
+	_check(office.has_tool("impact"), "the impact gun is still owned before the save")
 	_check(office.save_game(_SAVE), "save writes the slot")
 	main.cash = 1
 	jobs.reputation = 1
@@ -191,8 +192,8 @@ func _run(main: Node) -> void:
 	main.travel_rate = 1
 	office.customers.rows[0]["satisfaction"] = 70
 	office.customers.rows[0]["left"] = false
-	office.tools.restore_owned(["basic_hand_tools"])
-	_check(not office.has_tool("impact_gun"), "clearing the cabinet drops the impact gun")
+	office.tools.restore_owned(["hand_tools"])
+	_check(not office.has_tool("impact"), "clearing the cabinet drops the impact gun")
 	_check(office.load_game(_SAVE), "load reads the slot")
 	_check(main.cash == 4321, "save restores cash")
 	_check(office.calendar.day == 19, "save restores the day")
@@ -201,7 +202,8 @@ func _run(main: Node) -> void:
 	_check(main.labor_rate == 99 and main.service_call_fee == 88 and main.travel_rate == 77, "save restores rates")
 	_check(int(office.customers.rows[0]["satisfaction"]) == 11 and bool(office.customers.rows[0]["left"]), "save restores the customer")
 	_check(jobs.reputation == 55, "save restores reputation")
-	_check(office.has_tool("impact_gun") and office.has_tool("basic_hand_tools"), "save restores owned tools")
+	_check(office.has_tool("impact") and office.has_tool("hand_tools"), "save restores owned tools")
+	_waiting_signal(main, office)
 	if FileAccess.file_exists(_SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_SAVE))
 
@@ -245,6 +247,19 @@ func _waiting_on_parts(main: Node, office, jobs, player: CharacterBody3D, pickup
 	var cost := int(jobs.last_invoice["parts_cost"])
 	_check(main.cash == before_pay + profit + cost, "a part bought at the counter is not charged again on the invoice")
 	jobs.close_panel()
+
+
+func _waiting_signal(main: Node, office) -> void:
+	var session := RepairSession.new()
+	office.add_child(session)
+	session.waiting_on_parts.connect(office._on_waiting_parts.bind(session))
+	session._mark_waiting("oring")
+	_check(office.waiting_part_ids.has("oring"), "waiting_on_parts reaches the parts counter")
+	var before: int = main.cash
+	_check(office.buy_part("oring"), "the counter sells the part the repair is waiting on")
+	_check(main.cash == before - Economy.PART_ORING_COST, "the O-ring is charged at cost")
+	_check(int(session.stock.get("oring", 0)) == 1, "the bought part is in the repair stock")
+	_check(not session.waiting.has("oring"), "buying clears the waiting list")
 
 
 func _shop(shop_name: String) -> Dictionary:

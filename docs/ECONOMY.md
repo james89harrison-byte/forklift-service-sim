@@ -66,7 +66,7 @@ Insurance is a quarter of the mature per-truck amount ($4,000 / 4 = $1,000, then
 
 Cash below zero is a warning. Cash still negative for 30 in-game days is game over.
 
-Tool prices live in `data/tools`. Until the repair registry is on this branch, `catalog_stub.json` is the list (id, name, price, category). The store calls `has_tool` / `add_tool` on `scripts/repair/tool_inventory.gd` when that file exists. The stub ladder, after the hand set you already own: multimeter $180, hydraulic pressure gauge $260, torque wrench $320, impact gun $750, code reader $1,100.
+Tool names and categories are in `data/tools/tools.json`. The dollar amounts are `TOOL_PRICES` in `scripts/economy.gd`. The tool truck calls `ToolInventory.has_tool` and `ToolInventory.add_tool`. The hand set is the one the inventory grants at the start. The rest of that list is what the player saves up for.
 
 ## Parts
 

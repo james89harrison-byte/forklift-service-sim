@@ -191,8 +191,10 @@ static func sell_price(cost: float, major_assembly: bool = false) -> int:
 ## Ids used by data/jobs/catalog.json. Numbers stay in the consts above.
 static func part_cost(part_id: String) -> int:
 	match part_id:
-		"hose":
+		"hose", "mast_hose", "radiator_hose", "lpg_hose":
 			return PART_HOSE_COST
+		"oring":
+			return PART_ORING_COST
 		"starter":
 			return PART_STARTER_COST
 		"battery":
@@ -203,9 +205,9 @@ static func part_cost(part_id: String) -> int:
 			return PART_SEAL_KIT_COST
 		"water_pump":
 			return PART_WATER_PUMP_COST
-		"steering_hose":
+		"steering_hose", "steer_hose":
 			return PART_STEERING_HOSE_COST
-		"tire":
+		"tire", "drive_tire":
 			return PART_TIRE_COST
 		"mast_chain":
 			return PART_MAST_CHAIN_COST

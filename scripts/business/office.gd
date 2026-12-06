@@ -21,9 +21,9 @@ const PART_LABEL := {
 }
 const TOOL_KEY := {
 	KEY_M: "multimeter",
-	KEY_G: "pressure_gauge",
+	KEY_G: "hyd_gauge",
 	KEY_T: "torque_wrench",
-	KEY_I: "impact_gun",
+	KEY_I: "impact",
 	KEY_C: "code_reader",
 }
 
@@ -32,6 +32,10 @@ var ledger = _Ledger.new()
 var customers = _Customers.new()
 var tools = _Tools.new()
 var purchased := {"hose": 0, "starter": 0, "battery": 0}
+var waiting_part_ids: Array = []
+var _parts_session: Node = null
+var _hooked_session: Node = null
+var _waiting_callable := Callable()
 var stock_is_real := false
 var notices: Array = []
 var days_in_red := 0
@@ -51,6 +55,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_watch_session()
 	_track_trucks()
 	if game_over or chapter_complete or screen != null:
 		return
@@ -176,23 +181,86 @@ func buy_next_tool() -> bool:
 
 
 func buy_part(part_id: String) -> bool:
-	var cost := int(PART_COST.get(part_id, 0))
+	var cost := Economy.part_cost(part_id)
 	if cost <= 0 or _wallet() == null:
+		_say("That part is not on the counter")
 		return false
 	if _wallet().cash < cost:
 		_say("Not enough cash")
 		return false
 	_wallet().cash -= cost
-	stock_is_real = true
 	purchased[part_id] = int(purchased.get(part_id, 0)) + 1
 	ledger.add_expense(str(PART_LABEL.get(part_id, part_id)), cost)
-	if part_id != "battery":
+	if part_id == "hose" or part_id == "starter":
+		stock_is_real = true
 		var jobs := _jobs()
 		if jobs != null:
 			jobs.stock[part_id] = int(jobs.stock.get(part_id, 0)) + 1
+	_fill_waiting(part_id)
 	_say("Bought %s" % PART_LABEL.get(part_id, part_id))
 	_refresh_screen()
 	return true
+
+
+func _on_waiting_parts(part_ids: Array, session: Node = null) -> void:
+	waiting_part_ids = part_ids.duplicate()
+	if session != null:
+		_parts_session = session
+	elif _repair_session() != null:
+		_parts_session = _repair_session()
+	if part_ids.is_empty():
+		return
+	var label := ""
+	for part_id in part_ids:
+		if label != "":
+			label += ", "
+		label += str(part_id)
+	notices.append("Waiting on Parts: " + label)
+	while notices.size() > 8:
+		notices.pop_front()
+	_say("Waiting on Parts: " + label)
+
+
+func _fill_waiting(part_id: String) -> void:
+	var session = _active_session()
+	if session != null:
+		session.stock[part_id] = int(session.stock.get(part_id, 0)) + 1
+		if session.waiting.has(part_id):
+			session.waiting.erase(part_id)
+	waiting_part_ids.erase(part_id)
+
+
+func _watch_session() -> void:
+	var session = _repair_session()
+	if session == _hooked_session:
+		return
+	if _hooked_session != null and is_instance_valid(_hooked_session) and _waiting_callable.is_valid():
+		if _hooked_session.waiting_on_parts.is_connected(_waiting_callable):
+			_hooked_session.waiting_on_parts.disconnect(_waiting_callable)
+	_hooked_session = session
+	_waiting_callable = Callable()
+	if session != null and session.has_signal("waiting_on_parts"):
+		_waiting_callable = _on_waiting_parts.bind(session)
+		session.waiting_on_parts.connect(_waiting_callable)
+
+
+func _repair_session():
+	var jobs := _jobs()
+	if jobs == null:
+		return null
+	var view = jobs.get("repair_view")
+	if view == null or not is_instance_valid(view):
+		return null
+	var session = view.get("session")
+	if session == null or not is_instance_valid(session):
+		return null
+	return session
+
+
+func _active_session():
+	if _parts_session != null and is_instance_valid(_parts_session):
+		return _parts_session
+	return _repair_session()
 
 
 func on_missing_part(jobs, part: String) -> bool:
@@ -407,9 +475,10 @@ func load_game(path: String = "") -> bool:
 	ledger.income = int(parsed.get("income", 0))
 	ledger.expenses = int(parsed.get("expenses", 0))
 	var bought = parsed.get("purchased", {})
+	purchased = {}
 	if typeof(bought) == TYPE_DICTIONARY:
-		for key in ["hose", "starter", "battery"]:
-			purchased[key] = int(bought.get(key, 0))
+		for key in bought.keys():
+			purchased[str(key)] = int(bought[key])
 	var jobs := _jobs()
 	if jobs != null:
 		jobs.clock_minutes = float(parsed.get("minutes", jobs.clock_minutes))
@@ -539,7 +608,7 @@ func _screen_body() -> String:
 		Economy.money(Economy.PART_BATTERY_COST),
 	]
 	text += "\nTools  (you start with the basic set)\n"
-	for item in tools.catalog:
+	for item in tools.catalog():
 		var owned := tools.has_tool(str(item["id"]))
 		var mark := "owned" if owned else Economy.money(int(item["price"]))
 		text += "%s  %s  %s\n" % [item["name"], item["category"], mark]
