@@ -109,7 +109,7 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `scripts/business/` | Calendar, bills, rates, customers, rivals, parts counter, tool truck, save |
 | `data/jobs/` | Job cards: symptoms, bad parts, weights |
 | `data/parts/` | Forklift systems, assemblies, bolts, fluids |
-| `data/tools/` | Tool names. Prices stay in `scripts/economy.gd` |
+| `data/tools/` | Repair gate names and the tool store catalog. Prices stay in `scripts/economy.gd` |
 | `docs/REPAIR.md` | Node names and the repair rules |
 | `scenes/ui/office_screen.tscn` | Rates, ledger, parts, and tool catalog |
 | `tests/repair_test.gd` | Headless part-tree check. Prints `REPAIR_OK` |
@@ -184,7 +184,7 @@ The chase camera is `CameraPivot`. **C** adds `CabCamera` and `HoodCamera`. The 
 
 Side mirrors are off until **F2**. Each one is a 256×128 view, drawn every other frame, with MSAA and the positional shadow atlas off. They still render the scene, so leave them off on an RX 580. Headlights (**L**) are two spot lights with shadows off.
 
-Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. Change them on the job-desk laptop. The page also shows what established shops charge. An override above 0 on Main replaces a starting rate. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md). Tool names are in `data/tools/tools.json`. The dollar amounts are `Economy.tool_price`.
+Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. Change them on the job-desk laptop. The page also shows what established shops charge. An override above 0 on Main replaces a starting rate. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md). Repair gate names are in `data/tools/tools.json`. The store list is `data/tools/catalog.json`. The dollar amounts are `Economy.tool_price` and `Economy.catalog_price`.
 
 `PlayerSpawn`, `PickupSpawn`, and `ServiceSpawn` in `scenes/main.tscn` place the player and the two listings. The storage unit and the FOR SALE pad stay where `scripts/city_block.gd` puts them. Wheel hardpoints are the Wheel nodes. The nose is +Z. Facing that way, the driver sits on +X and the passenger side is -X. The F-750 crane is the `Crane` node (Turret yaw, BoomPivot lift).
 
@@ -200,6 +200,7 @@ godot --headless --path . --script res://tests/milestone2_test.gd
 godot --headless --path . --script res://tests/repair_test.gd
 godot --headless --path . --script res://tests/milestone3_test.gd
 godot --headless --path . --script res://tests/driving_test.gd
+godot --headless --path . --script res://tests/tool_store_test.gd
 ```
 
 The first test spawns the block, walks, jumps, buys the pickup, starts it with **I**, drives, steers, and checks the crane side. It prints `MILESTONE1_OK`.
@@ -212,4 +213,6 @@ The business test checks month-end bills, rate changes, rival scoring, complaint
 
 The driving test checks mass, the ignition key, neutral, manual shifts, an automatic upshift through the gears, stopping distance from 30 mph, steer-left, the parking brake on a slope, and that the shared miles fuel drops while driving. It prints `DRIVING_OK`.
 
-On a job, press **R** for the part-tree view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool truck. The day clock still runs in the corner, and fuel money is still the miles the office records.
+The tool store test checks catalog prices, that every repair tool id is sold, and that the store screen can buy one item. It prints `TOOL_STORE_OK`.
+
+On a job, press **R** for the part-tree view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool store at the orange truck, or press **N** on the office book. The day clock still runs in the corner, and fuel money is still the miles the office records.
