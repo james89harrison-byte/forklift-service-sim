@@ -22,10 +22,12 @@ Chapters 2–4 are not in the current build.
 6. **End of day:** sleep at the cot by the storage unit, or the day ends at 6:00 PM. Then buy parts and tools, and save toward the used truck, then the lot.
 
 ## Controls
-- **On foot:** WASD move, mouse look, Shift run, Space jump, E interact or pick up, Q drop, Tab at the job desk (rates, ledger, parts, tools), 1–4 tool hotbar. E at the cot sleeps. E at the tool truck or the parts counter opens the same book.
-- **Vehicles:** the pickup and the service truck share one set of controls. W/S throttle and brake, A/D steer, Space toggles the parking brake, F enter or exit, H horn.
-- **Crane (service truck only):** park with the brake on and press E at the passenger-rear station. A/D slew, W/S boom, X extends, Z retracts, F lowers the hook, R raises it, G hooks or unhooks. E or Esc leaves. Outriggers come down on their own.
+- **On foot:** WASD move, mouse look, Shift run, Space jump, E interact or pick up, Q drop, Tab at the job desk (rates, ledger, parts, tools), 1–4 tool hotbar. E at the cot sleeps. E at the tool truck or the parts counter opens the same book. On that book, **N** buys the next tool, **Y** saves, and **U** loads. **R** opens the part-tree view on a job.
+- **Vehicles:** both trucks drive toward the nose (+Z). The cab view is the camera you get when you sit down. W throttle, S service brake, A/D steer, Space parking brake, H horn. **F** enters at the door and exits only from the cab. The engine is off until you turn the key with **I**. Automatic is the default (pickup 4-speed, F-750 6-speed). **K** is neutral, **Page Up / Page Down** move the range (auto) or shift one gear (manual), **M** toggles manual. **C** cycles cab, hood, and chase. **V** cruise, **L** headlights, **[** / **]** turn signals, **B** hazards, **J** engine brake on the F-750, **T** mouse steering, **F2** side mirrors (off by default).
+- **Crane (service truck only):** park with the brake on and press E at the passenger-rear station. A/D slew, W/S boom, X extends, Z retracts, F lowers the hook, R raises it, G hooks or unhooks. E or Esc leaves. Outriggers come down on their own. Driving keys are ignored here, and F does not exit the truck.
 - **Gamepad:** full support from milestone 4 via the input map (sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers).
+
+The pickup is about 2,300 kg with worn hydraulic brakes. The F-750 is about 11,200 kg with air brakes (a short build-up) and a parking-brake hiss. Speed on the dash is mph. The fuel needle uses the same miles-per-gallon as the day-end fuel bill. That bill stays in the ledger. Mirrors are a low-resolution extra view and stay off unless you press F2.
 
 ## Repair
 Work on the forklift is step by step, like a mechanic. The part tree, jobs, and tools are data. Details and node names are in [docs/REPAIR.md](docs/REPAIR.md).

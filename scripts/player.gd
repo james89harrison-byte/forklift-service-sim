@@ -39,9 +39,11 @@ func set_crane_lock(on: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Crane mode owns F (hook down). Do not enter or exit while standing at the station.
 	if menu_lock or crane_lock:
 		return
 	if event.is_action_pressed("enter_exit"):
+		# F leaves the truck only from the cab. On foot it enters a truck you can use.
 		try_toggle_vehicle()
 		get_viewport().set_input_as_handled()
 		return

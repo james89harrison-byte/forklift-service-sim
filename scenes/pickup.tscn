@@ -10,14 +10,14 @@ size = Vector3(2.05, 1.7, 5.3)
 radius = 0.3
 
 [node name="Pickup" type="VehicleBody3D"]
-mass = 1800.0
+mass = 2300.0
 collision_layer = 4
 collision_mask = 3
 can_sleep = false
-linear_damp = 0.12
-angular_damp = 0.35
+linear_damp = 0.02
+angular_damp = 0.12
 center_of_mass_mode = 1
-center_of_mass = Vector3(0, 0.35, 0.05)
+center_of_mass = Vector3(0, 0.4, 0.06)
 script = ExtResource("1_truck")
 kind = 0
 display_name = "Pickup"

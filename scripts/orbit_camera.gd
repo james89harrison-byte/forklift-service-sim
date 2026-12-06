@@ -14,6 +14,8 @@ extends Node3D
 @export var recenter_speed := 1.3
 
 var active := true
+## Chase orbit ignores the mouse while mouse-steering is on.
+var ignore_mouse := false
 
 @onready var _arm: SpringArm3D = $SpringArm3D
 @onready var _camera: Camera3D = $SpringArm3D/Camera3D
@@ -39,7 +41,7 @@ func exclude_rid(body: RID) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if ignore_mouse or not active or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if event is InputEventMouseMotion:
 		rotate_y(-event.relative.x * mouse_sensitivity)
