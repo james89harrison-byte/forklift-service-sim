@@ -4,7 +4,7 @@ You start a forklift service company from nothing. v1 is Chapter 1: on foot, wit
 
 The design doc is the source of truth: [DESIGN.md](DESIGN.md).
 
-Milestone 1 is the greybox: a small city block, third-person walking, and two for-sale trucks. You start on foot. The raggedy pickup is the one you can afford. The F-750, with a rear-curbside crane, is the expensive listing.
+Milestone 1 is the greybox: a small city block, first-person walking, and two for-sale trucks. You start on foot. The raggedy pickup is the one you can afford. The F-750, with a rear-curbside crane, is the expensive listing.
 
 Milestone 2 is one repair loop. A job terminal sits in front of the storage unit. You take a call at the SITE lot, diagnose the forklift, swap the part, and get an invoice.
 
@@ -24,7 +24,7 @@ No editor setup is required. Press F5 and play. The block, trucks, forklift, and
 ## Play the greybox
 
 1. Look with the mouse. Walk with WASD, hold Shift to run, and press Space to jump. You do not own a truck yet.
-2. Walk east to the lot labeled **FOR SALE**. Stand at the pickup's driver door. The hint reads **E: Buy Pickup $4,500**. Press **E**. Cash drops and that truck becomes yours. The F-750 lists at **$75,000**; the hint says **Not enough cash**, and **F** will not put you in it.
+2. Walk east to the lot labeled **FOR SALE**. Stand at the pickup's driver door and look at the truck. A prompt by the crosshair reads **[E] Buy Pickup**. Press **E**. Cash drops and that truck becomes yours. The F-750 lists at **$75,000**; the prompt says **Not enough cash**, and **F** will not put you in it.
 3. Press **F** at the pickup's door. The truck starts with the parking brake on and the engine off. Press **I** to start it, then **Space** to release the brake. It should feel lighter than the loaded service truck, and worn.
 4. Drive with **W** and **A/D**. **S** is the brake, not reverse. **K** is neutral (**N** buys the next tool on the office book). **Page Down** selects reverse, **Page Up** returns to drive. You start in the cab. The service yard marked **SITE**, with the yellow forklift, is across the block. The speedometer reads mph.
 5. Press **F** again to hop out beside the door. The parking brake comes back on.
@@ -34,10 +34,10 @@ No editor setup is required. Press F5 and play. The block, trucks, forklift, and
 
 The clock in the top-left runs at one in-game minute per real second while you are not reading a panel. Cash and reputation sit next to it.
 
-1. Walk to the desk in front of **STORAGE** (the sign says **JOBS**). Press **E**.
+1. Walk to the desk in front of **STORAGE** (the sign says **JOBS**). Look at it and press **E**.
 2. The board lists 1 to 3 calls: a fictional customer, the symptom, **SITE**, and an estimate. Press **1**, **2**, or **3** to accept one. **Esc** closes the board. A yellow marker appears over the forklift at SITE.
 3. Buy the pickup with **E** if you have not already ($4,500), then drive it to SITE. **F** enters and exits. **I** starts the engine. **Space** toggles the parking brake.
-4. At the forklift, press **E**.
+4. Look at the forklift and press **E**. **R** opens the mechanic view from there.
 5. Press **1** to **4** to run the checks (fluid, battery voltage, starter, leaks). Each one skips a few minutes and prints a finding.
 6. Press **5** to **8** to name the fault: **5** hydraulic hose, **6** bad starter, **7** dead battery, **8** blown fuse. A wrong pick costs time and 2 reputation. You can pick again.
 7. Hose or starter, on foot, at the highlighted point:
@@ -46,7 +46,7 @@ The clock in the top-left runs at one in-game minute per real second while you a
    - **E** at the forklift installs it.
    - **E** at the forklift test-runs it.
 8. Dead battery: the board and the diagnosis both say **needs a crane truck**. The pickup cannot lift it. Press **F4** to debug-drive the F-750 (you cannot afford the $75,000 listing yet). The board, the diagnosis, and the crane station then treat the F-750 as yours. Park it next to the forklift with the parking brake on (**Space**).
-9. Walk to the yellow station on the passenger rear corner. Facing the same way as the truck, that is the right side, toward the back. Press **E**. The outriggers come down.
+9. Walk to the yellow station on the passenger rear corner. Facing the same way as the truck, that is the right side, toward the back. Look at the station and press **E**. The outriggers come down. The crane keys are the same; mouse look stays first person so you can watch the hook.
 10. Crane keys, while you stand at that station:
     - **A / D** slew the turret
     - **W / S** boom up / down
@@ -59,14 +59,14 @@ The clock in the top-left runs at one in-game minute per real second while you a
 
 ## Run the office
 
-The date and clock sit in the top-left. A day runs from 8:00 AM to 6:00 PM. Press **E** at the cot beside the storage unit to sleep sooner. At 6:00 PM the day ends on its own.
+The date and clock sit in the top-left. A day runs from 8:00 AM to 6:00 PM. Look at the cot beside the storage unit and press **E** to sleep sooner. At 6:00 PM the day ends on its own.
 
-You already own a basic hand tool set. The orange **TOOLS** truck west of the unit, and **Tab** at the job desk, open the same book:
+You already own a basic hand tool set. Press **Tab** at the job desk for rates, the ledger, and parts. Look at the orange **TOOLS** truck and press **E**. The prompt reads **[E] Tool Store**, and that opens the store. **N** on this book opens the same store.
 
 - **1 / 2** change labor by $5, **3 / 4** the service call, **5 / 6** travel. The page shows what established shops charge.
 - The month lists income, expenses, and profit. Rent is $200 on the last night. Insurance ($250) and the phone ($80) start once you own the F-750. Fuel is charged when the day ends.
 - **7 / 8 / 9** buy a hose, a starter, or a battery for the truck. If a job's part is not on the truck, it says **Waiting on Parts**. Buy it, go back, and the invoice adds another service call. A delivered battery's cost is on the invoice.
-- **N** buys the next tool you do not own (multimeter, gauge, torque wrench, impact gun, code reader). **M G T I C** buy one of those by name. Save up for them the same way you save for the truck.
+- **N** opens the tool store. Buy one item at a time. Save up for them the same way you save for the truck.
 - **Y** saves and **U** loads the one slot (cash, day, trucks, stock, rates, customers, reputation, tools).
 - At $150,000 the HUD says **Buy the open lot**. **E** at the open-lot sign, or **B** on this page, buys it and ends Chapter 1.
 
@@ -91,14 +91,14 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `project.godot` | Name, 1920×1080 window, Forward+ renderer, input map, main scene |
 | `icon.svg` | Project icon |
 | `scenes/main.tscn` | Scene that runs on F5. Storage-unit spawn marker, sun, sky, fog |
-| `scenes/player.tscn` | Capsule player and orbit camera |
+| `scenes/player.tscn` | Capsule player, eye-level camera, and the interact ray |
 | `scenes/pickup.tscn` | Worn half-ton. Same vehicle script, softer tuning |
 | `scenes/truck.tscn` | F-750 service truck, wheels, door markers, chase camera |
 | `scripts/economy.gd` | The only copy of the prices, rates, and part tiers |
 | `docs/ECONOMY.md` | The long economy tables. [DESIGN.md](DESIGN.md) stays short |
 | `scripts/main.gd` | Places the truck and captures the mouse |
 | `scripts/city_block.gd` | Greybox roads, buildings, storage unit, and the customer site |
-| `scripts/player.gd` | Walk, run, jump, and enter/exit |
+| `scripts/player.gd` | First-person walk, run, jump, and enter/exit |
 | `scripts/truck.gd` | Truck body, enter/exit, cameras, and the box-built F-750 |
 | `scripts/vehicle/powertrain.gd` | Engine, gearbox, and fuel for both trucks |
 | `scenes/ui/dashboard.tscn` | Speedometer, tachometer, gear, fuel, and the F-750 air gauge |
@@ -115,6 +115,7 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `tests/repair_test.gd` | Headless part-tree check. Prints `REPAIR_OK` |
 | `scripts/forklift_unit.gd` | The SITE forklift, batteries, and job marker |
 | `scripts/crane_rig.gd` | Crane slew, boom, winch, and hook |
+| `tests/first_person_test.gd` | Eye height, hidden body, center ray |
 | `tests/milestone1_test.gd` | Headless enter/exit and driving check |
 | `tests/milestone2_test.gd` | Headless repair loop and crane check |
 | `assets/CREDITS.md` | CC0 attributions (the credits log named in the design doc) |
@@ -176,7 +177,7 @@ Select the node and edit the script exports. Changes apply the next time you pre
 
 **Player** (`scenes/player.tscn`): `walk_speed`, `run_speed`, `acceleration`, `deceleration`, `jump_velocity`, `gravity`.
 
-**Player → CameraPivot**: `mouse_sensitivity`, `initial_pitch_degrees`, `min_pitch_degrees`, `max_pitch_degrees`. Spring length and collision margin are on the SpringArm3D child.
+**Player → CameraPivot**: `mouse_sensitivity`, `eye_height` (1.64 m), `min_pitch_degrees`, `max_pitch_degrees`. The body mesh stays hidden. The crosshair and the `[key] action` prompt sit on the HUD.
 
 **Truck** (`scenes/truck.tscn` and `scenes/pickup.tscn`): with `use_kind_preset` on, mass, gears, and suspension come from the kind. The pickup preset is 2,300 kg. The F-750 preset is 11,200 kg. Turn the preset off to edit `max_speed`, `max_reverse_speed`, `max_steer_degrees`, `steer_speed`, `high_speed_steer_ratio`, and the wheel group yourself. Damping mode is Replace so the project default does not stack on top.
 
@@ -195,6 +196,7 @@ From the project folder, with Godot 4.7.2 on `PATH`:
 ```
 godot --headless --path . --import
 godot --headless --path . --quit-after 120
+godot --headless --path . --script res://tests/first_person_test.gd
 godot --headless --path . --script res://tests/milestone1_test.gd
 godot --headless --path . --script res://tests/milestone2_test.gd
 godot --headless --path . --script res://tests/repair_test.gd
@@ -215,4 +217,4 @@ The driving test checks mass, the ignition key, neutral, manual shifts, an autom
 
 The tool store test checks catalog prices, that every repair tool id is sold, and that the store screen can buy one item. It prints `TOOL_STORE_OK`.
 
-On a job, press **R** for the part-tree view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool store at the orange truck, or press **N** on the office book. The day clock still runs in the corner, and fuel money is still the miles the office records.
+On a job, look at the forklift and press **R** for the part-tree view. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool store at the orange truck, or press **N** on the office book. The day clock still runs in the corner, and fuel money is still the miles the office records.

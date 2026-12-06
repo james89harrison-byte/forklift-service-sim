@@ -109,6 +109,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if _holding:
+		_aim_center()
 		turn_ratchet(delta / 0.7)
 
 
@@ -119,6 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact"):
 		_holding = true
+		_aim_center()
 	elif event.is_action_released("interact"):
 		_holding = false
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -211,11 +213,30 @@ func _build_ui() -> void:
 	_tray.add_theme_color_override("font_color", Color(0.9, 0.84, 0.7))
 	layer.add_child(_tray)
 	var hint := Label.new()
-	hint.text = "Left click a part. Hold E on a bolt. Esc closes."
+	hint.text = "Look at a bolt and hold E. Left click still selects. Esc closes."
 	hint.position = Vector2(48, 980)
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
 	layer.add_child(hint)
+	var cross := Label.new()
+	cross.name = "Crosshair"
+	cross.text = "+"
+	cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cross.add_theme_font_size_override("font_size", 28)
+	cross.add_theme_color_override("font_color", Color(0.98, 0.96, 0.9, 0.92))
+	layer.add_child(cross)
+	cross.set_anchors_preset(Control.PRESET_CENTER)
+	cross.offset_left = -16.0
+	cross.offset_top = -22.0
+	cross.offset_right = 16.0
+	cross.offset_bottom = 14.0
+
+
+func _aim_center() -> void:
+	var size := get_viewport().get_visible_rect().size
+	_pick(size * 0.5)
 
 
 func _pick(screen: Vector2) -> void:
@@ -229,10 +250,14 @@ func _pick(screen: Vector2) -> void:
 		return
 	var node: Object = hit.collider
 	if node is Node and node.has_meta("part_id"):
-		selected = str(node.get_meta("part_id"))
-		selected_fastener = ""
-		if session.fastener_ids(selected).size() > 0:
-			selected_fastener = str(session.fastener_ids(selected)[0])
+		var part_id := str(node.get_meta("part_id"))
+		var fastener := ""
+		if session.fastener_ids(part_id).size() > 0:
+			fastener = str(session.fastener_ids(part_id)[0])
+		if part_id == selected and fastener == selected_fastener:
+			return
+		selected = part_id
+		selected_fastener = fastener
 		ratchet = 0.0
 		sync()
 

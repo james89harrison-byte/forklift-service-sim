@@ -15,6 +15,8 @@ func _ready() -> void:
 	for truck in get_tree().get_nodes_in_group("truck"):
 		if truck.has_signal("horned"):
 			truck.horned.connect(_on_horn)
+	_build_crosshair()
+	_build_prompt()
 	_status = Label.new()
 	_status.name = "StatusLabel"
 	_status.position = Vector2(16, 80)
@@ -57,6 +59,63 @@ func _process(delta: float) -> void:
 		if job_line != "":
 			_status.text += "\n" + job_line
 	_hint.text = _hint_text()
+	_update_look_widgets()
+
+
+func _build_crosshair() -> void:
+	var cross := Label.new()
+	cross.name = "Crosshair"
+	cross.text = "+"
+	cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cross.add_theme_font_size_override("font_size", 28)
+	cross.add_theme_color_override("font_color", Color(0.98, 0.96, 0.9, 0.92))
+	cross.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.85))
+	cross.add_theme_constant_override("outline_size", 6)
+	add_child(cross)
+	cross.set_anchors_preset(Control.PRESET_CENTER)
+	cross.offset_left = -16.0
+	cross.offset_top = -22.0
+	cross.offset_right = 16.0
+	cross.offset_bottom = 14.0
+
+
+func _build_prompt() -> void:
+	var prompt := Label.new()
+	prompt.name = "InteractPrompt"
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt.add_theme_font_size_override("font_size", 22)
+	prompt.add_theme_color_override("font_color", Color(0.98, 0.96, 0.9))
+	prompt.add_theme_color_override("font_outline_color", Color(0.08, 0.07, 0.06, 0.9))
+	prompt.add_theme_constant_override("outline_size", 6)
+	add_child(prompt)
+	prompt.set_anchors_preset(Control.PRESET_CENTER)
+	prompt.offset_left = -240.0
+	prompt.offset_top = 22.0
+	prompt.offset_right = 240.0
+	prompt.offset_bottom = 110.0
+
+
+func _update_look_widgets() -> void:
+	var cross := get_node_or_null("Crosshair") as CanvasItem
+	var prompt := get_node_or_null("InteractPrompt") as Label
+	var player = get_tree().get_first_node_in_group("player")
+	var on_foot := false
+	if player != null:
+		on_foot = not bool(player.driving) and not bool(player.menu_lock)
+	if cross != null:
+		cross.visible = on_foot
+	if prompt == null:
+		return
+	var text := ""
+	if on_foot and not bool(player.crane_lock) and player.has_method("interact_prompt"):
+		text = str(player.interact_prompt())
+	prompt.text = text
+	prompt.visible = text != ""
 
 
 func _on_horn() -> void:
@@ -78,24 +137,10 @@ func _hint_text() -> String:
 	elif player != null and player.crane_lock:
 		text = "A/D slew    W/S boom    X extend Z retract    F hook down    R hook up    G hook    E exit"
 	elif player != null:
-		var sale = _nearest_truck(player, false)
-		var drivable = _nearest_truck(player, true)
-		if sale != null and not sale.debug_drive and (drivable == null or sale.door_distance(player.global_position) <= drivable.door_distance(player.global_position)):
-			text = "E: Buy %s %s" % [sale.display_name, Economy.money(sale.listing_price())]
-			if wallet != null and wallet.cash < sale.listing_price():
-				text += "\nNot enough cash"
-		elif drivable != null:
-			text = "F: Enter %s" % drivable.display_name
-		else:
-			var jobs = get_tree().get_first_node_in_group("jobs")
-			if jobs != null:
-				var job_hint: String = jobs.hint_for(player)
-				if job_hint != "":
-					text = job_hint
 		var business := get_tree().get_first_node_in_group("business")
 		if business != null and _occupied_truck() == null and not player.crane_lock:
 			var biz_hint := str(business.hint_for(player))
-			if biz_hint == "Esc closes" or (biz_hint != "" and text.begins_with("WASD")):
+			if biz_hint == "Esc closes":
 				text = biz_hint
 			var extra := str(business.extra_hint(player))
 			if extra != "" and not text.contains(extra):
@@ -113,19 +158,3 @@ func _occupied_truck():
 			return truck
 	return null
 
-
-func _nearest_truck(player: Node3D, enterable: bool):
-	var best = null
-	var best_distance := 100000.0
-	for truck in get_tree().get_nodes_in_group("truck"):
-		if enterable and not truck.can_enter():
-			continue
-		if not enterable and truck.owned:
-			continue
-		if not truck.is_near_door(player.global_position):
-			continue
-		var distance: float = truck.door_distance(player.global_position)
-		if distance < best_distance:
-			best = truck
-			best_distance = distance
-	return best
