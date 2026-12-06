@@ -1,7 +1,8 @@
 class_name ToolCatalog
 extends RefCounted
 ## The tool store list. Prices come from Economy. Ownership stays in ToolInventory.
-## An item grants one or more repair gate ids. The UI does not live here.
+## An item grants repair gate ids and provides the pieces it can use alone.
+## A step is listed only when this item covers at least one piece that step needs.
 
 const PART_FILES: PackedStringArray = [
 	"res://data/parts/shared.json",
@@ -20,7 +21,8 @@ static var _root := {}
 static var _items: Array = []
 static var _by_id := {}
 static var _loaded := false
-static var _steps := {}
+static var _pieces := {}
+static var _step_rows: Array = []
 static var _required: Array = []
 
 
@@ -74,26 +76,35 @@ static func items_in(category_id: String) -> Array:
 	return rows
 
 
+## Steps this item enables by itself. A partial step names the pieces still missing.
 static func steps_for_item(item_id: String) -> PackedStringArray:
 	var item := get_item(item_id)
 	if item.is_empty():
 		return PackedStringArray()
-	return steps_for_grants(item.get("grants", []))
-
-
-static func steps_for_grants(grants: Array) -> PackedStringArray:
-	_ensure_steps()
-	var lines: Array = []
-	var seen := {}
-	for raw in grants:
-		var gate := str(raw)
-		for line in _steps.get(gate, []):
-			var text := str(line)
-			if seen.has(text):
-				continue
-			seen[text] = true
-			lines.append(text)
-	return PackedStringArray(lines)
+	var have := {}
+	for raw in item.get("provides", []):
+		have[str(raw)] = true
+	var full: Array = []
+	var partial: Array = []
+	for step in _step_rows:
+		var needs: Array = step.get("needs", [])
+		var hit := 0
+		var missing := PackedStringArray()
+		for raw in needs:
+			var piece := str(raw)
+			if have.has(piece):
+				hit += 1
+			else:
+				missing.append(_piece_name(piece))
+		if hit == 0:
+			continue
+		var label := str(step.get("label", ""))
+		if missing.is_empty():
+			full.append(label)
+		else:
+			partial.append("%s (also needs %s)" % [label, ", ".join(missing)])
+	full.append_array(partial)
+	return PackedStringArray(full)
 
 
 ## Gate ids the repair data and the session ask for.
@@ -134,6 +145,18 @@ static func _ensure() -> void:
 		push_error("Tool catalog did not parse")
 		return
 	_root = parsed
+	_pieces = {}
+	for raw_piece in parsed.get("pieces", []):
+		if raw_piece is Dictionary:
+			_pieces[str(raw_piece.get("id", ""))] = str(raw_piece.get("name", ""))
+	_step_rows = []
+	for raw_step in parsed.get("steps", []):
+		if not raw_step is Dictionary:
+			continue
+		for raw_need in raw_step.get("needs", []):
+			if not _pieces.has(str(raw_need)):
+				push_error("Tool catalog step needs an unknown piece: " + str(raw_need))
+		_step_rows.append(raw_step)
 	var known := {}
 	for raw_cat in parsed.get("categories", []):
 		if raw_cat is Dictionary:
@@ -156,6 +179,13 @@ static func _ensure() -> void:
 		if grants.is_empty():
 			push_error("Tool catalog item grants nothing: " + item_id)
 		item["grants"] = grants
+		var provides: Array = item.get("provides", [])
+		if provides.is_empty():
+			push_error("Tool catalog item provides nothing: " + item_id)
+		for raw_piece in provides:
+			if not _pieces.has(str(raw_piece)):
+				push_error("Tool catalog piece is unknown on %s: %s" % [item_id, str(raw_piece)])
+		item["provides"] = provides
 		if not known.has(str(item.get("category", ""))):
 			push_error("Tool catalog category is unknown: " + item_id)
 		var tier := str(item.get("tier", ""))
@@ -211,104 +241,11 @@ static func _add_id(value, into: Dictionary) -> void:
 		into[text] = true
 
 
-static func _ensure_steps() -> void:
-	if not _steps.is_empty():
-		return
-	var buckets := {}
-	for path in PART_FILES:
-		var data := _read(path)
-		for raw in data.get("parts", []):
-			if raw is Dictionary:
-				_part_steps(raw, buckets)
-		for raw in data.get("fluids", []):
-			if raw is Dictionary:
-				_fluid_steps(raw, buckets)
-	for raw in _read("res://data/parts/diagnosis.json").get("tools", []):
-		if raw is Dictionary:
-			_add_step(buckets, str(raw.get("tool", "")), "diag", "Diagnosis: " + str(raw.get("name", "")))
-	for raw in _read("res://data/jobs/catalog.json").get("jobs", []):
-		if not raw is Dictionary:
-			continue
-		var title := "Job: " + str(raw.get("title", raw.get("id", "")))
-		for tool_id in raw.get("tools", []):
-			_add_step(buckets, str(tool_id), "job", title)
-	_add_step(buckets, "grease_gun", "grease", "Grease the fittings")
-	# Job cards first, in catalog order, so the store preview names the work.
-	var order: PackedStringArray = ["job", "diag", "drain", "work", "grease"]
-	for gate in buckets.keys():
-		var lines: Array = []
-		var groups: Dictionary = buckets[gate]
-		for group in order:
-			for line in groups.get(group, []):
-				lines.append(line)
-		_steps[gate] = lines
-
-
-static func _part_steps(raw: Dictionary, buckets: Dictionary) -> void:
-	var name := _lower_first(str(raw.get("name", raw.get("id", ""))))
-	var bolt_tools := {}
-	var bolt_kinds := {}
-	var torqued := false
-	for bolt in raw.get("fasteners", []):
-		if not bolt is Dictionary:
-			continue
-		var kind := str(bolt.get("kind", "bolt"))
-		var tool_id := str(bolt.get("tool", ""))
-		if tool_id != "":
-			bolt_tools[tool_id] = true
-			if not bolt_kinds.has(tool_id):
-				bolt_kinds[tool_id] = {}
-			bolt_kinds[tool_id][kind] = true
-		for extra in bolt.get("also", []):
-			var extra_id := str(extra)
-			bolt_tools[extra_id] = true
-			if not bolt_kinds.has(extra_id):
-				bolt_kinds[extra_id] = {}
-			bolt_kinds[extra_id][kind] = true
-		if bool(bolt.get("torque", false)):
-			torqued = true
-	for tool_id in bolt_tools.keys():
-		var kinds: Dictionary = bolt_kinds.get(tool_id, {})
-		var verb := "Unbolt" if kinds.has("bolt") else "Release"
-		_add_step(buckets, str(tool_id), "work", "%s the %s" % [verb, name])
-	var listed := {}
-	for tool_id in raw.get("remove_tools", []):
-		listed[str(tool_id)] = true
-	for tool_id in raw.get("install_tools", []):
-		listed[str(tool_id)] = true
-	for tool_id in listed.keys():
-		if bolt_tools.has(tool_id):
-			continue
-		_add_step(buckets, str(tool_id), "work", "Remove the %s" % name)
-	var lift := str(raw.get("lift_tool", ""))
-	if lift != "":
-		_add_step(buckets, lift, "work", "Lift the %s" % name)
-	if torqued:
-		_add_step(buckets, "torque_wrench", "work", "Torque the %s" % name)
-
-
-static func _fluid_steps(raw: Dictionary, buckets: Dictionary) -> void:
-	var name := _lower_first(str(raw.get("name", raw.get("id", ""))))
-	for tool_id in raw.get("tools", []):
-		_add_step(buckets, str(tool_id), "drain", "Drain the %s" % name)
-
-
-static func _add_step(buckets: Dictionary, gate: String, group: String, line: String) -> void:
-	if gate == "" or line == "":
-		return
-	if not buckets.has(gate):
-		buckets[gate] = {}
-	if not buckets[gate].has(group):
-		buckets[gate][group] = []
-	var bag: Array = buckets[gate][group]
-	if not bag.has(line):
-		bag.append(line)
-
-
-static func _lower_first(text: String) -> String:
-	if text.is_empty():
-		return text
-	return text.substr(0, 1).to_lower() + text.substr(1)
+static func _piece_name(piece_id: String) -> String:
+	var name := str(_pieces.get(piece_id, ""))
+	if name == "":
+		return piece_id
+	return name
 
 
 static func _read(path: String) -> Dictionary:
