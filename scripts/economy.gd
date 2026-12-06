@@ -39,10 +39,53 @@ const HAND_TOOLS_PRICE := 1500
 const BATTERY_COST_LOW := 4000
 const BATTERY_COST_HIGH := 8000
 
-## Milestone 2 job parts. Cost, not sell price. The battery is delivered to the site.
+## Job parts. Cost, not sell price. The battery is delivered to the site.
 const PART_HOSE_COST := 60
 const PART_STARTER_COST := 250
 const PART_BATTERY_COST := 5000
+const PART_PM_KIT_COST := 60
+const PART_SEAL_KIT_COST := 80
+const PART_WATER_PUMP_COST := 150
+const PART_STEERING_HOSE_COST := 200
+const PART_TIRE_COST := 300
+const PART_LPG_REGULATOR_COST := 180
+const PART_CONTACTOR_COST := 160
+
+## Field tools. The player starts with the hand set only. data/tools/tools.json names them.
+const TOOL_RATCHET_PRICE := 180
+const TOOL_IMPACT_PRICE := 600
+const TOOL_MULTIMETER_PRICE := 150
+const TOOL_HYD_GAUGE_PRICE := 400
+const TOOL_CODE_READER_PRICE := 1200
+const TOOL_JACK_PRICE := 400
+const TOOL_TORQUE_WRENCH_PRICE := 200
+const TOOL_GREASE_GUN_PRICE := 50
+const TOOL_HOSE_CRIMPER_PRICE := 2500
+const TOOL_CHAIN_GAUGE_PRICE := 60
+const TOOL_LPG_DETECTOR_PRICE := 100
+const TOOL_BATTERY_BEAM_PRICE := 900
+const TOOL_DRAIN_PAN_PRICE := 35
+const TOOL_BRAKE_GAUGE_PRICE := 85
+const TOOL_TIRE_PRESS_PRICE := 1800
+
+const TOOL_PRICES := {
+	"hand_tools": HAND_TOOLS_PRICE,
+	"ratchet": TOOL_RATCHET_PRICE,
+	"impact": TOOL_IMPACT_PRICE,
+	"multimeter": TOOL_MULTIMETER_PRICE,
+	"hyd_gauge": TOOL_HYD_GAUGE_PRICE,
+	"code_reader": TOOL_CODE_READER_PRICE,
+	"jack": TOOL_JACK_PRICE,
+	"torque_wrench": TOOL_TORQUE_WRENCH_PRICE,
+	"grease_gun": TOOL_GREASE_GUN_PRICE,
+	"hose_crimper": TOOL_HOSE_CRIMPER_PRICE,
+	"chain_gauge": TOOL_CHAIN_GAUGE_PRICE,
+	"lpg_detector": TOOL_LPG_DETECTOR_PRICE,
+	"battery_beam": TOOL_BATTERY_BEAM_PRICE,
+	"drain_pan": TOOL_DRAIN_PAN_PRICE,
+	"brake_gauge": TOOL_BRAKE_GAUGE_PRICE,
+	"tire_press": TOOL_TIRE_PRESS_PRICE,
+}
 
 ## Stored from the first job. Milestone 3 is what spends it.
 const STARTING_REPUTATION := 20
@@ -124,6 +167,42 @@ static func sell_price(cost: float, major_assembly: bool = false) -> int:
 	return roundi(cost * parts_multiplier(cost, major_assembly))
 
 
+## Ids used by data/jobs/catalog.json. Numbers stay in the consts above.
+static func part_cost(part_id: String) -> int:
+	match part_id:
+		"hose":
+			return PART_HOSE_COST
+		"starter":
+			return PART_STARTER_COST
+		"battery":
+			return PART_BATTERY_COST
+		"pm_kit":
+			return PART_PM_KIT_COST
+		"seal_kit":
+			return PART_SEAL_KIT_COST
+		"water_pump":
+			return PART_WATER_PUMP_COST
+		"steering_hose":
+			return PART_STEERING_HOSE_COST
+		"tire":
+			return PART_TIRE_COST
+		"mast_chain":
+			return PART_MAST_CHAIN_COST
+		"brake_shoes":
+			return PART_BRAKE_SHOE_SET_COST
+		"lpg_regulator":
+			return PART_LPG_REGULATOR_COST
+		"contactor":
+			return PART_CONTACTOR_COST
+		_:
+			push_error("Unknown part cost: " + part_id)
+			return 0
+
+
+static func tool_price(tool_id: String) -> int:
+	return int(TOOL_PRICES.get(tool_id, 0))
+
+
 ## Labor is diagnosis plus repair, rounded up to the next 0.25 hour.
 static func billed_labor_hours(diagnosis_minutes: float, repair_minutes: float) -> float:
 	var minutes := maxf(diagnosis_minutes, 0.0) + maxf(repair_minutes, 0.0)
@@ -133,12 +212,13 @@ static func billed_labor_hours(diagnosis_minutes: float, repair_minutes: float) 
 
 
 ## Customer total, parts cost, and profit. Profit is what cash gains: the part was already paid for.
-static func quote(diagnosis_minutes: float, repair_minutes: float, drive_minutes: float, crane_minutes: float, part_cost: float, labor_rate: int, service_call: int, travel_rate: int) -> Dictionary:
+## major_assembly uses the tire / forks / reman tier. Other calls leave it false.
+static func quote(diagnosis_minutes: float, repair_minutes: float, drive_minutes: float, crane_minutes: float, part_cost: float, labor_rate: int, service_call: int, travel_rate: int, major_assembly: bool = false) -> Dictionary:
 	var hours := billed_labor_hours(diagnosis_minutes, repair_minutes)
 	var labor := roundi(hours * float(labor_rate))
 	var travel := roundi(maxf(drive_minutes, 0.0) / 60.0 * float(travel_rate))
 	var crane := roundi(maxf(crane_minutes, 0.0) / 60.0 * float(CRANE_HOURLY_FEE))
-	var parts := sell_price(part_cost)
+	var parts := sell_price(part_cost, major_assembly)
 	var cost := roundi(part_cost)
 	var total := service_call + labor + travel + FIELD_SUPPLIES_FEE + parts + crane
 	return {

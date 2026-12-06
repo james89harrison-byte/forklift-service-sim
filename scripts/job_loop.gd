@@ -48,6 +48,9 @@ var crane_minutes := 0.0
 var stock := {"hose": 1, "starter": 1}
 var last_invoice := {}
 var last_message := ""
+var session_done := false
+var callback := false
+var repair_view: Node = null
 
 var panel: CanvasLayer
 var highlight: MeshInstance3D
@@ -78,6 +81,14 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+		if (event as InputEventKey).physical_keycode == KEY_R:
+			var crane = _crane()
+			if crane != null and crane.active:
+				return
+			if _open_repair_view():
+				get_viewport().set_input_as_handled()
+			return
 	if panel == null or not event.is_pressed() or event.is_echo():
 		return
 	if event.is_action_pressed("ui_cancel") or (phase == "invoice" and event.is_action_pressed("interact")):
@@ -125,6 +136,8 @@ func accept_index(index: int) -> bool:
 	repair_minutes = 0.0
 	drive_minutes = 0.0
 	crane_minutes = 0.0
+	session_done = false
+	callback = false
 	_show_carry(false)
 	_forklift().configure(str(active["fault"]))
 	close_panel()
@@ -302,9 +315,21 @@ func _finish() -> bool:
 	return true
 
 
+func note_session(result: Dictionary) -> void:
+	diagnosis_minutes = float(result.get("diag", diagnosis_minutes))
+	repair_minutes = float(result.get("labor", repair_minutes))
+	callback = bool(result.get("callback", false))
+	if bool(result.get("ok", false)):
+		session_done = true
+		installed = true
+		removed = true
+
+
 func _repair_ready() -> bool:
 	if active.is_empty():
 		return false
+	if session_done:
+		return true
 	if bool(active["needs_crane"]):
 		var forklift = _forklift()
 		return forklift != null and forklift.old_out and forklift.new_in
@@ -361,32 +386,67 @@ func _clear_job() -> void:
 	paid = false
 	removed = false
 	installed = false
+	session_done = false
+	callback = false
 	stock["hose"] = 1
 	stock["starter"] = 1
 	_show_carry(false)
 	_roll_offers()
 
 
+func _open_repair_view() -> bool:
+	if active.is_empty() or phase == "none" or phase == "invoice":
+		return false
+	if repair_view != null and is_instance_valid(repair_view):
+		return true
+	var packed := load("res://scenes/repair/repair_view.tscn") as PackedScene
+	if packed == null:
+		return false
+	close_panel()
+	repair_view = packed.instantiate()
+	add_child(repair_view)
+	repair_view.call("start_job", str(active["fault"]), _crane_available())
+	repair_view.tree_exited.connect(func(): repair_view = null)
+	return true
+
+
 func _roll_offers() -> void:
 	offers.clear()
-	var types := ["hose", "starter", "battery"]
-	types.shuffle()
+	var power := "electric" if randf() < 0.5 else "lpg"
+	var types: Array = JobData.pick(power, randi_range(1, 3))
+	if types.is_empty():
+		types = ["hose", "starter", "battery"]
+		types.shuffle()
+		types = types.slice(0, randi_range(1, 3))
 	var names := []
 	for customer in CUSTOMERS:
 		names.append(customer)
 	names.shuffle()
-	var count := randi_range(1, 3)
-	for i in count:
-		offers.append(_make_offer(types[i], names[i]))
+	for i in types.size():
+		offers.append(_make_offer(str(types[i]), names[i]))
 
 
 func _make_offer(fault_id: String, customer: String) -> Dictionary:
-	var spec: Dictionary = JOB_SPECS[fault_id]
+	var spec: Dictionary = {}
+	var major := false
+	if JobData.has_job(fault_id):
+		var job := JobData.get_job(fault_id)
+		spec = {
+			"symptom": job["symptom"],
+			"crane": bool(job["needs_crane"]),
+			"part": str(job["part"]),
+			"cost": Economy.part_cost(str(job["part"])),
+			"hours": str(job["hours"]),
+			"title": str(job["title"]),
+		}
+		major = bool(job["major"])
+	else:
+		spec = JOB_SPECS[fault_id]
 	var part_cost := int(spec["cost"])
 	var hours := float(Economy.JOB_HOURS[spec["hours"]])
 	var wallet = get_tree().get_first_node_in_group("wallet")
 	var labor := roundi(hours * float(wallet.labor_rate))
-	var estimate := int(wallet.service_call_fee) + labor + Economy.FIELD_SUPPLIES_FEE + Economy.sell_price(part_cost)
+	var estimate := int(wallet.service_call_fee) + labor + Economy.FIELD_SUPPLIES_FEE + Economy.sell_price(part_cost, major)
 	return {
 		"fault": fault_id,
 		"customer": customer,
@@ -416,6 +476,9 @@ func _offer_block(offer: Dictionary, number: int) -> String:
 	]
 	if bool(offer["needs_crane"]):
 		block += "\n   " + _crane_status_line()
+	var missing := JobData.missing_tool_names(str(offer["fault"]))
+	if missing.size() > 0:
+		block += "\n   Requires: " + ", ".join(missing)
 	return block
 
 
@@ -433,6 +496,10 @@ func _show_diagnosis() -> void:
 	body += "\n\nPick the fault"
 	for i in FAULT_CHOICES.size():
 		body += "\n%d  %s" % [i + 5, FAULT_CHOICES[i][1]]
+	body += "\n\nR: repair view"
+	var missing := JobData.missing_tool_names(str(active["fault"]))
+	if missing.size() > 0:
+		body += "\nRequires: " + ", ".join(missing)
 	_open_panel("Diagnose", body)
 
 

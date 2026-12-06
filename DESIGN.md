@@ -28,10 +28,15 @@ Chapters 2–4 are not in the current build.
 - **Gamepad:** full support from milestone 4 via the input map (sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers).
 
 ## Repair
-- **Diagnose:** a symptom, then four checks (fluid, battery voltage, starter, leaks). Each check skips 4 in-game minutes (T). Pick the fault. A wrong pick costs 10 minutes and 2 reputation. Reputation is stored for Milestone 3.
-- **Swap:** on foot, E at the highlighted point. Remove the old part, take the new one from the truck (a box you carry), fit it, then test-run. A battery is hooked with the crane instead. The clock runs at 1 real second = 1 in-game minute.
-- **Before the service truck:** hose and starter only. The battery, and later the mast, engine, and counterweight, wait until that truck is in crane range with the outriggers down.
-- **v1 faults:** bad battery, hose or seal leak, stretched chain, bad starter, LPG valve, ignition no-start, chunked tires, brakes, blown fuse or bad contactor.
+Work on the forklift is step by step, like a mechanic. The part tree, jobs, and tools are data. Details and node names are in [docs/REPAIR.md](docs/REPAIR.md).
+
+- **Forklift:** electric or LPG. Systems (hydraulics, mast, electrical, drive, steering, cooling, fuel, engine or traction motor) break into assemblies and parts. A part lists its bolts, what has to come off first, and which fluid to drain.
+- **Open it:** press **R** on a job. Orbit the truck, click a part, and use Inspect, Remove, Install, Clean, Torque, Drain, or Fill. Hold **E** on a bolt. Parts and bolts leave the model and sit in the tray until they go back. The hood or seat deck will not close while something under it is still out.
+- **Tools:** you start with the basic hand tool set. Every other tool is bought later. A step you cannot do says **Requires:** and stays grey. No ratchet, no bolts. No torque wrench, and the bolts can only be snugged, which risks a comeback.
+- **Diagnose:** multimeter, hydraulic gauge, visual check, chain gauge, fault-code reader (electric), soapy-water LPG check, brake gauge. Readings land on a sheet. You pick the bad parts. Some symptoms have more than one cause, and some jobs have two bad parts.
+- **Finish:** labor minutes are the steps you actually did, plus the diagnosis time, and they feed the invoice. A test run fails if a bad part in that system is still bad, fluid is out, or a cover is open. That miss is a callback. A drained hose that you pull anyway makes a mess and does not come off. The traction battery still uses the crane, and only after the cables and the retainer are off and you own a battery lifting beam.
+- **Parts:** replacements come off the truck. If the bin is empty the job flags waiting on parts for the shop code to fill. A dirty screen or connector can be cleaned and reused. New gaskets go on where the part asks for them.
+- **Board:** jobs are weighted hydraulics, then PM, then no-start, brakes, starter, cooling, steering, battery, tires, mast chain, LPG. LPG jobs only roll for an LPG truck. Battery jobs only roll for an electric one. A card lists tools you do not own yet.
 
 ## Economy
 Rounded real-world ballparks. Tables, part tiers, job mix, call flow, and later-chapter figures are in [docs/ECONOMY.md](docs/ECONOMY.md). The only copy in code is `scripts/economy.gd`.
@@ -53,7 +58,7 @@ Stylized, chunky, and colorful (World of Warcraft feel). Low-poly, simple lighti
 
 ## Milestones (Chapter 1)
 1. **Greybox:** test zone and third-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; E buys, F enters only an owned truck. F4 toggles a debug drive on the F-750, and that counts as having the crane truck.
-2. **Repair loop (done):** job terminal at the storage unit, one SITE forklift, three faults (hose, starter, dead battery). The battery needs the crane truck and is delivered on a pallet. Invoice uses the starting rates, quarter-hour labor, travel, the $20 supplies fee, tiered parts, and $40/hr crane time. Buying and stocking parts is Milestone 3. M2 restocks the hose and starter after each job and treats that cost as already paid.
+2. **Repair loop:** job terminal at the storage unit, one SITE forklift, and the Chapter 1 job list in `data/jobs/catalog.json`. Hose, starter, and battery still have the simple on-foot swap. **R** opens the part-tree repair. The battery needs the crane truck and is delivered on a pallet. Invoice uses the starting rates, quarter-hour labor, travel, the $20 supplies fee, tiered parts, and $40/hr crane time. Buying tools and stocking parts is still later. M2 restocks the hose and starter after each job and treats that cost as already paid.
 3. **Economy + full loop:** the rest of the city, fuel, storage rent, the rates screen, complaints, rivals, the full fault list, buying and stocking parts, then the pickup, the crane truck, and the lot as the win.
 4. **Polish:** art, audio, UI, gamepad, a save, and RX 580 performance tuning.
 

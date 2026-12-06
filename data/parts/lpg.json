@@ -1,0 +1,127 @@
+{
+  "variant": "lpg",
+  "parts": [
+    {
+      "id": "engine_hood",
+      "name": "Engine hood",
+      "system": "engine",
+      "assembly": "engine",
+      "cover": true,
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "latch_l", "name": "hood latch left", "tool": "hand_tools", "torque": false, "kind": "latch"},
+        {"id": "latch_r", "name": "hood latch right", "tool": "hand_tools", "torque": false, "kind": "latch"}
+      ]
+    },
+    {
+      "id": "service_cover",
+      "name": "Engine side cover",
+      "system": "hydraulics",
+      "assembly": "engine",
+      "cover": true,
+      "blocked_by": ["engine_hood"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "cover bolt 1", "tool": "ratchet", "torque": true, "kind": "bolt"},
+        {"id": "b2", "name": "cover bolt 2", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "starter",
+      "name": "Starter",
+      "system": "engine",
+      "assembly": "engine",
+      "replace": true,
+      "blocked_by": ["engine_hood"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "starter bolt 1", "tool": "ratchet", "torque": true, "kind": "bolt"},
+        {"id": "b2", "name": "starter bolt 2", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "starter_battery",
+      "name": "Starter battery",
+      "system": "electrical",
+      "assembly": "engine",
+      "replace": true,
+      "blocked_by": ["engine_hood"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "pos", "name": "positive connector", "tool": "hand_tools", "torque": false, "kind": "connector"},
+        {"id": "neg", "name": "negative connector", "tool": "hand_tools", "torque": false, "kind": "connector"}
+      ]
+    },
+    {
+      "id": "water_pump",
+      "name": "Water pump",
+      "system": "cooling",
+      "assembly": "cooling",
+      "replace": true,
+      "gasket": true,
+      "drain": "coolant",
+      "blocked_by": ["engine_hood"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "pump bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "radiator_hose",
+      "name": "Radiator hose",
+      "system": "cooling",
+      "assembly": "cooling",
+      "replace": true,
+      "drain": "coolant",
+      "blocked_by": ["engine_hood"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "clamp", "name": "hose clamp", "tool": "hand_tools", "torque": false, "kind": "clamp"}
+      ]
+    },
+    {
+      "id": "lpg_lockoff",
+      "name": "LPG lockoff",
+      "system": "fuel",
+      "assembly": "fuel",
+      "blocked_by": ["engine_hood"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "plug", "name": "lockoff connector", "tool": "hand_tools", "torque": false, "kind": "connector"}
+      ]
+    },
+    {
+      "id": "lpg_regulator",
+      "name": "LPG regulator",
+      "system": "fuel",
+      "assembly": "fuel",
+      "replace": true,
+      "blocked_by": ["lpg_lockoff"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "regulator bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "lpg_hose",
+      "name": "LPG hose",
+      "system": "fuel",
+      "assembly": "fuel",
+      "replace": true,
+      "blocked_by": ["lpg_lockoff"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "clamp", "name": "hose clamp", "tool": "hand_tools", "torque": false, "kind": "clamp"}
+      ]
+    }
+  ]
+}

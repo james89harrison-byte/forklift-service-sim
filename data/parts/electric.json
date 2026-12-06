@@ -1,0 +1,162 @@
+{
+  "variant": "electric",
+  "parts": [
+    {
+      "id": "seat_deck",
+      "name": "Seat deck",
+      "system": "electrical",
+      "assembly": "operator_station",
+      "cover": true,
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "latch_l", "name": "seat latch left", "tool": "hand_tools", "torque": false, "kind": "latch"},
+        {"id": "latch_r", "name": "seat latch right", "tool": "hand_tools", "torque": false, "kind": "latch"}
+      ]
+    },
+    {
+      "id": "floorplate",
+      "name": "Floorplate",
+      "system": "electrical",
+      "assembly": "operator_station",
+      "cover": true,
+      "blocked_by": ["seat_deck"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "floor bolt 1", "tool": "ratchet", "torque": true, "kind": "bolt"},
+        {"id": "b2", "name": "floor bolt 2", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "battery_cover",
+      "name": "Battery cover",
+      "system": "electrical",
+      "assembly": "battery_pack",
+      "cover": true,
+      "blocked_by": ["seat_deck"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "cover bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "battery_retainer",
+      "name": "Battery retainer",
+      "system": "electrical",
+      "assembly": "battery_pack",
+      "blocked_by": ["battery_cover"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "retainer bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "battery_cables",
+      "name": "Battery cables",
+      "system": "electrical",
+      "assembly": "battery_pack",
+      "blocked_by": ["floorplate", "battery_cover"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "pos", "name": "positive connector", "tool": "hand_tools", "torque": false, "kind": "connector"},
+        {"id": "neg", "name": "negative connector", "tool": "hand_tools", "torque": false, "kind": "connector"}
+      ]
+    },
+    {
+      "id": "battery",
+      "name": "Traction battery",
+      "system": "electrical",
+      "assembly": "battery_pack",
+      "replace": true,
+      "crane": true,
+      "blocked_by": ["battery_cables", "battery_retainer"],
+      "remove_tools": ["battery_beam"],
+      "install_tools": ["battery_beam"],
+      "fasteners": []
+    },
+    {
+      "id": "fuse",
+      "name": "Main fuse",
+      "system": "electrical",
+      "assembly": "control",
+      "replace": true,
+      "blocked_by": ["floorplate"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "clip", "name": "fuse clip", "tool": "hand_tools", "torque": false, "kind": "clip"}
+      ]
+    },
+    {
+      "id": "contactor",
+      "name": "Contactor",
+      "system": "electrical",
+      "assembly": "control",
+      "replace": true,
+      "blocked_by": ["floorplate"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "contactor bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "dirty_connector",
+      "name": "Traction connector",
+      "system": "electrical",
+      "assembly": "control",
+      "replace": true,
+      "cleanable": true,
+      "blocked_by": ["floorplate"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "plug", "name": "connector plug", "tool": "hand_tools", "torque": false, "kind": "connector"}
+      ]
+    },
+    {
+      "id": "service_cover",
+      "name": "Hydraulic service cover",
+      "system": "hydraulics",
+      "assembly": "hydraulics",
+      "cover": true,
+      "blocked_by": ["seat_deck"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "cover bolt 1", "tool": "ratchet", "torque": true, "kind": "bolt"},
+        {"id": "b2", "name": "cover bolt 2", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "motor_cover",
+      "name": "Motor cover",
+      "system": "traction",
+      "assembly": "traction_motor",
+      "cover": true,
+      "blocked_by": ["seat_deck"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "motor cover bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "traction_motor",
+      "name": "Traction motor",
+      "system": "traction",
+      "assembly": "traction_motor",
+      "replace": true,
+      "blocked_by": ["motor_cover"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "motor bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    }
+  ]
+}

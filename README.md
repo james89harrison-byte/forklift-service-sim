@@ -86,6 +86,12 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `scripts/orbit_camera.gd` | Shared mouse orbit with spring-arm collision |
 | `scripts/hud.gd` | Cash, clock, job line, hints, and FPS counter |
 | `scripts/job_loop.gd` | Job board, diagnosis, swap steps, invoice |
+| `scripts/repair/` | Part tree, tools, diagnosis readings, repair view |
+| `data/jobs/` | Job cards: symptoms, bad parts, weights |
+| `data/parts/` | Forklift systems, assemblies, bolts, fluids |
+| `data/tools/` | Tool names. Prices stay in `scripts/economy.gd` |
+| `docs/REPAIR.md` | Node names and the repair rules |
+| `tests/repair_test.gd` | Headless part-tree check. Prints `REPAIR_OK` |
 | `scripts/forklift_unit.gd` | The SITE forklift, batteries, and job marker |
 | `scripts/crane_rig.gd` | Crane slew, boom, winch, and hook |
 | `tests/milestone1_test.gd` | Headless enter/exit and driving check |
@@ -156,8 +162,13 @@ godot --headless --path . --import
 godot --headless --path . --quit-after 120
 godot --headless --path . --script res://tests/milestone1_test.gd
 godot --headless --path . --script res://tests/milestone2_test.gd
+godot --headless --path . --script res://tests/repair_test.gd
 ```
 
 The first test spawns the block, walks, jumps, buys the pickup, drives, steers, and checks the crane side. It prints `MILESTONE1_OK`.
 
 The second test accepts each job, diagnoses it, swaps the part, and checks the invoice against the formula. It also checks that the battery job is blocked without the crane truck, then drives the hook with the crane actions until the battery snaps in. It prints `MILESTONE2_OK`.
+
+The repair test walks the part tree: covers and bolts in order, tools you have not bought, each diagnosis reading, a two-fault job, a comeback, cleaning a screen, and labor minutes on the invoice. It prints `REPAIR_OK`.
+
+On a job, press **R** for that view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs.
