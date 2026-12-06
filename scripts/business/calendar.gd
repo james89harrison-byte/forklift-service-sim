@@ -10,6 +10,10 @@ func advance() -> bool:
 	return month_serial() != before
 
 
+func week_index() -> int:
+	return int((day - 1) / Economy.DAYS_PER_WEEK)
+
+
 func month_serial() -> int:
 	return int((day - 1) / _span()) + 1
 

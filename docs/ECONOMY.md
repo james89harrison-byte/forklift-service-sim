@@ -1,6 +1,42 @@
 # Economy numbers
 
-Rounded real-world ballparks for the game. Change them in `scripts/economy.gd`. No shop, vendor, or customer names belong here. [DESIGN.md](../DESIGN.md) is the short version.
+Rounded real-world ballparks for the game. Chapter 1 prices live in `scripts/economy.gd`. Chapter 0 wages, living costs, and startup lines live in `data/employer/opening.json`. No real shop, vendor, or customer names belong here. [DESIGN.md](../DESIGN.md) is the short version.
+
+## Chapter 0 — Pellam Lift
+
+A new game starts employed. Pellam Lift is a fictional dealer. Pay is hourly. A shop ticket does not pay a flat rate.
+
+| Item | Value |
+|---|---|
+| Pocket cash | $200 |
+| Wage | $30 per hour on the clock |
+| Tax and withholding | 22% of gross, one line |
+| Rent | $240 a week |
+| Food | $110 a week |
+| Personal phone | $20 a week |
+
+A 40-hour week is $1,200 gross, $264 withheld, $936 net. Living costs $370. About $566 stays in cash. Hours are the minutes between clock-in and clock-out. The week pays on the morning the week rolls, whether or not a ticket was closed.
+
+**Bench rule.** Clocked in, the dealer bench loans `hand_tools`, `ratchet`, `drain_pan`, `grease_gun`, and `multimeter`. Basic repair steps work without owning those. Clocking out takes the loan back. Specialty gates are never loaned: torque wrench, hydraulic gauge, code reader, impact gun, jack, hose crimper, battery beam, chain gauge, LPG detector, brake gauge, and tire press. A step that needs one waits until the tool is in the personal toolbox. Dorrin purchases stay yours, at the shop toolbox, and they come with you when you leave.
+
+The minimum set to leave is your own ratchet, multimeter, torque wrench, hydraulic gauge, and drain pan.
+
+### Startup costs
+
+The screen lists these. The cushion is not a fee. It has to be left in cash after the other lines are paid. Confirming quits the job and turns on Chapter 1.
+
+| Line | Amount | After you open |
+|---|---|---|
+| Business filing and license | $500 | one time |
+| General liability insurance down payment | $100 | $100 a month |
+| Commercial truck insurance down payment | $250 | $250 a month, same as `STARTUP_INSURANCE_MONTH` |
+| Business phone line | $80 | $80 a month, same as `STARTUP_PHONE_MONTH` |
+| Starting parts stock | $800 | 4 hoses, 1 starter, 2 seal kits, and $150 of supplies |
+| Recommended cash cushion | $2,000 | kept in the account |
+
+The down payments are the first month of those three bills. The first company month charges storage rent only. The next month charges storage, general liability, truck insurance, and the business phone. Card processing is unchanged.
+
+The used service truck is still $75,000. At about $566 saved a week, that truck is a long clock-in on purpose. Change the JSON to retune it. The pickup at $4,500 does not satisfy the gate.
 
 ## Player-set rates
 
@@ -37,7 +73,8 @@ A return visit after Waiting on Parts bills the service call again. Travel is ch
 
 | Item | Value |
 |---|---|
-| Starting savings | $6,000, and no truck. The $4,500 pickup leaves about the price of a basic tool set |
+| Pocket cash | $200 at the Pellam Lift clock. Chapter 0, not a $6,000 start |
+| Chapter 1 reference cash | $6,000 still sits on `Economy.STARTING_CASH` for the old buy checks. A new game does not grant it |
 | Beater pickup | $4,500. Old half-ton, high miles |
 | Used crane truck | $75,000. Older, high-mile medium-duty truck with a service body and crane |
 | New crane truck | $250,000 reference for Chapters 2–3. Not for sale in v1 |
@@ -57,8 +94,9 @@ A month is 28 days. These come out on the night the month changes. Fuel comes ou
 | Bill | When | Amount |
 |---|---|---|
 | Storage rent | every month | $200 |
-| Insurance | month, only after the used crane truck is owned | $250 |
-| Phone | month, only after that truck is owned | $80 |
+| General liability | month, once the company is open | $100. The startup down payment covers the first month |
+| Truck insurance | month, only after the used crane truck is owned | $250. The startup down payment covers the first month |
+| Business phone | month, only after that truck is owned | $80. The startup line covers the first month |
 | Card processing | month, from invoices | 1% of invoice totals |
 | Fuel | end of day | gas $3.20/gal at 14 mpg, diesel $3.80/gal at 8 mpg |
 

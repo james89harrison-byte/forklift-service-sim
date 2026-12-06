@@ -15,7 +15,7 @@ CACHE="${GODOT_CACHE_DIR:-$HOME/.cache/godot/${GODOT_VERSION}}"
 ZIP_URL="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${BIN_NAME}.zip"
 ZIP_SHA256="cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
 
-SHOTS=(storage_unit for_sale_lot job_site truck_closeup crane)
+SHOTS=(storage_unit for_sale_lot job_site truck_closeup crane eye_height dealer_shop paycheck_stub startup_screen)
 
 log() { printf '%s\n' "$*"; }
 die() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
@@ -211,7 +211,7 @@ capture_screenshots() {
       return 1
     fi
     if ! shot_pngs_ok; then
-      log "Screenshot attempt did not write five PNGs (${how})"
+      log "Screenshot attempt did not write the screenshot set (${how})"
       return 1
     fi
     printf 'command=%s\n' "$how" >> "${ROOT}/artifacts/screenshots/renderer.txt"

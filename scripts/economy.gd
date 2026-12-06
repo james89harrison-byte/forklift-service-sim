@@ -4,6 +4,7 @@ extends Object
 ## Change them here. DESIGN.md mirrors this list. No vendor or customer names.
 
 
+## Chapter 1 reference cash. A new game uses OpeningTable.pocket_cash instead.
 const STARTING_CASH := 6000
 const PICKUP_PRICE := 4500
 const USED_SERVICE_TRUCK_PRICE := 75000
