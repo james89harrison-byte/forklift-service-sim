@@ -31,6 +31,10 @@ func _ready() -> void:
 	jobs.name = "Jobs"
 	jobs.set_script(load("res://scripts/job_loop.gd"))
 	add_child(jobs)
+	var business := Node.new()
+	business.name = "Business"
+	business.set_script(load("res://scripts/business/office.gd"))
+	add_child(business)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

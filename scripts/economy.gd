@@ -10,9 +10,17 @@ const USED_SERVICE_TRUCK_PRICE := 75000
 ## A new medium-duty truck with a service body and a big crane. Not sold in Chapter 1.
 const NEW_SERVICE_TRUCK_PRICE := 250000
 const STORAGE_RENT_MONTH := 200
-## $200/month, billed weekly in the game.
+## Same $200, stated per week. Chapter 1 deducts the monthly figure once.
 const STORAGE_RENT_WEEK := 50
 const OPEN_LOT_PRICE := 150000
+## 7-day weeks, 4 weeks to a month. The month ends on the night day 28 becomes day 29.
+const DAYS_PER_WEEK := 7
+const WEEKS_PER_MONTH := 4
+## A shift starts at 8:00 AM. The day ends at 6:00 PM if the player has not slept.
+const DAY_START_MINUTES := 8 * 60
+const DAY_END_MINUTES := 18 * 60
+## Cash below zero warns the player. This many days still negative is game over.
+const INSOLVENCY_DAYS := 30
 
 ## The player can change these any time. A new company starts low.
 const STARTING_LABOR_RATE := 85
@@ -35,6 +43,19 @@ const PARTS_MULT_OVER_1000 := 1.3
 const PARTS_MULT_MAJOR := 1.25
 const GAS_PRICE_PER_GALLON := 3.20
 const DIESEL_PRICE_PER_GALLON := 3.80
+## Miles per gallon. Pickup is gas. The service truck is diesel.
+const PICKUP_MPG := 14.0
+const SERVICE_TRUCK_MPG := 8.0
+const METERS_PER_MILE := 1609.344
+## Mature insurance is $4,000 across 4 trucks ($1,000 each).
+## One older startup truck pays a quarter of that per-truck figure.
+const STARTUP_INSURANCE_MONTH := 250
+## One business line, billed with insurance once a work truck is owned.
+const STARTUP_PHONE_MONTH := 80
+## A raise larger than this share of the customer's last rate is a jump.
+const RATE_JUMP_FRACTION := 0.20
+## At or below this, the customer stops calling.
+const SATISFACTION_LEAVE := 25
 const HAND_TOOLS_PRICE := 1500
 const BATTERY_COST_LOW := 4000
 const BATTERY_COST_HIGH := 8000
@@ -170,8 +191,10 @@ static func sell_price(cost: float, major_assembly: bool = false) -> int:
 ## Ids used by data/jobs/catalog.json. Numbers stay in the consts above.
 static func part_cost(part_id: String) -> int:
 	match part_id:
-		"hose":
+		"hose", "mast_hose", "radiator_hose", "lpg_hose":
 			return PART_HOSE_COST
+		"oring":
+			return PART_ORING_COST
 		"starter":
 			return PART_STARTER_COST
 		"battery":
@@ -182,9 +205,9 @@ static func part_cost(part_id: String) -> int:
 			return PART_SEAL_KIT_COST
 		"water_pump":
 			return PART_WATER_PUMP_COST
-		"steering_hose":
+		"steering_hose", "steer_hose":
 			return PART_STEERING_HOSE_COST
-		"tire":
+		"tire", "drive_tire":
 			return PART_TIRE_COST
 		"mast_chain":
 			return PART_MAST_CHAIN_COST
@@ -212,15 +235,16 @@ static func billed_labor_hours(diagnosis_minutes: float, repair_minutes: float) 
 
 
 ## Customer total, parts cost, and profit. Profit is what cash gains: the part was already paid for.
-## major_assembly uses the tire / forks / reman tier. Other calls leave it false.
-static func quote(diagnosis_minutes: float, repair_minutes: float, drive_minutes: float, crane_minutes: float, part_cost: float, labor_rate: int, service_call: int, travel_rate: int, major_assembly: bool = false) -> Dictionary:
+## major_assembly uses the tire / forks / reman tier. return_visits adds another service call.
+static func quote(diagnosis_minutes: float, repair_minutes: float, drive_minutes: float, crane_minutes: float, part_cost: float, labor_rate: int, service_call: int, travel_rate: int, major_assembly: bool = false, return_visits: int = 0) -> Dictionary:
 	var hours := billed_labor_hours(diagnosis_minutes, repair_minutes)
 	var labor := roundi(hours * float(labor_rate))
 	var travel := roundi(maxf(drive_minutes, 0.0) / 60.0 * float(travel_rate))
 	var crane := roundi(maxf(crane_minutes, 0.0) / 60.0 * float(CRANE_HOURLY_FEE))
 	var parts := sell_price(part_cost, major_assembly)
 	var cost := roundi(part_cost)
-	var total := service_call + labor + travel + FIELD_SUPPLIES_FEE + parts + crane
+	var calls := service_call * (1 + maxi(return_visits, 0))
+	var total := calls + labor + travel + FIELD_SUPPLIES_FEE + parts + crane
 	return {
 		"labor_hours": hours,
 		"labor": labor,
@@ -229,10 +253,18 @@ static func quote(diagnosis_minutes: float, repair_minutes: float, drive_minutes
 		"parts": parts,
 		"parts_cost": cost,
 		"supplies": FIELD_SUPPLIES_FEE,
-		"service_call": service_call,
+		"service_call": calls,
 		"total": total,
 		"profit": total - cost,
 	}
+
+
+static func fuel_cost(gas_gallons: float, diesel_gallons: float) -> int:
+	return roundi(gas_gallons * GAS_PRICE_PER_GALLON + diesel_gallons * DIESEL_PRICE_PER_GALLON)
+
+
+static func card_fee(invoice_total: int) -> int:
+	return roundi(float(invoice_total) * CARD_FEE_SHARE)
 
 
 static func money(amount: int) -> String:

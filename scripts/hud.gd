@@ -18,7 +18,7 @@ func _ready() -> void:
 	_status = Label.new()
 	_status.name = "StatusLabel"
 	_status.position = Vector2(16, 80)
-	_status.size = Vector2(920, 90)
+	_status.size = Vector2(980, 160)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status.add_theme_font_size_override("font_size", 22)
@@ -45,7 +45,14 @@ func _process(delta: float) -> void:
 		_cash.text = Economy.money(wallet.cash)
 	var jobs = get_tree().get_first_node_in_group("jobs")
 	if jobs != null:
-		_status.text = "%s    Rep %d" % [jobs.clock_text(), jobs.reputation]
+		var when := str(jobs.clock_text())
+		var business := get_tree().get_first_node_in_group("business")
+		if business != null:
+			when = str(business.date_text())
+			var banner := str(business.banner_text())
+			if banner != "":
+				when += "\n" + banner
+		_status.text = "%s    Rep %d" % [when, jobs.reputation]
 		var job_line: String = jobs.hud_job()
 		if job_line != "":
 			_status.text += "\n" + job_line
@@ -84,6 +91,14 @@ func _hint_text() -> String:
 				var job_hint: String = jobs.hint_for(player)
 				if job_hint != "":
 					text = job_hint
+		var business := get_tree().get_first_node_in_group("business")
+		if business != null and _occupied_truck() == null and not player.crane_lock:
+			var biz_hint := str(business.hint_for(player))
+			if biz_hint == "Esc closes" or (biz_hint != "" and text.begins_with("WASD")):
+				text = biz_hint
+			var extra := str(business.extra_hint(player))
+			if extra != "" and not text.contains(extra):
+				text += "\n" + extra
 	if wallet != null and wallet.status_time > 0.0 and not text.contains(wallet.status_text):
 		text += "\n" + wallet.status_text
 	if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
