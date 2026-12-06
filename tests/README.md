@@ -1,0 +1,30 @@
+# Tests
+
+`bash tools/verify.sh` is the run that has to pass. It runs every `tests/*.gd` file.
+
+## What a test is
+
+A `SceneTree` script. Godot runs it with:
+
+```bash
+godot --headless --path . --script res://tests/your_test.gd
+```
+
+The script loads what it needs, checks behavior, and exits. On success it prints one line that ends in `_OK`, such as `MILESTONE1_OK`, then `quit(0)`. On failure it `quit(1)`. Verify fails if a test exits non-zero, if that line is missing, or if `tests/` contains no `.gd` files.
+
+Keep the rules you are checking in `scripts/`. The test should call those, not re-implement them.
+
+Current scripts:
+
+| File | Proves |
+|---|---|
+| `tests/milestone1_test.gd` | On foot, buy the pickup, drive, crane side. Prints `MILESTONE1_OK`. |
+| `tests/milestone2_test.gd` | Job board, diagnosis, part swap, invoice, crane. Prints `MILESTONE2_OK`. |
+
+## gdUnit4
+
+Not installed. These tests are not gdUnit4 suites. See [AGENTS.md](../AGENTS.md) for why, and for the command verify will use if `addons/gdUnit4` is added later.
+
+## Performance numbers
+
+Not a `tests/` script. Open `scenes/perf/perf_test.tscn` and press **F6**. Budget and the output files are described in [AGENTS.md](../AGENTS.md).

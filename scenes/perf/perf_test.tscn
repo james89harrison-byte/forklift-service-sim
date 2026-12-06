@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cperfpath0001"]
+
+[ext_resource type="Script" uid="uid://ckrgfsycw6tnd" path="res://scenes/perf/perf_test.gd" id="1_perf"]
+
+[node name="PerfTest" type="Node3D"]
+script = ExtResource("1_perf")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 8, -40)
+current = true
+fov = 60.0
