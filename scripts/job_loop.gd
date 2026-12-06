@@ -66,6 +66,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_highlight()
+	_place_carry()
 	if panel != null or _office_screen_open():
 		return
 	clock_minutes += delta
@@ -85,6 +86,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (event as InputEventKey).physical_keycode == KEY_R:
 			var crane = _crane()
 			if crane != null and crane.active:
+				return
+			if repair_view != null and is_instance_valid(repair_view):
+				get_viewport().set_input_as_handled()
+				return
+			if not _aiming_at_forklift():
 				return
 			if _open_repair_view():
 				get_viewport().set_input_as_handled()
@@ -176,46 +182,53 @@ func guess_fault(fault_id: String) -> bool:
 	return false
 
 
-func try_interact(player: Node3D) -> bool:
+func try_interact(player: Node3D, focus: Node = null) -> bool:
 	if phase == "invoice":
+		if focus != null:
+			return false
 		close_panel()
 		return true
 	if panel != null:
+		if focus != null:
+			return false
 		return true
-	if _near_station(player):
+	if _near_station(player) and _focus_ok(focus, _station()):
 		return _enter_crane(player)
 	if phase == "waiting_parts":
+		var bin := _usable_bin(player)
+		if focus != null and not _focus_ok(focus, bin):
+			return false
 		if removed and carrying == "" and _near_bin(player) and int(stock.get(str(active.get("part", "")), 0)) > 0:
 			phase = "repair"
 			return _grab()
 		_say("Waiting on Parts. Buy the %s. The return visit is another service call." % str(active.get("part", "part")))
 		return true
 	if bool(active.get("inspect_only", false)):
-		if (phase == "travel" or phase == "diagnose") and _near_forklift(player):
+		if (phase == "travel" or phase == "diagnose") and _near_forklift(player) and _focus_ok(focus, _forklift()):
 			phase = "repair"
 			if diagnosis_minutes <= 0.0:
 				diagnosis_minutes = 90.0
 				clock_minutes += 90.0
 			_say("PM inspection. Press E again to sign off.")
 			return true
-		if phase == "repair" and _near_forklift(player):
+		if phase == "repair" and _near_forklift(player) and _focus_ok(focus, _forklift()):
 			return _finish()
 	if phase == "repair" and not bool(active["needs_crane"]):
-		if not removed and _near_work(player):
+		if not removed and _near_work(player) and _focus_ok(focus, _forklift()):
 			removed = true
 			_say("Old part is off. Get the new one from the truck.")
 			return true
-		if removed and carrying == "" and _near_bin(player):
+		if removed and carrying == "" and _near_bin(player) and _focus_ok(focus, _usable_bin(player)):
 			return _grab()
-		if carrying != "" and _near_work(player):
+		if carrying != "" and _near_work(player) and _focus_ok(focus, _forklift()):
 			carrying = ""
 			installed = true
 			_show_carry(false)
 			_say("Part is in. Test run the forklift.")
 			return true
-		if installed and _near_forklift(player):
+		if installed and _near_forklift(player) and _focus_ok(focus, _forklift()):
 			return _finish()
-	if phase == "repair" and bool(active["needs_crane"]) and _near_forklift(player):
+	if phase == "repair" and bool(active["needs_crane"]) and _near_forklift(player) and _focus_ok(focus, _forklift()):
 		if _repair_ready():
 			return _finish()
 		if not _crane_available():
@@ -223,11 +236,11 @@ func try_interact(player: Node3D) -> bool:
 		else:
 			_say("Use the crane. Hook the old battery out, then lower the new one in.")
 		return true
-	if (phase == "travel" or phase == "diagnose") and _near_forklift(player):
+	if (phase == "travel" or phase == "diagnose") and _near_forklift(player) and _focus_ok(focus, _forklift()):
 		phase = "diagnose"
 		_show_diagnosis()
 		return true
-	if _near_terminal(player):
+	if _near_terminal(player) and _focus_ok(focus, _terminal()):
 		_show_board()
 		return true
 	return false
@@ -676,6 +689,19 @@ func _build_carry() -> void:
 	player.get_node("Body").add_child(_carry)
 
 
+func _place_carry() -> void:
+	if _carry == null or not _carry.visible:
+		return
+	var player := _player()
+	if player == null:
+		return
+	var cam := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+	if cam == null or not cam.current:
+		return
+	_carry.global_position = cam.global_position + cam.global_basis * Vector3(0.32, -0.28, -0.65)
+	_carry.global_basis = cam.global_basis
+
+
 func _near_forklift(player: Node3D) -> bool:
 	var forklift = _forklift()
 	return forklift != null and _flat(player.global_position, forklift.global_position) <= FORKLIFT_RANGE
@@ -712,8 +738,39 @@ func _near_terminal(who: Node3D) -> bool:
 
 
 func _near_station(who: Node3D) -> bool:
-	var station := get_node_or_null("../ServiceTruck/CraneStation") as Node3D
+	var station := _station()
 	return station != null and _flat(who.global_position, station.global_position) <= CRANE_RANGE
+
+
+func _aiming_at_forklift() -> bool:
+	var player := _player()
+	if player == null or not (_near_forklift(player) or _near_work(player)):
+		return false
+	if not player.has_method("interact_focus"):
+		return true
+	var focus: Dictionary = player.interact_focus()
+	var node := focus.get("node") as Node
+	if node == null:
+		return false
+	return _focus_ok(node, _forklift())
+
+
+func _focus_ok(focus: Node, target: Node) -> bool:
+	if focus == null:
+		return true
+	if target == null:
+		return false
+	if focus == target:
+		return true
+	return target.is_ancestor_of(focus) or focus.is_ancestor_of(target)
+
+
+func _terminal() -> Node:
+	return get_node_or_null("../CityBlock/JobTerminal")
+
+
+func _station() -> Node3D:
+	return get_node_or_null("../ServiceTruck/CraneStation") as Node3D
 
 
 func _finding(fault_id: String, check_id: String) -> String:
