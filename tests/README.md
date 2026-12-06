@@ -18,11 +18,12 @@ Current scripts:
 
 | File | Proves |
 |---|---|
-| `tests/first_person_test.gd` | Eye-height camera, hidden body mesh, center ray on a truck. Prints `FIRST_PERSON_OK`. |
+| `tests/first_person_test.gd` | Eye-height camera, hidden body mesh, center ray on a truck and the tool store. Prints `FIRST_PERSON_OK`. |
 | `tests/milestone1_test.gd` | On foot, buy the pickup, drive, crane side. Prints `MILESTONE1_OK`. |
 | `tests/milestone2_test.gd` | Job board, diagnosis, part swap, invoice, crane. Prints `MILESTONE2_OK`. |
 | `tests/repair_test.gd` | Part order, tools, readings, two faults, comeback, cleaning. Prints `REPAIR_OK`. |
 | `tests/jobs_test.gd` | Every catalog job: diagnosis, the swap, invoice math. Prints `JOBS_OK`. |
+| `tests/tool_store_test.gd` | Tool catalog prices, repair-gate coverage, and the store screen. Prints `TOOL_STORE_OK`. |
 
 ## gdUnit4
 

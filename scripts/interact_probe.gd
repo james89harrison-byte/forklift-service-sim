@@ -292,6 +292,8 @@ func _office_prompt(prop: Node, player: CharacterBody3D) -> String:
 	var business := get_tree().get_first_node_in_group("business")
 	if business == null:
 		return ""
+	if str(prop.name) == "ToolTruck":
+		return "[E] Tool Store"
 	var hint := str(business.hint_for(player))
 	if hint == "" or hint == "Esc closes":
 		return ""

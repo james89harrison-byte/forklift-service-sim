@@ -62,6 +62,8 @@ func _run(main: Node) -> void:
 	var prompt := hud.get_node("InteractPrompt") as Label
 	_check(prompt.visible and prompt.text.contains("[E]"), "the HUD shows the ray prompt (%s)" % prompt.text)
 
+	await _tool_store(main, player)
+
 	if _failed:
 		push_error("First person test failed")
 		quit(1)
@@ -70,9 +72,62 @@ func _run(main: Node) -> void:
 		quit(0)
 
 
+func _tool_store(main: Node, player: CharacterBody3D) -> void:
+	var business := main.get_node("Business")
+	var truck := business.get_node_or_null("ToolTruck") as Node3D
+	_check(truck != null, "the tool truck exists")
+	if truck == null:
+		return
+	var mesh := truck.get_child(0) as MeshInstance3D
+	player.global_position = truck.get_node("Spot").global_position
+	for _i in 8:
+		await physics_frame
+	_aim_at(player, mesh.global_position)
+	player.refresh_look()
+	var focus: Dictionary = player.interact_focus()
+	var text := str(focus.get("prompt", ""))
+	_check(str(focus.get("kind", "")) == "ToolTruck", "the center ray selects the tool truck (%s)" % str(focus.get("kind", "")))
+	_check(text.contains("[E]") and text.contains("Tool Store"), "the tool truck prompt is [E] Tool Store (%s)" % text)
+	_tap("interact")
+	for _i in 4:
+		await physics_frame
+	_check(business.store_screen != null, "E at the tool truck opens the store")
+	business.close_store()
+	business.open_screen()
+	_check(business.screen != null and business.store_screen == null, "the office book is open without the store")
+	_press_key(KEY_N)
+	for _i in 4:
+		await process_frame
+	_check(business.store_screen != null, "N on the office book opens the tool store")
+
+
 func _aim_at(player: CharacterBody3D, at: Vector3) -> void:
 	var pivot := player.get_node("CameraPivot") as Node3D
 	pivot.look_at(at, Vector3.UP)
+
+
+func _tap(action: String) -> void:
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	Input.parse_input_event(press)
+	var release := InputEventAction.new()
+	release.action = action
+	release.pressed = false
+	Input.parse_input_event(release)
+
+
+func _press_key(code: Key) -> void:
+	var press := InputEventKey.new()
+	press.pressed = true
+	press.physical_keycode = code
+	press.keycode = code
+	Input.parse_input_event(press)
+	var release := InputEventKey.new()
+	release.pressed = false
+	release.physical_keycode = code
+	release.keycode = code
+	Input.parse_input_event(release)
 
 
 func _check(ok: bool, message: String) -> void:

@@ -46,7 +46,7 @@ A return visit after Waiting on Parts bills the service call again. Travel is ch
 | Field supplies | $20 on every road call |
 | Crane time | $40/hr, only once the player owns a crane truck |
 | Fuel | gas $3.20/gal (pickup), diesel $3.80/gal (service truck) |
-| Hand tools | $1,500. Already owned at the start. Later tools are bought from the tool truck |
+| Hand tools | $1,500 field hand kit, already owned. The tool store sells individual tools and small sets |
 | Forklift battery | $4,000–$8,000 part cost, then the tier below |
 | Reputation | 0–100, start at 20. Good or fast job +2–5, late −3, callback −8 |
 
@@ -66,7 +66,7 @@ Insurance is a quarter of the mature per-truck amount ($4,000 / 4 = $1,000, then
 
 Cash below zero is a warning. Cash still negative for 30 in-game days is game over.
 
-Tool names and categories are in `data/tools/tools.json`. The dollar amounts are `TOOL_PRICES` in `scripts/economy.gd`. The tool truck calls `ToolInventory.has_tool` and `ToolInventory.add_tool`. The hand set is the one the inventory grants at the start. The rest of that list is what the player saves up for.
+Gate names are in `data/tools/tools.json`. The store catalog is `data/tools/catalog.json`. Dollar amounts are `tool_price` and `catalog_price` in `scripts/economy.gd`. Buying an item grants one or more `ToolInventory` ids. Cash is the only requirement. The hand kit is the item the inventory grants at the start.
 
 ## Parts
 

@@ -1,0 +1,71 @@
+{
+  "comment": "Fictional Dorrin tool store. Prices are checked against Economy.catalog_price. Each item grants ToolInventory ids.",
+  "brand": "Dorrin",
+  "budget_name": "Dorrin Lot",
+  "categories": [
+    {"id": "sockets", "name": "Sockets"},
+    {"id": "wrenches", "name": "Wrenches"},
+    {"id": "torque", "name": "Torque"},
+    {"id": "hand", "name": "Hand"},
+    {"id": "meters", "name": "Meters"},
+    {"id": "gauges", "name": "Gauges"},
+    {"id": "lift", "name": "Lift"},
+    {"id": "shop", "name": "Shop"}
+  ],
+  "items": [
+    {"id": "socket_38_sae", "name": "3/8 in drive SAE socket set", "tier": "pro", "category": "sockets", "price": 100, "grants": ["ratchet"], "detail": "13 pieces, shallow and deep."},
+    {"id": "socket_38_metric", "name": "3/8 in drive metric socket set", "tier": "pro", "category": "sockets", "price": 100, "grants": ["ratchet"], "detail": "13 pieces, 8 mm to 19 mm."},
+    {"id": "socket_12_sae", "name": "1/2 in drive SAE socket set", "tier": "pro", "category": "sockets", "price": 150, "grants": ["ratchet"], "detail": "12 pieces, including deep."},
+    {"id": "socket_12_metric", "name": "1/2 in drive metric socket set", "tier": "pro", "category": "sockets", "price": 160, "grants": ["ratchet"], "detail": "12 pieces, 13 mm to 24 mm."},
+    {"id": "socket_38_pair", "name": "3/8 in drive SAE and metric sockets", "tier": "pro", "category": "sockets", "price": 180, "grants": ["ratchet"], "detail": "Both 13-piece sets."},
+    {"id": "socket_38_lot", "name": "3/8 in drive socket set", "tier": "lot", "category": "sockets", "price": 55, "grants": ["ratchet"], "detail": "SAE and metric, shallow only."},
+    {"id": "ratchet", "name": "3/8 in drive ratchet", "tier": "pro", "category": "sockets", "price": 65, "grants": ["ratchet"], "detail": "90 tooth."},
+    {"id": "ratchet_12", "name": "1/2 in drive ratchet", "tier": "pro", "category": "sockets", "price": 80, "grants": ["ratchet"], "detail": "90 tooth."},
+    {"id": "breaker_12", "name": "1/2 in drive breaker bar", "tier": "pro", "category": "sockets", "price": 50, "grants": ["ratchet"], "detail": "24 inch."},
+    {"id": "drive_38_kit", "name": "3/8 in drive service set", "tier": "pro", "category": "sockets", "price": 300, "grants": ["ratchet", "torque_wrench"], "detail": "SAE and metric sockets, a ratchet, and a 3/8 torque wrench."},
+
+    {"id": "wrench_sae", "name": "SAE combination wrench set", "tier": "pro", "category": "wrenches", "price": 200, "grants": ["ratchet"], "detail": "1/4 in to 1 in."},
+    {"id": "wrench_metric", "name": "Metric combination wrench set", "tier": "pro", "category": "wrenches", "price": 220, "grants": ["ratchet"], "detail": "8 mm to 19 mm."},
+    {"id": "wrench_set", "name": "SAE and metric wrench set", "tier": "pro", "category": "wrenches", "price": 380, "grants": ["ratchet"], "detail": "Both combination sets."},
+    {"id": "wrench_lot", "name": "Combination wrench set", "tier": "lot", "category": "wrenches", "price": 75, "grants": ["ratchet"], "detail": "The short set."},
+
+    {"id": "torque_38", "name": "3/8 in drive torque wrench", "tier": "pro", "category": "torque", "price": 100, "grants": ["torque_wrench"], "detail": "10 to 100 ft-lb."},
+    {"id": "torque_wrench", "name": "1/2 in drive torque wrench", "tier": "pro", "category": "torque", "price": 200, "grants": ["torque_wrench"], "detail": "30 to 250 ft-lb."},
+    {"id": "torque_lot", "name": "3/8 in drive torque wrench", "tier": "lot", "category": "torque", "price": 50, "grants": ["torque_wrench"], "detail": "Click type."},
+
+    {"id": "hand_tools", "name": "Basic hand tool set", "tier": "pro", "category": "hand", "price": 1500, "grants": ["hand_tools"], "detail": "Drivers, pliers, and picks. You start with this."},
+    {"id": "screwdriver_set", "name": "Screwdriver set", "tier": "pro", "category": "hand", "price": 50, "grants": ["hand_tools"], "detail": "Eight pieces."},
+    {"id": "pliers_set", "name": "Pliers set", "tier": "pro", "category": "hand", "price": 120, "grants": ["hand_tools"], "detail": "Five pieces."},
+    {"id": "seal_picks", "name": "Seal pick set", "tier": "pro", "category": "hand", "price": 25, "grants": ["hand_tools"], "detail": "Hooks and picks."},
+    {"id": "pry_set", "name": "Pry bar set", "tier": "pro", "category": "hand", "price": 60, "grants": ["hand_tools"], "detail": "Four bars."},
+    {"id": "hand_lot", "name": "Screwdrivers and pliers", "tier": "lot", "category": "hand", "price": 70, "grants": ["hand_tools"], "detail": "The short roll."},
+
+    {"id": "multimeter", "name": "Digital multimeter", "tier": "pro", "category": "meters", "price": 150, "grants": ["multimeter"], "detail": "CAT III."},
+    {"id": "clamp_meter", "name": "Clamp meter", "tier": "pro", "category": "meters", "price": 140, "grants": ["multimeter"], "detail": "DC current on a battery cable."},
+    {"id": "battery_load", "name": "Battery load tester", "tier": "pro", "category": "meters", "price": 90, "grants": ["multimeter"], "detail": "Carbon pile."},
+    {"id": "hydrometer", "name": "Battery hydrometer", "tier": "pro", "category": "meters", "price": 20, "grants": ["multimeter"], "detail": "Specific gravity."},
+    {"id": "multimeter_lot", "name": "Digital multimeter", "tier": "lot", "category": "meters", "price": 45, "grants": ["multimeter"], "detail": "CAT II."},
+    {"id": "meter_roll", "name": "Meter roll", "tier": "pro", "category": "meters", "price": 320, "grants": ["multimeter"], "detail": "Multimeter, clamp meter, and load tester."},
+
+    {"id": "lpg_detector", "name": "LPG leak detector", "tier": "pro", "category": "gauges", "price": 100, "grants": ["lpg_detector"], "detail": "Combustible gas."},
+    {"id": "lpg_lot", "name": "Gas sniffer", "tier": "lot", "category": "gauges", "price": 45, "grants": ["lpg_detector"], "detail": "The short wand."},
+    {"id": "pressure_gauges", "name": "Pressure gauge set", "tier": "pro", "category": "gauges", "price": 80, "grants": ["hyd_gauge"], "detail": "Compound and vacuum gauges."},
+    {"id": "hyd_gauge", "name": "Hydraulic pressure test kit", "tier": "pro", "category": "gauges", "price": 400, "grants": ["hyd_gauge"], "detail": "Gauge, hose, and couplers."},
+    {"id": "chain_gauge", "name": "Chain wear gauge", "tier": "pro", "category": "gauges", "price": 60, "grants": ["chain_gauge"], "detail": "Mast chain."},
+    {"id": "brake_gauge", "name": "Brake shoe gauge", "tier": "pro", "category": "gauges", "price": 85, "grants": ["brake_gauge"], "detail": "Lining thickness."},
+    {"id": "code_reader", "name": "Fault-code reader", "tier": "pro", "category": "gauges", "price": 1200, "grants": ["code_reader"], "detail": "Electric trucks."},
+    {"id": "code_lot", "name": "Basic code reader", "tier": "lot", "category": "gauges", "price": 280, "grants": ["code_reader"], "detail": "Stored codes only."},
+
+    {"id": "jack", "name": "Floor jack and jack stands", "tier": "pro", "category": "lift", "price": 400, "grants": ["jack"], "detail": "3 ton jack and a pair of stands."},
+    {"id": "jack_lot", "name": "Floor jack and jack stands", "tier": "lot", "category": "lift", "price": 190, "grants": ["jack"], "detail": "2 ton."},
+    {"id": "impact", "name": "1/2 in drive impact gun", "tier": "pro", "category": "lift", "price": 240, "grants": ["impact"], "detail": "Cordless, with one battery."},
+    {"id": "impact_lot", "name": "1/2 in drive impact gun", "tier": "lot", "category": "lift", "price": 110, "grants": ["impact"], "detail": "Cordless."},
+    {"id": "battery_beam", "name": "Battery lifting beam", "tier": "pro", "category": "lift", "price": 900, "grants": ["battery_beam"], "detail": "Hooks to the crane."},
+    {"id": "brake_day", "name": "Brake set", "tier": "pro", "category": "lift", "price": 450, "grants": ["jack", "brake_gauge"], "detail": "Jack, stands, and a shoe gauge."},
+
+    {"id": "drain_pan", "name": "Fluid drain pan", "tier": "pro", "category": "shop", "price": 35, "grants": ["drain_pan"], "detail": "Holds a hydraulic drain."},
+    {"id": "grease_gun", "name": "Grease gun", "tier": "pro", "category": "shop", "price": 50, "grants": ["grease_gun"], "detail": "Pistol grip."},
+    {"id": "hose_crimper", "name": "Hose crimper", "tier": "pro", "category": "shop", "price": 2500, "grants": ["hose_crimper"], "detail": "Makes a hose. A hose already on the truck does not need it."},
+    {"id": "tire_press", "name": "Press-on tire service", "tier": "pro", "category": "shop", "price": 1800, "grants": ["tire_press"], "detail": "The shop press for a drive tire."}
+  ]
+}

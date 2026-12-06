@@ -19,14 +19,6 @@ const PART_LABEL := {
 	"starter": "Starter",
 	"battery": "Battery",
 }
-const TOOL_KEY := {
-	KEY_M: "multimeter",
-	KEY_G: "hyd_gauge",
-	KEY_T: "torque_wrench",
-	KEY_I: "impact",
-	KEY_C: "code_reader",
-}
-
 var calendar = _Calendar.new()
 var ledger = _Ledger.new()
 var customers = _Customers.new()
@@ -44,6 +36,7 @@ var chapter_complete := false
 var lot_bought := false
 var mode := "office"
 var screen: CanvasLayer
+var store_screen: Node
 var _ending := false
 var _last_pos := {}
 
@@ -68,6 +61,8 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if store_screen != null:
+		return
 	if screen != null and event.is_pressed() and not event.is_echo():
 		if event.is_action_pressed("ui_cancel"):
 			close_screen()
@@ -88,7 +83,10 @@ func try_interact(player: Node3D) -> bool:
 	if _near(player, _spot("Cot")):
 		sleep()
 		return true
-	if _near(player, _spot("PartsCounter")) or _near(player, _spot("ToolTruck")):
+	if _near(player, _spot("ToolTruck")):
+		open_store()
+		return true
+	if _near(player, _spot("PartsCounter")):
 		open_screen()
 		return true
 	if _near(player, _spot("OpenLot")):
@@ -101,12 +99,12 @@ func try_interact(player: Node3D) -> bool:
 
 
 func hint_for(player: Node3D) -> String:
-	if screen != null:
+	if screen != null or store_screen != null:
 		return "Esc closes"
 	if _near(player, _spot("Cot")):
 		return "E: Sleep until morning"
 	if _near(player, _spot("ToolTruck")):
-		return "E: Tool truck"
+		return "E: Tool store"
 	if _near(player, _spot("PartsCounter")):
 		return "E: Parts counter"
 	if _near(player, _spot("OpenLot")):
@@ -138,9 +136,6 @@ func banner_text() -> String:
 		lines.append("Cash is negative")
 	if can_buy_lot():
 		lines.append("Buy the open lot")
-	var nxt: Dictionary = tools.next_purchase()
-	if not nxt.is_empty() and not game_over and not chapter_complete:
-		lines.append("Next tool: %s %s" % [nxt["name"], Economy.money(int(nxt["price"]))])
 	var text := ""
 	for line in lines:
 		if text != "":
@@ -161,23 +156,24 @@ func tool_price(id: String) -> int:
 	return tools.price_of(id)
 
 
+func tool_cash() -> int:
+	var wallet := _wallet()
+	if wallet == null:
+		return 0
+	return int(wallet.cash)
+
+
 func buy_tool(id: String) -> bool:
 	var price := tools.price_of(id)
 	var ok := tools.buy(id, _wallet(), ledger)
 	if ok:
 		_say("Bought %s" % tools.tool_name(id))
-	elif not tools.has_tool(id) and price > 0 and _wallet() != null and _wallet().cash < price:
+	elif not tools.has_item(id) and price > 0 and _wallet() != null and _wallet().cash < price:
 		_say("Not enough cash")
 	_refresh_screen()
+	if store_screen != null and store_screen.has_method("refresh"):
+		store_screen.call_deferred("refresh")
 	return ok
-
-
-func buy_next_tool() -> bool:
-	var nxt: Dictionary = tools.next_purchase()
-	if nxt.is_empty():
-		_say("You own the tool list")
-		return false
-	return buy_tool(str(nxt["id"]))
 
 
 func buy_part(part_id: String) -> bool:
@@ -434,6 +430,7 @@ func save_game(path: String = "") -> bool:
 		"stock_is_real": stock_is_real,
 		"customers": customers.to_save(),
 		"tools": tools.owned_ids(),
+		"tool_items": tools.owned_item_ids(),
 		"days_in_red": days_in_red,
 		"lot_bought": lot_bought,
 		"chapter_complete": chapter_complete,
@@ -495,6 +492,9 @@ func load_game(path: String = "") -> bool:
 	var owned = parsed.get("tools", [])
 	if typeof(owned) == TYPE_ARRAY:
 		tools.restore_owned(owned)
+	var items = parsed.get("tool_items", null)
+	if typeof(items) == TYPE_ARRAY:
+		tools.restore_items(items)
 	_say("Loaded")
 	_refresh_screen()
 	return true
@@ -507,6 +507,36 @@ func open_screen() -> void:
 		add_child(screen)
 	if screen.has_method("show_text"):
 		screen.show_text(_screen_body())
+	_lock_menu()
+
+
+func close_screen() -> void:
+	if screen != null:
+		screen.free()
+		screen = null
+	_unlock_menu()
+
+
+func open_store() -> void:
+	if game_over or store_screen != null:
+		return
+	var packed := load("res://scenes/ui/tool_store.tscn") as PackedScene
+	store_screen = packed.instantiate()
+	add_child(store_screen)
+	if store_screen.has_method("open"):
+		store_screen.open(self)
+	_lock_menu()
+
+
+func close_store() -> void:
+	if store_screen != null:
+		var closing := store_screen
+		store_screen = null
+		closing.queue_free()
+	_unlock_menu()
+
+
+func _lock_menu() -> void:
 	var player := _player()
 	if player != null:
 		player.set_menu_lock(true)
@@ -514,10 +544,9 @@ func open_screen() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func close_screen() -> void:
-	if screen != null:
-		screen.free()
-		screen = null
+func _unlock_menu() -> void:
+	if screen != null or store_screen != null:
+		return
 	var player := _player()
 	if player != null:
 		player.set_menu_lock(false)
@@ -566,7 +595,7 @@ func _screen_key(key: Key) -> void:
 		KEY_9:
 			buy_part("battery")
 		KEY_N:
-			buy_next_tool()
+			open_store()
 		KEY_Y:
 			save_game()
 		KEY_U:
@@ -574,9 +603,6 @@ func _screen_key(key: Key) -> void:
 		KEY_B:
 			if can_buy_lot():
 				buy_lot()
-		_:
-			if TOOL_KEY.has(int(key)):
-				buy_tool(str(TOOL_KEY[int(key)]))
 
 
 func _screen_body() -> String:
@@ -607,16 +633,9 @@ func _screen_body() -> String:
 		Economy.money(Economy.PART_STARTER_COST),
 		Economy.money(Economy.PART_BATTERY_COST),
 	]
-	text += "\nTools  (you start with the basic set)\n"
-	for item in tools.catalog():
-		var owned := tools.has_tool(str(item["id"]))
-		var mark := "owned" if owned else Economy.money(int(item["price"]))
-		text += "%s  %s  %s\n" % [item["name"], item["category"], mark]
-	var nxt: Dictionary = tools.next_purchase()
-	if nxt.is_empty():
-		text += "Tool list is on the truck.\n"
-	else:
-		text += "Next: %s %s. N buys it. M G T I C buy one by name.\n" % [nxt["name"], Economy.money(int(nxt["price"]))]
+	text += "\nTools\n"
+	text += "You start with the basic hand tool set.\n"
+	text += "N opens the tool store. Buy one item at a time.\n"
 	text += "\nY save    U load"
 	if can_buy_lot():
 		text += "    B buy the open lot"
