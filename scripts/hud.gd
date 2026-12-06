@@ -71,7 +71,8 @@ func _hint_text() -> String:
 	var occupied = _occupied_truck()
 	if occupied != null:
 		var park := "ON" if occupied.parking_brake else "OFF"
-		text = "F: Exit %s    Space: Parking brake (%s)    H: Horn" % [occupied.display_name, park]
+		var engine := "ON" if occupied.engine_running else "OFF"
+		text = "F: Exit %s    I: Engine %s    Space: Park (%s)    C: Camera    H: Horn" % [occupied.display_name, engine, park]
 		if _horn_time > 0.0:
 			text += "    HONK"
 	elif player != null and player.crane_lock:

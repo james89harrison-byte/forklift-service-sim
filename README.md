@@ -25,8 +25,8 @@ No editor setup is required. Press F5 and play. The block, trucks, forklift, and
 
 1. Look with the mouse. Walk with WASD, hold Shift to run, and press Space to jump. You do not own a truck yet.
 2. Walk east to the lot labeled **FOR SALE**. Stand at the pickup's driver door. The hint reads **E: Buy Pickup $4,500**. Press **E**. Cash drops and that truck becomes yours. The F-750 lists at **$75,000**; the hint says **Not enough cash**, and **F** will not put you in it.
-3. Press **F** at the pickup's door. The truck starts with the parking brake on. Press **Space** to release it. It should feel lighter and sloppier than a loaded service truck, and slower.
-4. Drive with W/S and A/D. The service yard marked **SITE**, with the yellow forklift, is across the block.
+3. Press **F** at the pickup's door. The truck starts with the parking brake on and the engine off. Press **I** to start it, then **Space** to release the brake. It should feel lighter than the loaded service truck, and worn.
+4. Drive with **W** and **A/D**. **S** is the brake, not reverse. **K** is neutral (**N** buys the next tool on the office book). **Page Down** selects reverse, **Page Up** returns to drive. You start in the cab. The service yard marked **SITE**, with the yellow forklift, is across the block. The speedometer reads mph.
 5. Press **F** again to hop out beside the door. The parking brake comes back on.
 6. Press **F4** to toggle debug drive on the F-750 without buying it (or check **Debug Drive** on the ServiceTruck node before you press F5). That counts as having the crane truck. Press **F3** to hide or show the FPS counter. Press **Esc** to free the mouse, and click the view to capture it again. F5–F8 are Godot editor run keys, so the game does not use them.
 
@@ -36,7 +36,7 @@ The clock in the top-left runs at one in-game minute per real second while you a
 
 1. Walk to the desk in front of **STORAGE** (the sign says **JOBS**). Press **E**.
 2. The board lists 1 to 3 calls: a fictional customer, the symptom, **SITE**, and an estimate. Press **1**, **2**, or **3** to accept one. **Esc** closes the board. A yellow marker appears over the forklift at SITE.
-3. Buy the pickup with **E** if you have not already ($4,500), then drive it to SITE. **F** enters and exits. **Space** toggles the parking brake.
+3. Buy the pickup with **E** if you have not already ($4,500), then drive it to SITE. **F** enters and exits. **I** starts the engine. **Space** toggles the parking brake.
 4. At the forklift, press **E**.
 5. Press **1** to **4** to run the checks (fluid, battery voltage, starter, leaks). Each one skips a few minutes and prints a finding.
 6. Press **5** to **8** to name the fault: **5** hydraulic hose, **6** bad starter, **7** dead battery, **8** blown fuse. A wrong pick costs time and 2 reputation. You can pick again.
@@ -99,7 +99,9 @@ Texture sizes, the VRAM budget, and the rest of the performance rules are in [DE
 | `scripts/main.gd` | Places the truck and captures the mouse |
 | `scripts/city_block.gd` | Greybox roads, buildings, storage unit, and the customer site |
 | `scripts/player.gd` | Walk, run, jump, and enter/exit |
-| `scripts/truck.gd` | Truck driving and the box-built F-750 |
+| `scripts/truck.gd` | Truck body, enter/exit, cameras, and the box-built F-750 |
+| `scripts/vehicle/powertrain.gd` | Engine, gearbox, and fuel for both trucks |
+| `scenes/ui/dashboard.tscn` | Speedometer, tachometer, gear, fuel, and the F-750 air gauge |
 | `scripts/orbit_camera.gd` | Shared mouse orbit with spring-arm collision |
 | `scripts/hud.gd` | Cash, clock, job line, hints, and FPS counter |
 | `scripts/job_loop.gd` | Job board, diagnosis, swap steps, invoice |
@@ -136,12 +138,26 @@ The same physical keys are on more than one action when the design uses them in 
 | `tool_1` … `tool_4` | On foot | 1–4 |
 | `look_left`, `look_right`, `look_up`, `look_down` | On foot | Unbound. Milestone 1 reads relative mouse motion. Milestone 4 binds the right stick here. |
 | `throttle` | Truck | W |
-| `brake` | Truck | S (brakes while rolling forward, then reverse) |
-| `steer_left` | Truck | A |
+| `brake` | Truck | S, service brake. The pickup is hydraulic. The F-750 air brake takes a moment to build |
+| `steer_left` | Truck | A. Positive steer yaws left, toward +X |
 | `steer_right` | Truck | D |
-| `parking_brake` | Truck | Space, toggles. Also applied when you exit |
-| `enter_exit` | Truck | F, near the driver's door of a truck you own, or from the seat |
+| `parking_brake` | Truck | Space, toggles. Also applied when you exit. The F-750 hisses |
+| `enter_exit` | Truck | F. Enters at the driver's door. Exits only from the cab. At the crane station F lowers the hook instead |
 | `horn` | Truck | H (flashes HONK on the hint) |
+| `engine_toggle` | Truck | I, start or stop the engine. It stays off until you turn the key |
+| `gearbox_neutral` | Truck | K. N stays the office book's "buy the next tool" key |
+| `shift_up` | Truck | Page Up. In auto this selects Drive. In manual it shifts up one gear |
+| `shift_down` | Truck | Page Down. In auto this selects Neutral, then Reverse. In manual it shifts down |
+| `transmission_mode` | Truck | M, automatic or manual sequential. Pickup is a 4-speed, F-750 a 6-speed |
+| `camera_cycle` | Truck | C, chase, then cab, then hood |
+| `cruise_toggle` | Truck | V, hold speed above about 12 mph. Brake or the parking brake cancels it |
+| `headlights` | Truck | L |
+| `turn_left` | Truck | `[` |
+| `turn_right` | Truck | `]` |
+| `hazards` | Truck | B |
+| `engine_brake` | Truck | J, F-750 exhaust brake. The pickup ignores it |
+| `mouse_steer` | Truck | T. Mouse left/right steers and the wheel eases back to center |
+| `mirrors_toggle` | Truck | F2. Off by default. Two 256×128 views, updated every other frame |
 | `crane_slew_left` / `crane_slew_right` | Crane | A / D |
 | `crane_boom_up` / `crane_boom_down` | Crane | W / S |
 | `crane_extend` / `crane_retract` | Crane | X / Z |
@@ -162,11 +178,11 @@ Select the node and edit the script exports. Changes apply the next time you pre
 
 **Player → CameraPivot**: `mouse_sensitivity`, `initial_pitch_degrees`, `min_pitch_degrees`, `max_pitch_degrees`. Spring length and collision margin are on the SpringArm3D child.
 
-**Truck** (`scenes/truck.tscn`): `engine_force_max`, `reverse_force`, `brake_force`, `parking_brake_force`, `coast_brake`, `max_speed`, `max_reverse_speed`, `max_steer_degrees`, `steer_speed`, `high_speed_steer_ratio`, `enter_distance`, `start_with_parking_brake`. The wheel group is `wheel_radius`, `wheel_rest_length`, `suspension_travel`, `suspension_stiffness`, `suspension_max_force`, `damping_compression`, `damping_relaxation`, `wheel_friction_slip`, `wheel_roll_influence`.
+**Truck** (`scenes/truck.tscn` and `scenes/pickup.tscn`): with `use_kind_preset` on, mass, gears, and suspension come from the kind. The pickup preset is 2,300 kg. The F-750 preset is 11,200 kg. Turn the preset off to edit `max_speed`, `max_reverse_speed`, `max_steer_degrees`, `steer_speed`, `high_speed_steer_ratio`, and the wheel group yourself. Damping mode is Replace so the project default does not stack on top.
 
-The same Truck node also has the rigid-body values `mass` (4500 kg), `linear_damp`, `angular_damp`, and `center_of_mass`.
+The chase camera is `CameraPivot`. **C** adds `CabCamera` and `HoodCamera`. The cab camera sits just ahead of the solid greybox cab so the box does not fill the view. `Truck → CameraPivot` still has `mouse_sensitivity`, pitch limits, `recenter`, `recenter_yaw_degrees`, `recenter_pitch_degrees`, and `recenter_speed`. Set `recenter_speed` to 0 to keep the orbit where you leave it.
 
-**Truck → CameraPivot**: `mouse_sensitivity`, pitch limits, `recenter`, `recenter_yaw_degrees`, `recenter_pitch_degrees`, `recenter_speed`. Set `recenter_speed` to 0 to keep the orbit where you leave it.
+Side mirrors are off until **F2**. Each one is a 256×128 view, drawn every other frame, with MSAA and the positional shadow atlas off. They still render the scene, so leave them off on an RX 580. Headlights (**L**) are two spot lights with shadows off.
 
 Prices live in `scripts/economy.gd`. A new company starts at $85/hr labor, a $75 service call, and $50/hr travel. Change them on the job-desk laptop. The page also shows what established shops charge. An override above 0 on Main replaces a starting rate. A `price_override` above 0 on a truck replaces its catalog price. `starting_cash_override` does the same for savings. The long tables are in [docs/ECONOMY.md](docs/ECONOMY.md). Tool names are in `data/tools/tools.json`. The dollar amounts are `Economy.tool_price`.
 
@@ -183,9 +199,10 @@ godot --headless --path . --script res://tests/milestone1_test.gd
 godot --headless --path . --script res://tests/milestone2_test.gd
 godot --headless --path . --script res://tests/repair_test.gd
 godot --headless --path . --script res://tests/milestone3_test.gd
+godot --headless --path . --script res://tests/driving_test.gd
 ```
 
-The first test spawns the block, walks, jumps, buys the pickup, drives, steers, and checks the crane side. It prints `MILESTONE1_OK`.
+The first test spawns the block, walks, jumps, buys the pickup, starts it with **I**, drives, steers, and checks the crane side. It prints `MILESTONE1_OK`.
 
 The second test accepts each job, diagnoses it, swaps the part, and checks the invoice against the formula. It also checks that the battery job is blocked without the crane truck, then drives the hook with the crane actions until the battery snaps in. It prints `MILESTONE2_OK`.
 
@@ -193,4 +210,6 @@ The repair test walks the part tree: covers and bolts in order, tools you have n
 
 The business test checks month-end bills, rate changes, rival scoring, complaints, waiting on parts, buying a tool, and the save slot. It prints `MILESTONE3_OK`.
 
-On a job, press **R** for the part-tree view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool truck.
+The driving test checks mass, the ignition key, neutral, manual shifts, an automatic upshift through the gears, stopping distance from 30 mph, steer-left, the parking brake on a slope, and that the shared miles fuel drops while driving. It prints `DRIVING_OK`.
+
+On a job, press **R** for the part-tree view when you are not on the crane. On the crane, **R** raises the hook. You start with a hand tool set only. A step you cannot do yet names the tool it needs. Buy that tool from the tool truck. The day clock still runs in the corner, and fuel money is still the miles the office records.

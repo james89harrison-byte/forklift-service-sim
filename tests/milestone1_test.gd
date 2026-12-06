@@ -103,9 +103,16 @@ func _run(main) -> void:
 	_check(pickup.occupied and player.driving, "F boards the pickup after buying it")
 	_check(not player.visible, "player mesh hides while driving")
 	_check((player.get_node("CollisionShape3D") as CollisionShape3D).disabled, "player collision disables while driving")
-	_check(chase_cam.current and not foot_cam.current, "chase camera becomes current")
+	var cab_cam := pickup.get_node("CabCamera") as Camera3D
+	_check(cab_cam.current and not foot_cam.current and not chase_cam.current, "cab camera is the driving view")
+	_tap("camera_cycle")
+	await physics_frame
+	_tap("camera_cycle")
+	await physics_frame
+	_check(chase_cam.current and not cab_cam.current, "two camera cycles reach the chase view")
 	var chase_offset := chase_cam.global_position - pickup.global_position
 	_check(chase_offset.dot(pickup.global_basis.z) < -2.0, "chase camera sits behind the pickup")
+	await _ignite(pickup)
 
 	var held := pickup.global_position
 	_hold("throttle")
@@ -207,7 +214,19 @@ func _run(main) -> void:
 		quit(0)
 
 
+func _ignite(vehicle) -> void:
+	if vehicle.engine_running:
+		return
+	_tap("engine_toggle")
+	for _i in 90:
+		await physics_frame
+		if vehicle.engine_running:
+			break
+	_check(vehicle.engine_running, "ignition key starts %s" % vehicle.display_name)
+
+
 func _assert_steers_left(vehicle, label: String) -> void:
+	await _ignite(vehicle)
 	if vehicle.parking_brake:
 		_tap("parking_brake")
 		await physics_frame

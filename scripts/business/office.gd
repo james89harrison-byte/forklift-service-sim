@@ -699,6 +699,8 @@ func _track_trucks() -> void:
 			var step: float = pos.distance_to(_last_pos[key])
 			if step > 0.02 and step < 3.0:
 				ledger.add_travel(int(truck.kind) == 1, step)
+				if truck.has_method("note_travel"):
+					truck.note_travel(step)
 		_last_pos[key] = pos
 
 

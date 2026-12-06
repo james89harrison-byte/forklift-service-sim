@@ -10,14 +10,14 @@ size = Vector3(2.5, 2.5, 8.1)
 radius = 0.4
 
 [node name="Truck" type="VehicleBody3D"]
-mass = 4500.0
+mass = 11200.0
 collision_layer = 4
 collision_mask = 3
 can_sleep = false
-linear_damp = 0.05
-angular_damp = 0.2
+linear_damp = 0.015
+angular_damp = 0.16
 center_of_mass_mode = 1
-center_of_mass = Vector3(0, 0.4, 0.15)
+center_of_mass = Vector3(0, 0.5, -0.25)
 script = ExtResource("1_truck")
 kind = 1
 display_name = "F-750"
