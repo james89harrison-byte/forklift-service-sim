@@ -10,5 +10,8 @@
 /export/
 *.pck
 
+# gdUnit4 writes HTML and JUnit reports here.
+/reports/
+
 # Godot 4 stores the import cache in .godot/ (ignored above).
 # Commit *.import sidecars and *.uid files; they are project metadata.

@@ -27,7 +27,7 @@ Current scripts:
 
 ## gdUnit4
 
-Not installed. These tests are not gdUnit4 suites. See [AGENTS.md](../AGENTS.md) for why, and for the command verify will use if `addons/gdUnit4` is added later.
+`tests/gdunit/` holds suites that extend `GdUnitTestSuite`. `tests/gdunit/vehicle_boarding_test.gd` covers enter, exit from every camera, the slow-speed gate, and the same-press latch. Verify runs them with the command in [AGENTS.md](../AGENTS.md). The `SceneTree` scripts above are unchanged.
 
 ## Performance numbers
 

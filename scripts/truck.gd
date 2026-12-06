@@ -455,12 +455,44 @@ func exit_vehicle(player: CharacterBody3D) -> void:
 	brake = _impulse(_park_decel, get_physics_process_delta_time())
 	if has_air_brakes and not was_parked:
 		_start_hiss()
-	player.set_boarded(false)
-	player.global_position = _exit.global_position
+	# Move while the body is still disabled. Turning collision on at the seat
+	# shoves the player back into the truck.
+	var spot := _exit_spot(player)
+	player.global_position = spot
 	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()
 	_view = 1
 	_apply_view()
-	_camera.set_active(false)
+	player.set_boarded(false)
+
+
+func _exit_spot(player: CharacterBody3D) -> Vector3:
+	var local := _exit.position
+	var radius := 0.4
+	var capsule := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if capsule != null and capsule.shape is CapsuleShape3D:
+		radius = (capsule.shape as CapsuleShape3D).radius
+	var shape_node := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape_node != null and shape_node.shape is BoxShape3D:
+		var box := shape_node.shape as BoxShape3D
+		local = Boarding.beside_door(local, shape_node.position, box.size * 0.5, radius, 0.2)
+	var world: Vector3 = global_transform * local
+	return Boarding.feet_on_ground(world, _ground_y(world, player))
+
+
+func _ground_y(at: Vector3, player: CollisionObject3D) -> float:
+	var world := get_world_3d()
+	if world == null:
+		return maxf(at.y, 0.0)
+	var from := Vector3(at.x, at.y + 4.0, at.z)
+	var to := Vector3(at.x, -8.0, at.z)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = 1
+	query.exclude = [get_rid(), player.get_rid()]
+	var hit := world.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return maxf(at.y, 0.0)
+	return float(hit.position.y)
 
 
 func place_at(xform: Transform3D) -> void:

@@ -110,9 +110,22 @@ func _run(main) -> void:
 	_check(cab_cam.current and not foot_cam.current and not chase_cam.current, "cab camera is the driving view")
 	_tap("camera_cycle")
 	await physics_frame
+	_check((pickup.get_node("HoodCamera") as Camera3D).current, "one camera cycle is the hood")
 	_tap("enter_exit")
 	await physics_frame
-	_check(pickup.occupied, "F does not exit from the hood")
+	_check(not pickup.occupied and not player.driving, "F exits from the hood")
+	_check(foot_cam.current and not (pickup.get_node("HoodCamera") as Camera3D).current, "on-foot camera returns from the hood")
+	_check(player.global_position.y >= -0.02 and player.global_position.y < 0.45, "feet sit on the ground (%s)" % snapped(player.global_position.y, 0.01))
+	await physics_frame
+	_check(not pickup.occupied, "the exit press does not get back in")
+	_aim_at(player, pickup.get_node("DriverDoor").global_position)
+	for _i in 3:
+		await physics_frame
+	_tap("enter_exit")
+	await physics_frame
+	_check(pickup.occupied and cab_cam.current, "F enters again from the door")
+	_tap("camera_cycle")
+	await physics_frame
 	_tap("camera_cycle")
 	await physics_frame
 	_check(chase_cam.current and not cab_cam.current, "two camera cycles reach the chase view")
@@ -135,11 +148,19 @@ func _run(main) -> void:
 	var origin := pickup.global_position
 	var forward := pickup.global_basis.z
 	var up_min := 1.0
+	var refused_fast := false
 	_hold("throttle")
 	for _i in 150:
 		await physics_frame
 		up_min = minf(up_min, pickup.global_basis.y.dot(Vector3.UP))
+		if not refused_fast and _flat_speed(pickup) >= 2.0:
+			_tap("enter_exit")
+			await physics_frame
+			_check(pickup.occupied, "F does not exit while the pickup is moving")
+			_check(str(main.status_text).contains("Slow down"), "a moving exit shows a hint (%s)" % main.status_text)
+			refused_fast = true
 	var along := (pickup.global_position - origin).dot(forward)
+	_check(refused_fast, "the pickup reached walking speed so F could be refused")
 	_check(along > 4.0, "throttle drives the pickup forward (%s m)" % snapped(along, 0.1))
 	_check(up_min > 0.8, "pickup stays upright while accelerating (up %s)" % snapped(up_min, 0.01))
 	_check(pickup.global_position.y > -0.5 and pickup.global_position.y < 2.5, "pickup stays on the ground")
@@ -153,15 +174,11 @@ func _run(main) -> void:
 	_check(hud.get_node("HintLabel").text.contains("HONK"), "H flashes the horn (hint: %s)" % hud.get_node("HintLabel").text)
 
 	var exit_point := pickup.get_node("ExitPoint") as Marker3D
+	await _roll_to_stop(pickup)
+	_check(chase_cam.current, "the chase view is still up when the pickup stops")
 	_tap("enter_exit")
 	await physics_frame
-	_check(pickup.occupied and player.driving, "F does not exit from the chase view")
-	_tap("camera_cycle")
-	await physics_frame
-	_check(cab_cam.current, "the next cycle returns to the cab")
-	_tap("enter_exit")
-	await physics_frame
-	_check(not pickup.occupied and not player.driving, "F exits the pickup from the cab")
+	_check(not pickup.occupied and not player.driving, "F exits the pickup from the chase view")
 	_check(player.global_position.distance_to(exit_point.global_position) < 0.75, "player exits beside the door")
 	_check(player.visible and not (player.get_node("CollisionShape3D") as CollisionShape3D).disabled, "player collision returns")
 	_check(foot_cam.current and not chase_cam.current, "on-foot camera returns")
@@ -187,6 +204,7 @@ func _run(main) -> void:
 	await physics_frame
 	_check(service.occupied, "debug drive lets you enter the F-750")
 	await _assert_steers_left(service, "F-750")
+	await _roll_to_stop(service)
 	_tap("enter_exit")
 	await physics_frame
 	_check(not service.occupied, "F exits the debug drive")
@@ -273,6 +291,21 @@ func _check_camera_clip(player: CharacterBody3D, office: Node3D) -> void:
 	var eye := cam.global_position.y - player.global_position.y
 	_check(cam.global_position.x > face_x + 0.05, "eye stays outside the office (cam x %s, wall %s)" % [snapped(cam.global_position.x, 0.01), snapped(face_x, 0.01)])
 	_check(eye > 1.5 and eye < 1.8, "eye height against the wall (%s m)" % snapped(eye, 0.01))
+
+
+func _flat_speed(body: VehicleBody3D) -> float:
+	var velocity: Vector3 = body.linear_velocity
+	return Vector2(velocity.x, velocity.z).length()
+
+
+func _roll_to_stop(body: VehicleBody3D) -> void:
+	_hold("brake")
+	for _i in 400:
+		await physics_frame
+		if _flat_speed(body) < 1.5:
+			break
+	_unhold("brake")
+	await physics_frame
 
 
 func _aim_at(player: CharacterBody3D, at: Vector3) -> void:
