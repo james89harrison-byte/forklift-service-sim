@@ -284,7 +284,89 @@ main() {
   smoke_main
   smoke_perf
   capture_screenshots
+  capture_mechanic_shots
   log "VERIFY_OK"
+}
+
+mechanic_pngs_ok() {
+  local name path bytes
+  for name in mechanic_highlight mechanic_tray mechanic_inspect; do
+    path="${ROOT}/artifacts/screenshots/${name}.png"
+    [[ -f "$path" ]] || return 1
+    bytes="$(stat -c%s "$path")"
+    [[ "$bytes" -ge 8000 ]] || return 1
+  done
+  return 0
+}
+
+capture_mechanic_shots() {
+  log "== Mechanic screenshots =="
+  mkdir -p "${ROOT}/artifacts/screenshots"
+  local log_file
+  log_file="$(mktemp)"
+  local use_xvfb=0
+  if [[ -n "${VERIFY_FORCE_XVFB:-}" || -z "${DISPLAY:-}" || ! -e /dev/dri/card0 ]]; then
+    use_xvfb=1
+  fi
+  local xvfb=(xvfb-run -a --server-args="-screen 0 1600x900x24")
+
+  try_mech() {
+    local how="$1"
+    shift
+    local code=0
+    log "Mechanic shot attempt: ${how}"
+    set +e
+    timeout --kill-after=15 180 "$@" >"$log_file" 2>&1
+    code=$?
+    set -e
+    cat "$log_file"
+    if [[ $code -ne 0 ]]; then
+      log "Mechanic shot failed (${how}, exit ${code})"
+      return 1
+    fi
+    if ! grep -q 'MECHANIC_SHOT_OK' "$log_file"; then
+      log "Mechanic shot did not print MECHANIC_SHOT_OK (${how})"
+      return 1
+    fi
+    if ! mechanic_pngs_ok; then
+      log "Mechanic shot did not write three PNGs (${how})"
+      return 1
+    fi
+    return 0
+  }
+
+  if [[ "$use_xvfb" -eq 0 ]]; then
+    if try_mech "display project-renderer" \
+      "$GODOT_BIN" --path "$ROOT" --audio-driver Dummy --resolution 1280x720 \
+      --script res://tools/mechanic_shot.gd
+    then
+      rm -f "$log_file"
+      log "Mechanic screenshots passed"
+      return
+    fi
+    log "Project renderer failed for the mechanic view. Falling back to xvfb."
+  fi
+
+  command -v xvfb-run >/dev/null 2>&1 || die "xvfb-run is required for mechanic screenshots"
+
+  if try_mech "xvfb-run opengl3 gl_compatibility (llvmpipe)" \
+    env -u WAYLAND_DISPLAY LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+    "${xvfb[@]}" \
+    "$GODOT_BIN" --path "$ROOT" \
+      --display-driver x11 \
+      --audio-driver Dummy \
+      --rendering-driver opengl3 \
+      --rendering-method gl_compatibility \
+      --resolution 1280x720 \
+      --script res://tools/mechanic_shot.gd
+  then
+    rm -f "$log_file"
+    log "Mechanic screenshots passed"
+    return
+  fi
+
+  rm -f "$log_file"
+  die "mechanic screenshots failed"
 }
 
 main "$@"

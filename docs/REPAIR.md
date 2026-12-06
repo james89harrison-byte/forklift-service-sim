@@ -2,7 +2,13 @@
 
 The mechanic view is data. Art can replace the grey boxes. Driving code does not need to change.
 
-Press **R** during a job, when you are not on the crane. On the crane, **R** still raises the hook and **F** lowers it. Esc closes the view. Left click selects a part. Hold **E** on the selected bolt. Right-drag orbits the truck. The grey boxes use a plain material so a realistic PBR model can replace them. Node names stay the same.
+Press **R** during a job, when you are not on the crane. On the crane, **R** still raises the hook and **F** lowers it. Esc closes the view. The view has its own crosshair. The part or fastener under it gets a rim, and a tooltip shows the name, the condition percent, and the tool. A tool you do not own reads **Requires:**. Left click still selects. Right-drag orbits the truck. The grey boxes use a plain material so a realistic PBR model can replace them. Node names stay the same.
+
+Hold **E** on a fastener. It spins out, a tick fires, and the hold moves to the next fastener in that part's list. Spinning them back in is the same hold. Torque is one bolt at a time. The part counts as torqued only when every torque bolt is torqued. `RepairAudio.play_tick` is the sound hook. The audio branch assigns the stream on the `Tick` player.
+
+Removed parts and fasteners are meshes on the bench beside the truck. Inspect on a removed part picks it up in front of the camera. Left-drag turns it. Wear is a texture: a scored seal, a burnt contact, or a cracked hose, from the part's condition. Clicking confirms a real fault onto the sheet. A sound part does not.
+
+`WorkKey` and `WorkFill` exist only while this view is open. `WorkKey` casts a shadow only when the scene has no other shadow light, so a repair stays on one shadow map. The fill light never casts.
 
 You start with the basic hand tool set. `ToolInventory.has_tool` and `ToolInventory.add_tool` are what the store calls. The store sells catalog items. Each item grants one or more of these ids.
 

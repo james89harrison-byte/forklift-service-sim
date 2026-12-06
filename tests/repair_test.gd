@@ -269,19 +269,21 @@ func _view() -> void:
 	view.turn_ratchet(1.0)
 	_check(not view.session.fastener_on("seat_deck", "latch_l"), "holding the ratchet backs a latch out")
 	var bolt := view.model.get_node("Bolt_seat_deck_latch_l") as MeshInstance3D
-	_check(bolt != null and not bolt.visible, "the latch disappears off the model")
+	_check(bolt != null and view.stage.spinning(bolt), "the latch spins out of the truck")
+	view.finish_motions()
+	_check(view.stage.on_tray(bolt) and bolt.visible, "the latch sits on the parts tray")
 	_check(view.session.remove_fastener("seat_deck", "latch_r").ok, "the other latch comes off")
 	_check(view.session.remove_part("seat_deck").ok, "the seat deck comes off")
 	view.sync()
 	var deck := view.model.get_node("Part_seat_deck") as MeshInstance3D
-	_check(deck != null and not deck.visible, "the seat deck mesh hides")
+	_check(deck != null and view.stage.on_tray(deck) and deck.visible, "the seat deck sits on the parts tray")
 	_check(str(view._tray.text).contains("Seat deck"), "the tray shows the seat deck")
 	_check(view.model.get_node_or_null("Hotspot_seat_deck") != null, "hotspot keeps the part id")
 	_check(view.session.install_part("seat_deck").ok, "seat deck goes back")
 	view.session.install_fastener("seat_deck", "latch_l")
 	view.session.install_fastener("seat_deck", "latch_r")
 	view.sync()
-	_check(deck.visible and bolt.visible, "reassembly puts the mesh and the latch back")
+	_check(deck.visible and bolt.visible and not view.stage.on_tray(deck) and not view.stage.on_tray(bolt), "reassembly puts the mesh and the latch back on the truck")
 	view.queue_free()
 
 

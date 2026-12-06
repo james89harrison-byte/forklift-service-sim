@@ -51,6 +51,7 @@ func _add(raw: Dictionary) -> void:
 			"torque": bool(bolt.get("torque", false)),
 			"kind": str(bolt.get("kind", "bolt")),
 			"on": true,
+			"torqued": true,
 		}
 	var needs_torque := false
 	for fid in fasteners:

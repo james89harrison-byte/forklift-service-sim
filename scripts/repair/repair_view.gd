@@ -1,13 +1,20 @@
 extends Node3D
-## Close-up of one forklift. Parts are named so a later model can replace the boxes.
-## Part_<id>, Bolt_<id>_<fastener>, Hotspot_<id>. See docs/REPAIR.md.
+## Mechanic view. Parts stay named Part_<id>, Bolt_<id>_<fastener>, Hotspot_<id>.
+## The crosshair highlights a part or fastener. Hold E spins that fastener, then the next.
 
 var session: RepairSession
 var model: Node3D
+var stage: RepairStage
+var hand: RepairInspect
+var audio: RepairAudio
 var selected := ""
 var selected_fastener := ""
+var look_part := ""
+var look_fastener := ""
 var ratchet := 0.0
 var _holding := false
+var _hold_mode := ""
+var _dragged := false
 var _cam: Camera3D
 var _previous: Camera3D
 var _sheet: Label
@@ -15,6 +22,11 @@ var _tray: Label
 var _actions: VBoxContainer
 var _bar: ProgressBar
 var _title: Label
+var _tooltip: PanelContainer
+var _tooltip_label: Label
+var _readout: Label
+var _key: SpotLight3D
+var _fill: OmniLight3D
 
 
 func start_job(which: String, crane_ready: bool) -> void:
@@ -26,51 +38,113 @@ func start_job(which: String, crane_ready: bool) -> void:
 	else:
 		session.setup("electric")
 	session.crane_available = crane_ready
-	_build_model()
-	_build_ui()
+	stage = RepairStage.new()
+	stage.name = "Stage"
+	add_child(stage)
+	stage.build(session)
+	model = stage.model
+	hand = RepairInspect.new()
+	hand.name = "Hand"
+	add_child(hand)
 	sync()
 
 
 func sync() -> void:
-	if session == null or model == null:
+	if session == null or stage == null:
 		return
-	for part_id in session.part_ids():
-		var mesh := model.get_node_or_null("Part_" + part_id) as MeshInstance3D
-		if mesh != null:
-			mesh.visible = not session.is_removed(part_id)
-		for fid in session.fastener_ids(part_id):
-			var bolt := model.get_node_or_null("Bolt_%s_%s" % [part_id, fid]) as MeshInstance3D
-			if bolt != null:
-				bolt.visible = session.fastener_on(part_id, fid)
+	stage.sync_visuals()
 	if _tray != null:
 		_tray.text = session.tray_text()
 	_refresh_actions()
 	_refresh_sheet()
 
 
+func apply_look(part_id: String, fastener_id: String) -> void:
+	look_part = part_id
+	look_fastener = fastener_id
+	if stage == null:
+		return
+	if part_id == "" or session == null:
+		stage.clear_highlight()
+		_set_tooltip("")
+		return
+	stage.highlight(part_id, fastener_id)
+	var card := LookTarget.card(session, part_id, fastener_id)
+	_set_tooltip(str(card.get("text", "")))
+
+
+func clear_look() -> void:
+	apply_look("", "")
+
+
+func tooltip_text() -> String:
+	if _tooltip_label == null:
+		return ""
+	return _tooltip_label.text
+
+
+func finish_motions() -> void:
+	if stage != null:
+		stage.finish_spins()
+
+
+func begin_inspect(part_id: String) -> bool:
+	if session == null or hand == null or _cam == null:
+		return false
+	if not session.is_removed(part_id):
+		return false
+	var mesh := stage.part_mesh(part_id)
+	hand.show_part(session.tree.state(part_id), mesh, _cam)
+	_refresh_readout(false)
+	return hand.active
+
+
+func confirm_inspect() -> Dictionary:
+	if hand == null or not hand.active or session == null:
+		return {}
+	var result := session.spot_fault(hand.part_id)
+	_refresh_readout(true)
+	_refresh_sheet()
+	return result
+
+
 func turn_ratchet(amount: float) -> void:
-	if selected == "" or selected_fastener == "":
+	if session == null or selected == "" or selected_fastener == "":
+		return
+	if not session.tree.has(selected):
 		return
 	var state: Dictionary = session.tree.state(selected)
+	if not state["fasteners"].has(selected_fastener):
+		return
 	var bolt: Dictionary = state["fasteners"][selected_fastener]
-	if not ToolInventory.has_tool(str(bolt["tool"])):
-		var also: Array = bolt.get("also", [])
-		var have := false
-		for tool_id in also:
-			if ToolInventory.has_tool(str(tool_id)):
-				have = true
-		if not have:
+	if not _fastener_tool_ok(bolt):
+		return
+	if _holding:
+		if _hold_mode == "":
+			_hold_mode = "remove" if bool(bolt["on"]) else "install"
+		elif (_hold_mode == "remove") != bool(bolt["on"]):
+			_advance_hold()
 			return
 	ratchet = minf(ratchet + amount, 1.0)
 	if _bar != null:
 		_bar.value = ratchet * 100.0
 	if ratchet < 1.0:
+		if stage != null:
+			stage.nudge(selected, selected_fastener, amount)
 		return
 	ratchet = 0.0
-	if bool(bolt["on"]):
-		session.remove_fastener(selected, selected_fastener)
-	else:
-		session.install_fastener(selected, selected_fastener)
+	if _bar != null:
+		_bar.value = 0.0
+	var outward := bool(bolt["on"])
+	var result: Dictionary = session.remove_fastener(selected, selected_fastener) if outward else session.install_fastener(selected, selected_fastener)
+	if not bool(result.get("ok", false)):
+		return
+	if audio != null:
+		audio.play_tick()
+	if stage != null:
+		stage.spin(selected, selected_fastener, outward)
+	if _holding:
+		_advance_hold()
 	sync()
 
 
@@ -86,10 +160,16 @@ func _ready() -> void:
 	position = Vector3(0, 80, 0)
 	_cam = Camera3D.new()
 	_cam.name = "RepairCamera"
-	var eye := Vector3(4.2, 2.4, 5.0)
+	_cam.fov = 52.0
+	var eye := Vector3(3.15, 2.05, 3.25)
 	_cam.position = eye
-	_cam.basis = Basis.looking_at(Vector3(0, 0.8, 0) - eye, Vector3.UP)
+	_cam.basis = Basis.looking_at(Vector3(0.55, 0.75, 0.05) - eye, Vector3.UP)
 	add_child(_cam)
+	_build_lights()
+	_build_ui()
+	audio = RepairAudio.new()
+	audio.name = "Audio"
+	add_child(audio)
 	_previous = get_viewport().get_camera_3d()
 	_cam.current = true
 	if DisplayServer.get_name() != "headless":
@@ -108,9 +188,14 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if _holding:
+	if hand != null and hand.active:
+		return
+	if not _holding:
 		_aim_center()
+	if _holding:
 		turn_ratchet(delta / 0.7)
+	if stage != null:
+		stage.advance(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -118,66 +203,79 @@ func _unhandled_input(event: InputEvent) -> void:
 		queue_free()
 		get_viewport().set_input_as_handled()
 		return
+	if hand != null and hand.active:
+		_inspect_input(event)
+		return
 	if event.is_action_pressed("interact"):
+		_aim_center(true)
 		_holding = true
-		_aim_center()
+		_hold_mode = ""
 	elif event.is_action_released("interact"):
 		_holding = false
+		_hold_mode = ""
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_pick(event.position)
+		_pick_screen(event.position)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		rotate_y(-event.relative.x * 0.005)
 		get_viewport().set_input_as_handled()
 
 
-func _build_model() -> void:
-	model = Node3D.new()
-	model.name = "Model"
-	add_child(model)
-	var index := 0
-	for part_id in session.part_ids():
-		var state: Dictionary = session.tree.state(part_id)
-		var column := index % 6
-		var row := int(index / 6.0)
-		var at := Vector3(column * 0.7 - 1.6, 0.3 + float(row) * 0.45, 0)
-		var mesh := MeshInstance3D.new()
-		mesh.name = "Part_" + part_id
-		var box := BoxMesh.new()
-		box.size = Vector3(0.42, 0.22, 0.34) if not bool(state["cover"]) else Vector3(0.55, 0.08, 0.4)
-		mesh.mesh = box
-		mesh.position = at
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.75, 0.55, 0.2) if bool(state["cover"]) else Color(0.35, 0.4, 0.45)
-		mat.roughness = 1.0
-		mesh.material_override = mat
-		model.add_child(mesh)
-		var hot := StaticBody3D.new()
-		hot.name = "Hotspot_" + part_id
-		hot.position = at
-		hot.set_meta("part_id", part_id)
-		var shape := CollisionShape3D.new()
-		var box_shape := BoxShape3D.new()
-		box_shape.size = box.size
-		shape.shape = box_shape
-		hot.add_child(shape)
-		model.add_child(hot)
-		var bolt_index := 0
-		for fid in state["fasteners"]:
-			var bolt := MeshInstance3D.new()
-			bolt.name = "Bolt_%s_%s" % [part_id, fid]
-			var cap := CylinderMesh.new()
-			cap.top_radius = 0.04
-			cap.bottom_radius = 0.04
-			cap.height = 0.06
-			bolt.mesh = cap
-			bolt.position = at + Vector3(-0.12 + float(bolt_index) * 0.12, 0.16, 0.12)
-			var bolt_mat := StandardMaterial3D.new()
-			bolt_mat.albedo_color = Color(0.15, 0.15, 0.16)
-			bolt.material_override = bolt_mat
-			model.add_child(bolt)
-			bolt_index += 1
-		index += 1
+func _inspect_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		hand.drag(event.relative)
+		if event.relative.length() > 2.0:
+			_dragged = true
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_dragged = false
+		elif not _dragged:
+			confirm_inspect()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		hand.clear()
+		_refresh_readout(false)
+		get_viewport().set_input_as_handled()
+
+
+func _build_lights() -> void:
+	_key = SpotLight3D.new()
+	_key.name = "WorkKey"
+	_key.position = Vector3(1.35, 2.55, 1.7)
+	_key.light_energy = 8.0
+	_key.light_color = Color(1.0, 0.97, 0.92)
+	_key.spot_range = 9.0
+	_key.spot_angle = 42.0
+	_key.shadow_enabled = true
+	_key.shadow_bias = 0.03
+	add_child(_key)
+	_key.look_at(global_position + Vector3(0.35, 0.7, 0.1), Vector3.UP)
+	_fill = OmniLight3D.new()
+	_fill.name = "WorkFill"
+	_fill.position = Vector3(-1.3, 1.7, 2.0)
+	_fill.light_energy = 0.55
+	_fill.light_color = Color(0.82, 0.88, 1.0)
+	_fill.omni_range = 7.5
+	_fill.shadow_enabled = false
+	add_child(_fill)
+	if _another_shadow():
+		_key.shadow_enabled = false
+
+
+func _another_shadow() -> bool:
+	if get_tree() == null:
+		return false
+	return _shadow_walk(get_tree().root)
+
+
+func _shadow_walk(node: Node) -> bool:
+	if node != _key and node != _fill and node is Light3D and (node as Light3D).shadow_enabled:
+		return true
+	for child in node.get_children():
+		if _shadow_walk(child):
+			return true
+	return false
 
 
 func _build_ui() -> void:
@@ -213,7 +311,7 @@ func _build_ui() -> void:
 	_tray.add_theme_color_override("font_color", Color(0.9, 0.84, 0.7))
 	layer.add_child(_tray)
 	var hint := Label.new()
-	hint.text = "Look at a bolt and hold E. Left click still selects. Esc closes."
+	hint.text = "Look at a bolt and hold E. It spins out, then the next. Inspect a part on the bench. Esc closes."
 	hint.position = Vector2(48, 980)
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
@@ -232,34 +330,137 @@ func _build_ui() -> void:
 	cross.offset_top = -22.0
 	cross.offset_right = 16.0
 	cross.offset_bottom = 14.0
+	_tooltip = PanelContainer.new()
+	_tooltip.name = "LookTooltip"
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.08, 0.09, 0.9)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	_tooltip.add_theme_stylebox_override("panel", style)
+	_tooltip.set_anchors_preset(Control.PRESET_CENTER)
+	_tooltip.offset_left = 36.0
+	_tooltip.offset_top = 18.0
+	_tooltip.offset_right = 340.0
+	_tooltip.offset_bottom = 120.0
+	_tooltip_label = Label.new()
+	_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_label.add_theme_font_size_override("font_size", 20)
+	_tooltip_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9))
+	_tooltip.add_child(_tooltip_label)
+	layer.add_child(_tooltip)
+	_readout = Label.new()
+	_readout.name = "InspectReadout"
+	_readout.visible = false
+	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_readout.add_theme_font_size_override("font_size", 22)
+	_readout.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86))
+	_readout.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_readout.offset_left = -280.0
+	_readout.offset_top = -150.0
+	_readout.offset_right = 280.0
+	_readout.offset_bottom = -48.0
+	layer.add_child(_readout)
 
 
-func _aim_center() -> void:
-	var size := get_viewport().get_visible_rect().size
-	_pick(size * 0.5)
+func _set_tooltip(text: String) -> void:
+	if _tooltip == null or _tooltip_label == null:
+		return
+	_tooltip_label.text = text
+	_tooltip.visible = text != ""
 
 
-func _pick(screen: Vector2) -> void:
+func _refresh_readout(confirmed: bool) -> void:
+	if _readout == null:
+		return
+	if hand == null or not hand.active:
+		_readout.visible = false
+		_readout.text = ""
+		return
+	var wear: Dictionary = hand.wear
+	var state: Dictionary = session.tree.state(hand.part_id)
+	var line := "%s\nCondition %d%%\n%s" % [state["name"], int(wear["condition"]), wear["label"]]
+	if confirmed and bool(wear.get("fault", false)):
+		line += "\nFault confirmed on the sheet"
+	elif bool(wear.get("fault", false)):
+		line += "\nClick to confirm the fault"
+	else:
+		line += "\nNo fault on this part"
+	_readout.text = line
+	_readout.visible = true
+
+
+func _aim_center(select_it: bool = false) -> void:
 	if _cam == null:
 		return
-	var from := _cam.project_ray_origin(screen)
-	var dir := _cam.project_ray_normal(screen)
-	var query := PhysicsRayQueryParameters3D.create(from, from + dir * 30.0)
+	var dir := -_cam.global_basis.z
+	_pick_ray(_cam.global_position, dir, select_it)
+
+
+func _pick_screen(screen: Vector2) -> void:
+	if _cam == null:
+		return
+	_pick_ray(_cam.project_ray_origin(screen), _cam.project_ray_normal(screen), true)
+
+
+func _pick_ray(from: Vector3, dir: Vector3, select_it: bool) -> void:
+	if dir.length_squared() < 0.0001 or get_world_3d() == null:
+		return
+	var query := PhysicsRayQueryParameters3D.create(from, from + dir.normalized() * 30.0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
+		clear_look()
 		return
-	var node: Object = hit.collider
-	if node is Node and node.has_meta("part_id"):
-		var part_id := str(node.get_meta("part_id"))
-		var fastener := ""
-		if session.fastener_ids(part_id).size() > 0:
-			fastener = str(session.fastener_ids(part_id)[0])
-		if part_id == selected and fastener == selected_fastener:
-			return
-		selected = part_id
-		selected_fastener = fastener
-		ratchet = 0.0
-		sync()
+	var part_id := ""
+	var fastener_id := ""
+	var cursor := hit.collider as Node
+	while cursor != null:
+		if cursor.has_meta("fastener_id"):
+			fastener_id = str(cursor.get_meta("fastener_id"))
+		if part_id == "" and cursor.has_meta("part_id"):
+			part_id = str(cursor.get_meta("part_id"))
+		cursor = cursor.get_parent()
+	if part_id == "":
+		clear_look()
+		return
+	apply_look(part_id, fastener_id)
+	if not select_it:
+		return
+	if part_id == selected and fastener_id == selected_fastener:
+		return
+	selected = part_id
+	selected_fastener = fastener_id
+	ratchet = 0.0
+	_refresh_actions()
+
+
+func _advance_hold() -> void:
+	if session == null or selected == "":
+		_holding = false
+		return
+	var want_on := _hold_mode == "remove"
+	var nxt := session.next_fastener(selected, selected_fastener, want_on)
+	ratchet = 0.0
+	if _bar != null:
+		_bar.value = 0.0
+	if nxt == "":
+		_holding = false
+		return
+	selected_fastener = nxt
+	apply_look(selected, nxt)
+
+
+func _fastener_tool_ok(bolt: Dictionary) -> bool:
+	if ToolInventory.has_tool(str(bolt["tool"])):
+		return true
+	for tool_id in bolt.get("also", []):
+		if ToolInventory.has_tool(str(tool_id)):
+			return true
+	return false
 
 
 func _refresh_actions() -> void:
@@ -295,6 +496,8 @@ func _add_button(label: String, action: String) -> void:
 func _button_state(action: String) -> Dictionary:
 	match action:
 		"visual":
+			if session.tree.has(selected) and bool(session.tree.state(selected)["removed"]):
+				return {"enabled": true, "requires": ""}
 			return session.preview("diag", "visual")
 		"remove":
 			return session.preview("remove", selected)
@@ -325,7 +528,10 @@ func _button_state(action: String) -> Dictionary:
 func _run_action(action: String) -> void:
 	match action:
 		"visual":
-			session.use_diag("visual")
+			if session.is_removed(selected):
+				begin_inspect(selected)
+			else:
+				session.use_diag("visual")
 		"remove":
 			session.remove_part(selected)
 		"install":
@@ -335,7 +541,10 @@ func _run_action(action: String) -> void:
 		"gasket":
 			session.fit_gasket(selected)
 		"torque":
-			session.torque_part(selected)
+			if selected_fastener != "":
+				session.torque_fastener(selected, selected_fastener)
+			else:
+				session.torque_part(selected)
 		"drain":
 			if session.tree.has(selected):
 				session.drain(str(session.tree.state(selected)["drain"]))
