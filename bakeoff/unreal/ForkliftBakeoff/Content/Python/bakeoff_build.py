@@ -576,13 +576,13 @@ def scene_name():
     return name
 
 
-def shelve_textures(folder):
+def shelve_textures(folder, prefix=""):
     """Move every imported texture into /Game/Bakeoff/Textures/<name> so names cannot collide."""
     for src in list(eal().list_assets(folder, recursive=True, include_folder=False)):
         asset = eal().load_asset(src)
         if not isinstance(asset, unreal.Texture):
             continue
-        name = str(asset.get_name())
+        name = prefix + str(asset.get_name())
         dest = "%s/Textures/%s/%s" % (GAME, name, name)
         if str(src) == dest:
             continue
@@ -754,6 +754,59 @@ def _truck_city_materials(scene):
     return out
 
 
+def _mark_glass(asset):
+    if asset is None:
+        return
+    name = str(asset.get_name()).lower()
+    if "glass" not in name and "transper" not in name and "transparent" not in name:
+        return
+    if not isinstance(asset, unreal.Material):
+        log("glass material is not a Material: %s" % asset.get_name())
+        return
+    _sp(asset, "blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    _sp(asset, "two_sided", True)
+    eal().save_loaded_asset(asset)
+    log("glass blend %s" % asset.get_name())
+
+
+def _place_lightbody(scene, actors, P):
+    """The utility pickup is its own glb. Textures get a Lightbody_ prefix so they cannot overwrite the street."""
+    spec = scene.get("vehicle")
+    if not spec:
+        log("truck_city has no vehicle")
+        return
+    src = os.path.join(BAKEOFF, spec["file"].replace("res://", ""))
+    dest = GAME + "/Lightbody"
+    import_files([src], dest)
+    shelve_textures(dest, "Lightbody_")
+    for path in eal().list_assets(dest, recursive=True, include_folder=False):
+        asset = eal().load_asset(path)
+        if isinstance(asset, unreal.Material):
+            _mark_glass(asset)
+    meshes = []
+    for path in eal().list_assets(dest, recursive=True, include_folder=False):
+        asset = eal().load_asset(path)
+        if isinstance(asset, unreal.StaticMesh):
+            meshes.append(asset)
+    log("lightbody static meshes=%d" % len(meshes))
+    if not meshes:
+        raise RuntimeError("lightbody glb imported no static meshes: %s" % src)
+    recompute_mesh_normals({str(mesh.get_name()): mesh for mesh in meshes})
+    loc = P(spec["position"])
+    yaw = float(spec.get("rotation_euler_deg", [0, 0, 0])[1])
+    scale = spec.get("scale") or [1, 1, 1]
+    for mesh in meshes:
+        actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, loc, unreal.Rotator(0, yaw, 0))
+        actor.set_actor_label("Lightbody_" + str(mesh.get_name()))
+        actor.set_actor_scale3d(unreal.Vector(float(scale[0]), float(scale[1]), float(scale[2])))
+        actor.static_mesh_component.set_static_mesh(mesh)
+        try:
+            for slot in mesh.get_editor_property("static_materials"):
+                _mark_glass(slot.get_editor_property("material_interface"))
+        except Exception as e:
+            log("lightbody glass slots: %s" % e)
+
+
 def build_truck_city():
     """Outdoor street. No BayFill. Sun is hard-set to 450 lux."""
     ensure_dir(SHOTS)
@@ -808,6 +861,8 @@ def build_truck_city():
         key = name.replace("SM_", "")
         if key in city_mats:
             actor.static_mesh_component.set_material(0, city_mats[key])
+
+    _place_lightbody(scene, actors, P)
 
     hdr = import_texture(
         os.path.join(shared, "sky_day_2k.hdr"),

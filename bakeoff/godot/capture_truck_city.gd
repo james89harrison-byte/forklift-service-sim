@@ -22,6 +22,9 @@ func _run() -> void:
 	_build_world(scene)
 	var city := _place(str(scene["scene_file"]))
 	root.add_child(city)
+	if scene.has("vehicle"):
+		var truck := _place_vehicle(scene["vehicle"])
+		root.add_child(truck)
 	_add_sun(scene["lights"])
 
 	var camera := Camera3D.new()
@@ -97,6 +100,39 @@ func _build_world(scene: Dictionary) -> void:
 	var world := WorldEnvironment.new()
 	world.environment = env
 	root.add_child(world)
+
+
+func _place_vehicle(spec: Dictionary) -> Node3D:
+	var truck := _place(str(spec["file"]))
+	truck.position = _v3(spec["position"])
+	var euler: Array = spec["rotation_euler_deg"]
+	truck.rotation = Vector3(deg_to_rad(float(euler[0])), deg_to_rad(float(euler[1])), deg_to_rad(float(euler[2])))
+	truck.scale = _v3(spec["scale"])
+	_clear_glass(truck)
+	return truck
+
+
+func _clear_glass(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_name := node.name.to_lower()
+		var window := mesh_name.contains("windshield") or mesh_name.contains("glass_driver") or mesh_name.contains("glass_passenger") or mesh_name.contains("glass_rear")
+		var mesh := (node as MeshInstance3D).mesh
+		if mesh != null:
+			for surface in mesh.get_surface_count():
+				var mat := (node as MeshInstance3D).get_active_material(surface)
+				if mat == null:
+					mat = mesh.surface_get_material(surface)
+				if window and mat is BaseMaterial3D:
+					var copy := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					copy.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					copy.cull_mode = BaseMaterial3D.CULL_DISABLED
+					copy.albedo_texture = null
+					copy.albedo_color = Color(0.72, 0.82, 0.88, 0.22)
+					copy.roughness = 0.04
+					copy.metallic = 0.0
+					(node as MeshInstance3D).set_surface_override_material(surface, copy)
+	for child in node.get_children():
+		_clear_glass(child)
 
 
 func _place(path: String) -> Node3D:

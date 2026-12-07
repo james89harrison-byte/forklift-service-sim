@@ -105,6 +105,18 @@ public static class BakeoffBuild
 
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         await PlaceGltf(Path.Combine(root, "shared", "truck_city.glb"), "TruckCity", Vector3.zero, Vector3.zero, Vector3.one);
+        if (spec.vehicle != null && !string.IsNullOrEmpty(spec.vehicle.file))
+        {
+            var scale = spec.vehicle.scale != null && spec.vehicle.scale.Length == 3
+                ? V3(spec.vehicle.scale)
+                : Vector3.one;
+            await PlaceGltf(
+                PathFor(root, spec.vehicle.file),
+                "Lightbody",
+                V3(spec.vehicle.position),
+                V3(spec.vehicle.rotation_euler_deg),
+                scale);
+        }
 
         foreach (var lightSpec in spec.lights)
         {
@@ -339,12 +351,22 @@ public static class BakeoffBuild
         public string shop_file;
         public HdriSpec hdri;
         public float sun_lux;
+        public VehicleSpec vehicle;
         public CameraSpec[] cameras;
         public LightSpec[] lights;
     }
 
     [Serializable]
     class ForkliftSpec
+    {
+        public string file;
+        public float[] position;
+        public float[] rotation_euler_deg;
+        public float[] scale;
+    }
+
+    [Serializable]
+    class VehicleSpec
     {
         public string file;
         public float[] position;

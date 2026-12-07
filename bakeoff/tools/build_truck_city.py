@@ -655,7 +655,6 @@ def main():
     groups = {}
     build_street(groups)
     build_city(groups)
-    build_truck(groups)
     build_sign(groups)
     scene = Scene()
     # textured materials first so URIs stay stable

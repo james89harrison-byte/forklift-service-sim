@@ -35,7 +35,7 @@ Rebuild the shared glTF files with `python3 bakeoff/tools/build_assets.py`.
 
 ## Truck city
 
-A second scene: an original medium-duty box truck (fictional NORTHLINE marking, no badges) parked on a PBR commercial street. Buildings are simple masses with Poly Haven brick, plaster, and concrete, framed glass, parapets, and awnings. Taller blocks sit further north. The sky is the Poly Haven Kloofendal daytime HDRI. Godot tonemaps with ACES. Shots:
+A second scene: the Lightbody '90 MD utility pickup (CC BY 4.0, Daniel Zhabotinsky) parked on a PBR commercial street. Buildings are simple masses with Poly Haven brick, plaster, and concrete, framed glass, parapets, and awnings. Taller blocks sit further north. The sky is the Poly Haven Kloofendal daytime HDRI. Godot tonemaps with ACES. Shots:
 
 | Shot | Path |
 |---|---|

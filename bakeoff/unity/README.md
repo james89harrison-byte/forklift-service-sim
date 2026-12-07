@@ -16,7 +16,7 @@ The editor was not signed in, and no account was created. Nothing from Unity was
 3. **Window → Rendering → HDRP Wizard → Fix All**, so the pipeline asset and the global settings exist.
 4. Menu **Bakeoff → Build Scene And Capture**, then press **Play**.
 
-The truck-city scene uses the same Play-mode path: **Bakeoff → Build Truck City And Capture**, then Play. That writes `bakeoff/shots/unity_truck_city_1.png`, `_2`, and `_3`. It loads `bakeoff/shared/truck_city.glb` and `truck_city.json`. The sun is 450 lux, the sky is `sky_day_2k.hdr`, and the volume tonemap is ACES. Exposure is automatic.
+The truck-city scene uses the same Play-mode path: **Bakeoff → Build Truck City And Capture**, then Play. That writes `bakeoff/shots/unity_truck_city_1.png`, `_2`, and `_3`. It loads `bakeoff/shared/truck_city.glb`, the `vehicle` entry in `truck_city.json` (`shared/vehicles/lightbody_utility/lightbody_city.glb`), and the cameras in that same file. The sun is 450 lux, the sky is `sky_day_2k.hdr`, and the volume tonemap is ACES. Exposure is automatic. The project is HDRP. There is no `capture_urp_city.sh` or `BuildTruckCityBatch`.
 
 Play mode runs `BakeoffPlayCapture`, which writes:
 

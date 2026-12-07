@@ -48,6 +48,9 @@ static func category_weight(category: String) -> int:
 static func pick(power: String, count: int) -> Array:
 	var pool: Array = []
 	for job in jobs():
+		# The crane truck is not in this chapter. Those jobs stay in the catalog for later.
+		if bool(job.get("needs_crane", false)):
+			continue
 		var need := str(job["power"])
 		if need == "any" or need == power:
 			pool.append(job)

@@ -90,7 +90,7 @@ That sets `BAKEOFF_RUN=1` and `BAKEOFF_SCENE=truck_city`, imports `../shared/tru
 
 `Content/Python/bakeoff_build.py` keeps the outdoor fixes that rendered on this PC: the HDRI sky material samples a TextureCube by `-CameraVectorWS` and takes an intensity (outdoor sky is 320), the skylight is 2.5, the sun is hard-set to 450 lux, and the sky dome scale is 3000. There is no BayFill. PBR sets import the same way as the bay: each texture goes to `/Game/Bakeoff/Textures/<name>`, normals and tangents are recomputed, and the HDR uses a linear-color sampler. The new daytime HDRI uses that same cube path.
 
-The glTF references textures next to itself and two bay maps. Those paths are listed in `../CREDITS.md`. `../shared/truck_city.json` and `../shared/truck_city_meta.json` are the cameras, the sun, and the mesh bounds the axis fit uses.
+The street glTF references textures next to itself and two bay maps. The pickup is a second file, `../shared/vehicles/lightbody_utility/lightbody_city.glb`, placed from the `vehicle` entry in `../shared/truck_city.json`. Its textures import under `/Game/Bakeoff/Textures/Lightbody_<name>/`, and its normals are recomputed. Glass materials whose names contain glass are set to translucent. `../shared/truck_city_meta.json` is the street mesh bounds the axis fit uses. Credits are in `../CREDITS.md`.
 
 ## What "done" looks like
 

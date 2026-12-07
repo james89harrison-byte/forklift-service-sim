@@ -29,9 +29,15 @@ Poly Haven license: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Truck city
 
-The box truck, the buildings, the curb, and the lane paint are original geometry in `shared/truck_city.glb`, written by `tools/build_truck_city.py`. The truck has no badges. The box reads NORTHLINE and the street sign reads CEDAR AVE. Both names are fictional. Markings are `shared/textures/northline_mark.png` and `shared/textures/cedar_ave.png`.
+The street, curb, buildings, and lane paint are original geometry in `shared/truck_city.glb`, written by `tools/build_truck_city.py`. The street sign reads CEDAR AVE, a fictional name (`shared/textures/cedar_ave.png`).
 
-The pole uses the bay's Wood Table Worn maps. The truck's paint normal is the bay's Metal Plate map, at normal strength 0.22, so the paint is not a flat color. Those two sets are credited in the shop table above.
+The parked truck is not original. `shared/vehicles/lightbody_utility/lightbody_90_md_utility.glb` is the Sketchfab download. `lightbody_city.glb` is that same model with node transforms baked in, so the engines can place it on the curb. The Sketchfab file had no paint color, only a tiled roughness map, so `lightbody_city.glb` also embeds the author's `Generic_bodymat_dif.jpg` from the same model as the body color. Textures are 2K or smaller. The body is a fictional brand. No real-company badges were added.
+
+| File | Title | Author | Source | License |
+|---|---|---|---|---|
+| `shared/vehicles/lightbody_utility/lightbody_90_md_utility.glb` | Lightbody '90 MD Utility - Low poly model | Daniel Zhabotinsky (@DanielZhabotinsky) | https://sketchfab.com/3d-models/lightbody-90-md-utility-low-poly-model-d3aca50a8f2b4917bb9f4ce2bf1ccfe5 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+The sign pole uses the bay's Wood Table Worn maps, credited in the shop table above.
 
 Textures are 2K. Prop maps are 1K. Poly Haven license for every row below: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
@@ -47,15 +53,7 @@ Textures are 2K. Prop maps are 1K. Poly Haven license for every row below: [CC0]
 | `shared/props/street_lamp_01/` | Street Lamp 01 | Josh Dean | https://polyhaven.com/a/street_lamp_01 | model, about 3.9 m tall before the scene scale of 1.6 |
 | `shared/sky_day_2k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal (original), Jarod Guest (sky edits) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | HDRI, 2K |
 
-No realistic medium-duty truck was available as a direct download without an account. Poly Haven has no vehicle models. ambientCG publishes textures, not trucks. Kenney's Car Kit and the Quaternius truck are CC0 and need no account, and they were not used: they are flat-colored toy meshes. The earlier `shared/kenney_delivery.glb` is removed.
-
-These three are closer to a production truck and were not downloaded. Each one needs a CGTrader account before the file will download. License text is from the model page.
-
-| Model | Author | Page | License |
-|---|---|---|---|
-| Transport Truck 3D | MayaZ | https://www.cgtrader.com/free-3d-models/vehicle/truck/transport-truck-3d | Royalty Free License (no AI). Free for personal and commercial use. PBR, about 25k polygons, 4096 px textures. |
-| White Shipping Truck | Starrfr | https://www.cgtrader.com/free-3d-models/car/car/white-shipping-truck | Royalty Free License (no AI). Free for personal and commercial use. PBR, about 8.8k polygons. |
-| abandoned box truck | theanomalius | https://www.cgtrader.com/free-3d-models/car/car/abandoned-box-truck | Royalty Free License (no AI). PBR. Weathered, not a clean service truck. |
+The earlier primitive box truck and the Kenney delivery mesh are not in this scene.
 
 ## Original to this bake-off
 
