@@ -146,14 +146,24 @@ def make_emissive_material(name, color, mult):
     return mat
 
 
-def make_sky_material(hdr_tex):
+def make_sky_material(hdr_tex, intensity=None):
     mel = unreal.MaterialEditingLibrary
     mat = new_material("M_HdriSky")
     mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     mat.set_editor_property("two_sided", True)
     t = tex_node(mat, hdr_tex, unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, -800, 0)
+    if isinstance(hdr_tex, unreal.TextureCube):
+        # Interchange imports a 2:1 HDR as a cubemap; sample it by view direction
+        cv = mel.create_material_expression(mat, unreal.MaterialExpressionCameraVectorWS, -1300, 0)
+        neg = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -1300, 120)
+        neg.set_editor_property("r", -1.0)
+        dirn = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -1050, 0)
+        mel.connect_material_expressions(cv, "", dirn, "A")
+        mel.connect_material_expressions(neg, "", dirn, "B")
+        mel.connect_material_expressions(dirn, "", t, "UVs")
+        log("sky: cubemap sampled by view direction")
     k = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -800, 250)
-    k.set_editor_property("r", SKY_INTENSITY)
+    k.set_editor_property("r", SKY_INTENSITY if intensity is None else intensity)
     m = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -450, 100)
     mel.connect_material_expressions(t, "RGB", m, "A")
     mel.connect_material_expressions(k, "", m, "B")
@@ -629,8 +639,123 @@ def apply_pp_outdoor(ps):
     setp("reflection_method", unreal.ReflectionMethod.LUMEN)
 
 
+def make_factor_material(name, color, metallic, roughness, emissive=None, opacity=None):
+    mel = unreal.MaterialEditingLibrary
+    mat = new_material(name)
+    base = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -500, 0)
+    base.set_editor_property("constant", unreal.LinearColor(color[0], color[1], color[2], 1.0))
+    mel.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    met = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -500, 220)
+    met.set_editor_property("r", metallic)
+    mel.connect_material_property(met, "", unreal.MaterialProperty.MP_METALLIC)
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -500, 380)
+    rough.set_editor_property("r", roughness)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    if emissive is not None:
+        emit = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -500, 540)
+        emit.set_editor_property("constant", unreal.LinearColor(emissive[0], emissive[1], emissive[2], 1.0))
+        mel.connect_material_property(emit, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    if opacity is not None:
+        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+        op = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -500, 700)
+        op.set_editor_property("r", opacity)
+        mel.connect_material_property(op, "", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(mat)
+    eal().save_loaded_asset(mat)
+    return mat
+
+
+def make_paint_material(name, color, metallic, roughness):
+    """Painted metal: a flat color, plus a weak Metal Plate normal so it is not a flat shader."""
+    mel = unreal.MaterialEditingLibrary
+    mat = new_material(name)
+    base = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -700, -200)
+    base.set_editor_property("constant", unreal.LinearColor(color[0], color[1], color[2], 1.0))
+    mel.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    met = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -500, 80)
+    met.set_editor_property("r", metallic)
+    mel.connect_material_property(met, "", unreal.MaterialProperty.MP_METALLIC)
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -500, 220)
+    rough.set_editor_property("r", roughness)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    nor = import_texture(
+        os.path.join(BAKEOFF, "assets", "textures", "metal_plate", "nor_gl_2k.jpg"),
+        name + "_nor",
+        False,
+        unreal.TextureCompressionSettings.TC_NORMALMAP,
+        flip_green=True,
+    )
+    sample = tex_node(mat, nor, unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, -900, 400)
+    flat = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -900, 650)
+    flat.set_editor_property("constant", unreal.LinearColor(0.0, 0.0, 1.0, 1.0))
+    blend = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, -450, 500)
+    strength = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -700, 800)
+    strength.set_editor_property("r", 0.22)
+    mel.connect_material_expressions(flat, "", blend, "A")
+    mel.connect_material_expressions(sample, "RGB", blend, "B")
+    mel.connect_material_expressions(strength, "", blend, "Alpha")
+    mel.connect_material_property(blend, "", unreal.MaterialProperty.MP_NORMAL)
+    mel.recompile_material(mat)
+    eal().save_loaded_asset(mat)
+    return mat
+
+
+def make_albedo_material(name, path):
+    mel = unreal.MaterialEditingLibrary
+    mat = new_material(name)
+    tex = import_texture(path, name + "_diff", True, unreal.TextureCompressionSettings.TC_DEFAULT)
+    sample = tex_node(mat, tex, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -600, 0)
+    mel.connect_material_property(sample, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -400, 250)
+    rough.set_editor_property("r", 0.45)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(mat)
+    eal().save_loaded_asset(mat)
+    return mat
+
+
+def _truck_city_materials(scene):
+    """Same unique-folder PBR import the bay uses, keyed by mesh name."""
+    tx = scene.get("textures") or {}
+    out = {}
+
+    def textured(mesh_name, key, metallic):
+        if key not in tx:
+            log("missing texture set %s" % key)
+            return
+        out[mesh_name] = make_pbr_material("M_" + mesh_name, tx[key], metallic)
+
+    textured("Road", "asphalt", 0.0)
+    textured("Walk", "pavement", 0.0)
+    textured("Curb", "pavement", 0.0)
+    textured("Brick", "brick", 0.0)
+    textured("Plaster", "plaster", 0.0)
+    textured("Panel", "panel", 0.0)
+    textured("TruckTire", "rubber", 0.0)
+    textured("Pole", "wood", 0.0)
+    out["LaneW"] = make_factor_material("M_LaneWhite", (0.85, 0.85, 0.82), 0.0, 0.55)
+    out["LaneY"] = make_factor_material("M_LaneYellow", (0.78, 0.62, 0.12), 0.0, 0.5)
+    out["TruckPaint"] = make_paint_material("M_TruckPaint", (0.90, 0.88, 0.82), 0.08, 0.42)
+    out["TruckBox"] = make_paint_material("M_TruckBox", (0.93, 0.91, 0.86), 0.06, 0.46)
+    out["TruckStripe"] = make_factor_material("M_TruckStripe", (0.12, 0.18, 0.26), 0.05, 0.5)
+    glass = make_factor_material("M_Glass", (0.62, 0.74, 0.80), 0.0, 0.05, opacity=0.35)
+    out["TruckGlass"] = glass
+    out["BldgGlass"] = glass
+    out["BldgShade"] = make_factor_material("M_Shade", (0.035, 0.04, 0.045), 0.0, 0.9)
+    out["TruckTrim"] = make_factor_material("M_Trim", (0.16, 0.17, 0.18), 0.55, 0.42)
+    out["TruckRim"] = make_factor_material("M_Rim", (0.62, 0.63, 0.60), 0.72, 0.38)
+    out["Frame"] = make_factor_material("M_Frame", (0.22, 0.23, 0.24), 0.45, 0.48)
+    out["Awning"] = make_factor_material("M_Awning", (0.28, 0.16, 0.12), 0.0, 0.7)
+    out["TruckLampW"] = make_factor_material("M_Headlamp", (1.0, 0.95, 0.8), 0.0, 0.25, (1.2, 1.05, 0.7))
+    out["TruckLampR"] = make_factor_material("M_Taillamp", (0.7, 0.05, 0.03), 0.0, 0.3, (0.8, 0.02, 0.0))
+    out["TruckLampA"] = make_factor_material("M_Marker", (1.0, 0.45, 0.05), 0.0, 0.35, (1.0, 0.35, 0.02))
+    out["TruckMark"] = make_albedo_material("M_Northline", os.path.join(BAKEOFF, "shared", "textures", "northline_mark.png"))
+    out["SignFace"] = make_albedo_material("M_CedarAve", os.path.join(BAKEOFF, "shared", "textures", "cedar_ave.png"))
+    return out
+
+
 def build_truck_city():
-    """Outdoor street. No BayFill. Sun is 3000 lux (inside the 2000-4000 range)."""
+    """Outdoor street. No BayFill. Sun is hard-set to 450 lux."""
     ensure_dir(SHOTS)
     shared = os.path.join(BAKEOFF, "shared")
     scene = json.load(open(os.path.join(shared, "truck_city.json"), encoding="utf-8"))
@@ -675,10 +800,14 @@ def build_truck_city():
         r = mat_vec(M, v)
         return unreal.Vector(r[0] * S, r[1] * S, r[2] * S)
 
+    city_mats = _truck_city_materials(scene)
     for name, mesh in meshes.items():
         actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0))
         actor.set_actor_label("City_" + name)
         actor.static_mesh_component.set_static_mesh(mesh)
+        key = name.replace("SM_", "")
+        if key in city_mats:
+            actor.static_mesh_component.set_material(0, city_mats[key])
 
     hdr = import_texture(
         os.path.join(shared, "sky_day_2k.hdr"),
@@ -686,7 +815,7 @@ def build_truck_city():
         False,
         unreal.TextureCompressionSettings.TC_HDR,
     )
-    sky_mat = make_sky_material(hdr)
+    sky_mat = make_sky_material(hdr, 320.0)  # outdoor: brighter day sky
     dome = actors.spawn_actor_from_class(
         unreal.StaticMeshActor,
         unreal.Vector(0, 0, 0),
@@ -696,10 +825,10 @@ def build_truck_city():
     dome_comp = dome.static_mesh_component
     dome_comp.set_static_mesh(eal().load_asset("/Engine/BasicShapes/Sphere.Sphere"))
     dome_comp.set_material(0, sky_mat)
-    dome.set_actor_scale3d(unreal.Vector(8000, 8000, 8000))
+    dome.set_actor_scale3d(unreal.Vector(3000, 3000, 3000))  # 8000 (4 km) rendered black in the capture
     dome_comp.set_cast_shadow(False)
 
-    sun_lux = float(scene.get("sun_lux", 3000))
+    sun_lux = 450.0  # same sun:sky ratio as the bay; 3000 lux made the HDRI sky expose to black
     for spec in scene["lights"]:
         if spec["type"] != "directional":
             log("skip non-sun light %s" % spec.get("name"))
@@ -722,13 +851,13 @@ def build_truck_city():
     sky_comp = sky_light.get_component_by_class(unreal.SkyLightComponent)
     _sp(sky_comp, "source_type", unreal.SkyLightSourceType.SLS_CAPTURED_SCENE)
     _sp(sky_comp, "real_time_capture", True)
-    _sp(sky_comp, "intensity", 1.4)
+    _sp(sky_comp, "intensity", 2.5)
 
     fog = actors.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, 0))
     fog_comp = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
-    _sp(fog_comp, "fog_density", 0.004)
+    _sp(fog_comp, "fog_density", 0.002)
     _sp(fog_comp, "fog_height_falloff", 0.02)
-    _sp(fog_comp, "fog_inscattering_luminance", unreal.LinearColor(0.74, 0.82, 0.90, 1.0))
+    _sp(fog_comp, "fog_inscattering_luminance", unreal.LinearColor(0.78, 0.74, 0.66, 1.0))
     _sp(fog_comp, "enable_volumetric_fog", False)
     _sp(fog_comp, "fog_max_opacity", 0.55)
 

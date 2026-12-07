@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjr3udyi5qbpj"
-path="res://.godot/imported/truck_city_truck_city_colormap.png-8a30287ecfbd005a98ed1e800ba11300.ctex"
+uid="uid://cdo5m7ohcru8u"
+path="res://.godot/imported/nor_gl_2k.jpg-79fb9726ddfd44d7d552a28e5577450b.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "8fa2e771fb74ce0bd4942f13b0fb9a3c"
 }
 
 [deps]
 
-source_file="res://shared/truck_city_truck_city_colormap.png"
-dest_files=["res://.godot/imported/truck_city_truck_city_colormap.png-8a30287ecfbd005a98ed1e800ba11300.ctex"]
+source_file="res://shared/textures/rubber_tiles/nor_gl_2k.jpg"
+dest_files=["res://.godot/imported/nor_gl_2k.jpg-79fb9726ddfd44d7d552a28e5577450b.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

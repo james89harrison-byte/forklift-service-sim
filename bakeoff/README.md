@@ -35,7 +35,7 @@ Rebuild the shared glTF files with `python3 bakeoff/tools/build_assets.py`.
 
 ## Truck city
 
-A second scene: Kenney's CC0 delivery box truck parked at the curb, with the game's city-block colors and a taller skyline behind it. Shots:
+A second scene: an original medium-duty box truck (fictional NORTHLINE marking, no badges) parked on a PBR commercial street. Buildings are simple masses with Poly Haven brick, plaster, and concrete, framed glass, parapets, and awnings. Taller blocks sit further north. The sky is the Poly Haven Kloofendal daytime HDRI. Godot tonemaps with ACES. Shots:
 
 | Shot | Path |
 |---|---|

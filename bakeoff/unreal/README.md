@@ -78,6 +78,20 @@ Spot lights, aimed straight down, warm white (1.00, 0.93, 0.82), cone 58 degrees
 
 Godot spot energy was 7, 7, 6, and 6. Those numbers are not lumens. The lumen guess is only a start so the four fixtures read as shop lights.
 
+## Truck city
+
+The street is a second scene. Do not rebuild it by hand from the bay numbers above. From `ForkliftBakeoff`:
+
+```powershell
+.\run_bakeoff.ps1 -Scene truck_city
+```
+
+That sets `BAKEOFF_RUN=1` and `BAKEOFF_SCENE=truck_city`, imports `../shared/truck_city.glb`, and writes `../shots/unreal_truck_city_1.png`, `_2`, and `_3`. The default scene is still the bay.
+
+`Content/Python/bakeoff_build.py` keeps the outdoor fixes that rendered on this PC: the HDRI sky material samples a TextureCube by `-CameraVectorWS` and takes an intensity (outdoor sky is 320), the skylight is 2.5, the sun is hard-set to 450 lux, and the sky dome scale is 3000. There is no BayFill. PBR sets import the same way as the bay: each texture goes to `/Game/Bakeoff/Textures/<name>`, normals and tangents are recomputed, and the HDR uses a linear-color sampler. The new daytime HDRI uses that same cube path.
+
+The glTF references textures next to itself and two bay maps. Those paths are listed in `../CREDITS.md`. `../shared/truck_city.json` and `../shared/truck_city_meta.json` are the cameras, the sun, and the mesh bounds the axis fit uses.
+
 ## What "done" looks like
 
 Three PNGs from Unreal, named above, from this camera list. Put them next to the Godot frames. Do not paint a Godot frame to look like Unreal.

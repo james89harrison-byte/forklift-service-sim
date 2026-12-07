@@ -29,13 +29,33 @@ Poly Haven license: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Truck city
 
-| File | Title | Author | Source | License | What changed |
-|---|---|---|---|---|---|
-| `shared/kenney_delivery.glb` | delivery | Kenney | https://kenney.nl/assets/car-kit | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | The box truck from Car Kit 3.1 (`delivery.glb`). The colormap is embedded. No badges were on the model. |
-| `shared/sky_day_2k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal (original), Jarod Guest (sky edits) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 2K HDR, used as the daytime sky. |
-| `shared/truck_city.glb` | — | — | — | — | Original street built in the colors and sizes of `scripts/city_block.gd`, with the Kenney truck parked at the south curb. |
+The box truck, the buildings, the curb, and the lane paint are original geometry in `shared/truck_city.glb`, written by `tools/build_truck_city.py`. The truck has no badges. The box reads NORTHLINE and the street sign reads CEDAR AVE. Both names are fictional. Markings are `shared/textures/northline_mark.png` and `shared/textures/cedar_ave.png`.
 
-Considered and not used: Kenney `truck-flat.glb` from the same Car Kit (a flatbed, not a box body), and Quaternius's CC0 Truck at https://poly.pizza/m/cXw6oiFtZ8.
+The pole uses the bay's Wood Table Worn maps. The truck's paint normal is the bay's Metal Plate map, at normal strength 0.22, so the paint is not a flat color. Those two sets are credited in the shop table above.
+
+Textures are 2K. Prop maps are 1K. Poly Haven license for every row below: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Folder or file | Name | Author | Source | Physical size |
+|---|---|---|---|---|
+| `shared/textures/asphalt_02/` | Asphalt 02 | Rob Tuytel | https://polyhaven.com/a/asphalt_02 | 3 m × 3 m |
+| `shared/textures/concrete_pavement/` | Concrete Pavement | Charlotte Baglioni | https://polyhaven.com/a/concrete_pavement | 1.8 m × 1.8 m |
+| `shared/textures/red_brick_03/` | Red Brick 03 | Rob Tuytel | https://polyhaven.com/a/red_brick_03 | 1 m × 1 m |
+| `shared/textures/beige_wall_001/` | Beige Wall 001 | Dimitrios Savva (photography), Rico Cilliers (processing) | https://polyhaven.com/a/beige_wall_001 | 3 m × 3 m |
+| `shared/textures/concrete_wall_001/` | Concrete Wall 001 | Dimitrios Savva (photography), Rico Cilliers (processing) | https://polyhaven.com/a/concrete_wall_001 | 1.5 m × 1.5 m |
+| `shared/textures/rubber_tiles/` | Rubber Tiles | Amal Kumar | https://polyhaven.com/a/rubber_tiles | 2 m × 2 m |
+| `shared/props/fire_hydrant/` | Fire Hydrant | Gonçalo Felício | https://polyhaven.com/a/fire_hydrant | model, about 0.87 m tall |
+| `shared/props/street_lamp_01/` | Street Lamp 01 | Josh Dean | https://polyhaven.com/a/street_lamp_01 | model, about 3.9 m tall before the scene scale of 1.6 |
+| `shared/sky_day_2k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal (original), Jarod Guest (sky edits) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | HDRI, 2K |
+
+No realistic medium-duty truck was available as a direct download without an account. Poly Haven has no vehicle models. ambientCG publishes textures, not trucks. Kenney's Car Kit and the Quaternius truck are CC0 and need no account, and they were not used: they are flat-colored toy meshes. The earlier `shared/kenney_delivery.glb` is removed.
+
+These three are closer to a production truck and were not downloaded. Each one needs a CGTrader account before the file will download. License text is from the model page.
+
+| Model | Author | Page | License |
+|---|---|---|---|
+| Transport Truck 3D | MayaZ | https://www.cgtrader.com/free-3d-models/vehicle/truck/transport-truck-3d | Royalty Free License (no AI). Free for personal and commercial use. PBR, about 25k polygons, 4096 px textures. |
+| White Shipping Truck | Starrfr | https://www.cgtrader.com/free-3d-models/car/car/white-shipping-truck | Royalty Free License (no AI). Free for personal and commercial use. PBR, about 8.8k polygons. |
+| abandoned box truck | theanomalius | https://www.cgtrader.com/free-3d-models/car/car/abandoned-box-truck | Royalty Free License (no AI). PBR. Weathered, not a clean service truck. |
 
 ## Original to this bake-off
 

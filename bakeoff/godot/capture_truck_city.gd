@@ -73,17 +73,27 @@ func _build_world(scene: Dictionary) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.ambient_light_energy = float(hdri["ambient_energy"])
 	env.set("sky_rotation", Vector3(0.0, deg_to_rad(float(hdri["rotation_y_deg"])), 0.0))
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05
+	env.tonemap_white = 6.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.1
+	env.ssao_intensity = 1.35
+	env.ssao_power = 1.25
+	env.ssao_detail = 0.45
+	env.glow_enabled = true
+	env.glow_intensity = 0.25
+	env.glow_bloom = 0.08
+	env.glow_hdr_threshold = 1.0
 	var fog: Dictionary = scene["fog"]
 	var fog_color: Array = fog["color"]
 	env.fog_enabled = true
 	env.fog_light_color = Color(float(fog_color[0]), float(fog_color[1]), float(fog_color[2]))
-	env.fog_light_energy = 0.85
+	env.fog_light_energy = 0.35
 	env.fog_density = float(fog["density"])
-	env.fog_aerial_perspective = 0.65
-	env.fog_sky_affect = 0.85
-	env.fog_sun_scatter = 0.15
+	env.fog_aerial_perspective = 0.25
+	env.fog_sky_affect = 0.4
+	env.fog_sun_scatter = 0.08
 	var world := WorldEnvironment.new()
 	world.environment = env
 	root.add_child(world)

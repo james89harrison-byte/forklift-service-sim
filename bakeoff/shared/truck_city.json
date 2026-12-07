@@ -1,88 +1,92 @@
 {
   "units": "meters",
   "up": "Y",
-  "notes": "Truck city. Y up, meters. The street runs along X. The service truck is parked at the south curb facing +X. Buildings step up toward +Z. Colors match scripts/city_block.gd.",
+  "notes": "Realistic commercial street. Y up, meters. The box truck faces +X and is parked on the south curb. Taller buildings are to the north. Sun comes from the south-west so the south side of the truck is the lit side.",
   "scene_file": "res://shared/truck_city.glb",
   "hdri": {
     "file": "res://shared/sky_day_2k.hdr",
-    "rotation_y_deg": 25,
-    "ambient_energy": 0.55
+    "rotation_y_deg": 40,
+    "ambient_energy": 0.85
   },
   "fog": {
-    "density": 0.006,
-    "color": [
-      0.74,
-      0.82,
-      0.9
-    ]
+    "density": 0.0025,
+    "color": [0.78, 0.74, 0.66]
   },
-  "sun_lux": 3000,
+  "sun_lux": 450,
+  "textures": {
+    "asphalt": {
+      "albedo": "res://shared/textures/asphalt_02/diff_2k.jpg",
+      "arm": "res://shared/textures/asphalt_02/arm_2k.jpg",
+      "normal": "res://shared/textures/asphalt_02/nor_gl_2k.jpg",
+      "metallic": 0.0
+    },
+    "pavement": {
+      "albedo": "res://shared/textures/concrete_pavement/diff_2k.jpg",
+      "arm": "res://shared/textures/concrete_pavement/arm_2k.jpg",
+      "normal": "res://shared/textures/concrete_pavement/nor_gl_2k.jpg",
+      "metallic": 0.0
+    },
+    "brick": {
+      "albedo": "res://shared/textures/red_brick_03/diff_2k.jpg",
+      "arm": "res://shared/textures/red_brick_03/arm_2k.jpg",
+      "normal": "res://shared/textures/red_brick_03/nor_gl_2k.jpg",
+      "metallic": 0.0
+    },
+    "plaster": {
+      "albedo": "res://shared/textures/beige_wall_001/diff_2k.jpg",
+      "arm": "res://shared/textures/beige_wall_001/arm_2k.jpg",
+      "normal": "res://shared/textures/beige_wall_001/nor_gl_2k.jpg",
+      "metallic": 0.0
+    },
+    "panel": {
+      "albedo": "res://shared/textures/concrete_wall_001/diff_2k.jpg",
+      "arm": "res://shared/textures/concrete_wall_001/arm_2k.jpg",
+      "normal": "res://shared/textures/concrete_wall_001/nor_gl_2k.jpg",
+      "metallic": 0.0
+    },
+    "rubber": {
+      "albedo": "res://shared/textures/rubber_tiles/diff_2k.jpg",
+      "arm": "res://shared/textures/rubber_tiles/arm_2k.jpg",
+      "normal": "res://shared/textures/rubber_tiles/nor_gl_2k.jpg",
+      "metallic": 0.0
+    },
+    "wood": {
+      "albedo": "res://assets/textures/wood_table_worn/diff_2k.jpg",
+      "arm": "res://assets/textures/wood_table_worn/arm_2k.jpg",
+      "normal": "res://assets/textures/wood_table_worn/nor_gl_2k.jpg",
+      "metallic": 0.0
+    }
+  },
   "cameras": [
     {
       "name": "truck_city_1",
-      "fov_deg": 50,
-      "position": [
-        -12.0,
-        4.2,
-        -11.5
-      ],
-      "look_at": [
-        1.5,
-        2.2,
-        14.0
-      ]
+      "fov_deg": 46,
+      "position": [-18.0, 4.6, -13.0],
+      "look_at": [1.0, 2.4, 10.0]
     },
     {
       "name": "truck_city_2",
-      "fov_deg": 40,
-      "position": [
-        7.2,
-        1.35,
-        -7.4
-      ],
-      "look_at": [
-        1.2,
-        1.6,
-        -1.5
-      ]
+      "fov_deg": 38,
+      "position": [6.4, 1.25, -5.6],
+      "look_at": [2.2, 1.35, -1.2]
     },
     {
       "name": "truck_city_3",
-      "fov_deg": 34,
-      "position": [
-        -5.6,
-        2.15,
-        -7.8
-      ],
-      "look_at": [
-        0.6,
-        1.55,
-        -1.6
-      ]
+      "fov_deg": 32,
+      "position": [-1.6, 1.85, -8.2],
+      "look_at": [-1.4, 1.85, -1.15]
     }
   ],
   "lights": [
     {
       "type": "directional",
       "name": "Sun",
-      "color": [
-        1.0,
-        0.97,
-        0.9
-      ],
-      "energy": 1.35,
-      "from": [
-        28.0,
-        36.0,
-        -18.0
-      ],
-      "to": [
-        0.0,
-        0.0,
-        8.0
-      ],
+      "color": [1.0, 0.8, 0.58],
+      "energy": 1.45,
+      "from": [22.0, 28.0, -24.0],
+      "to": [0.0, 0.0, 6.0],
       "shadow": true,
-      "angular_deg": 0.45
+      "angular_deg": 0.5
     }
   ]
 }

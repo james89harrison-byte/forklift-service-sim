@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cwovl10ttcsyf"
-path="res://.godot/imported/kenney_delivery.glb-d0814bea14cc74000a9b044240271949.scn"
+uid="uid://banuj18x2w7sq"
+path="res://.godot/imported/street_lamp_01.gltf-de07ebf0d64a3109933f4f531005dfb8.scn"
 
 [deps]
 
-source_file="res://shared/kenney_delivery.glb"
-dest_files=["res://.godot/imported/kenney_delivery.glb-d0814bea14cc74000a9b044240271949.scn"]
+source_file="res://shared/props/street_lamp_01/street_lamp_01.gltf"
+dest_files=["res://.godot/imported/street_lamp_01.gltf-de07ebf0d64a3109933f4f531005dfb8.scn"]
 
 [params]
 

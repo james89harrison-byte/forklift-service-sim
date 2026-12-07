@@ -94,7 +94,7 @@ public static class BakeoffBuild
 
     /// <summary>
     /// Same Play-mode capture path as the bay, loading bakeoff/shared/truck_city.glb.
-    /// The sun is 3000 lux. There is no BayFill.
+    /// The sun is the scene's sun_lux (450). There is no BayFill.
     /// </summary>
     static async Task BuildTruckCity()
     {
@@ -118,7 +118,8 @@ public static class BakeoffBuild
             light.shadows = LightShadows.Soft;
             go.transform.position = V3(lightSpec.from);
             go.transform.LookAt(V3(lightSpec.to));
-            extra.SetIntensity(3000f, LightUnit.Lux);
+            var lux = spec.sun_lux > 1f ? spec.sun_lux : 450f;
+            extra.SetIntensity(lux, LightUnit.Lux);
         }
 
         BuildCityVolume(root, spec);
@@ -153,15 +154,18 @@ public static class BakeoffBuild
             Debug.LogError("Day sky did not import as a cubemap: " + hdrPath);
         sky.rotation.Override(spec.hdri.rotation_y_deg);
 
+        var tonemap = profile.Add<Tonemapping>();
+        tonemap.mode.Override(TonemappingMode.ACES);
+
         var exposure = profile.Add<Exposure>();
         exposure.mode.Override(ExposureMode.Automatic);
-        exposure.compensation.Override(0f);
+        exposure.compensation.Override(0.3f);
 
         var fog = profile.Add<Fog>();
         fog.enabled.Override(true);
         fog.enableVolumetricFog.Override(false);
-        fog.meanFreePath.Override(120f);
-        fog.albedo.Override(new Color(0.74f, 0.82f, 0.9f));
+        fog.meanFreePath.Override(180f);
+        fog.albedo.Override(new Color(0.78f, 0.74f, 0.66f));
 
         EditorUtility.SetDirty(profile);
     }
@@ -334,6 +338,7 @@ public static class BakeoffBuild
         public ForkliftSpec forklift;
         public string shop_file;
         public HdriSpec hdri;
+        public float sun_lux;
         public CameraSpec[] cameras;
         public LightSpec[] lights;
     }
