@@ -55,6 +55,29 @@ Textures are 2K. Prop maps are 1K. Poly Haven license for every row below: [CC0]
 
 The earlier primitive box truck and the Kenney delivery mesh are not in this scene.
 
+## Truck city buildings (Unity)
+
+The Unity URP render replaces the primitive block buildings with these models. `shared/buildings/` holds optimized copies: textures 2K max (1K for City Building Downtown 02), JPEG except alpha textures, meshopt-compressed. Geometry and texture content are otherwise unchanged. Ground pads under each model are hidden at render time.
+
+| File | Title | Author | Source | License |
+|---|---|---|---|---|
+| `shared/buildings/apartment_complex_building.glb` | Apartment Complex Building | jimbogies | https://sketchfab.com/3d-models/apartment-complex-building-fa7c256f511946fea3cd819e0f492741 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/city_building_downtown.glb` | City Building Downtown | jimbogies | https://sketchfab.com/3d-models/city-building-downtown-584427486d484badb2a8b34c08b2c413 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/city_building_downtown_02.glb` | City Building Downtown 02 | jimbogies | https://sketchfab.com/3d-models/city-building-downtown-02-7fbeffa5e541493ba65a0ec27dd295ef | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/city_building_downtown_03.glb` | City Building Downtown 03 | jimbogies | https://sketchfab.com/3d-models/city-building-downtown-03-45579f49613f445f9df7043885c57740 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/downtown_brick_building.glb` | Downtown Brick Building | jimbogies | https://sketchfab.com/3d-models/downtown-brick-building-809e89fe200f43a3b4f0d8ae07be59e5 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/downtown_city_building_04.glb` | Downtown City Building 04 | jimbogies | https://sketchfab.com/3d-models/downtown-city-building-04-826461e0501b44db8dc3962225b1e3c5 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/fire_department_building.glb` | Fire Department Building | jimbogies | https://sketchfab.com/3d-models/fire-department-building-6f95f738a4ed4ad1853b4185629b403b | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `shared/buildings/graffiti_building.glb` | Graffiti Building | jimbogies | https://sketchfab.com/3d-models/graffiti-building-9e12d721fec84688b73ec381dec272e6 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+The forklift shop front is assembled from Poly Haven's Hidden Alley kit and closed up with boxes that use the scene's Red Brick 03 and Concrete Wall 001 maps. Poly Haven license for every row below: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Folder | Name | Author | Source |
+|---|---|---|---|
+| `shared/kit/modular_factory_facade/` | Modular Factory Facade | James Ray Cock | https://polyhaven.com/a/modular_factory_facade |
+| `shared/kit/exterior_aircon_unit/` | Exterior Aircon Unit | Monsta3D | https://polyhaven.com/a/exterior_aircon_unit |
+| `shared/kit/modular_metal_gutter/` | Modular Metal Gutter | Maxim Domnin | https://polyhaven.com/a/modular_metal_gutter |
+
 ## Original to this bake-off
 
 `assets/shop_bay.glb` is original geometry (floor, metal walls, open roll-up door, ceiling, bench, tool chest, light housings). It uses the Poly Haven textures above. `tools/build_assets.py` writes it. The engine block inside the forklift is original geometry in `forklift_open.glb`.

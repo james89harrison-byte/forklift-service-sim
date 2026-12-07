@@ -1,0 +1,12 @@
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+MemoryCaptures/
+Build/
+Builds/
+Assets/BakeoffGenerated/
+*.csproj
+*.sln
+.vs/
