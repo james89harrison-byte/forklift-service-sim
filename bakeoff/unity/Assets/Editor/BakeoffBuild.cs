@@ -34,6 +34,20 @@ public static class BakeoffBuild
         }
     }
 
+    [MenuItem("Bakeoff/Build Truck City And Capture")]
+    public static async void BuildTruckCityAndCapture()
+    {
+        try
+        {
+            await BuildTruckCity();
+            EditorApplication.EnterPlaymode();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError(ex);
+        }
+    }
+
     /// <summary>
     /// Batchmode entry. A license is still required. Play mode writes the PNGs.
     /// </summary>
@@ -76,6 +90,80 @@ public static class BakeoffBuild
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sceneAsset);
         AssetDatabase.SaveAssets();
         Debug.Log("Bakeoff scene saved. Enter Play mode to write PNGs under bakeoff/shots.");
+    }
+
+    /// <summary>
+    /// Same Play-mode capture path as the bay, loading bakeoff/shared/truck_city.glb.
+    /// The sun is 3000 lux. There is no BayFill.
+    /// </summary>
+    static async Task BuildTruckCity()
+    {
+        var root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
+        var spec = JsonUtility.FromJson<SceneFile>(File.ReadAllText(Path.Combine(root, "shared", "truck_city.json")));
+        if (spec == null || spec.cameras == null || spec.cameras.Length == 0)
+            throw new Exception("Could not read truck_city cameras");
+
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        await PlaceGltf(Path.Combine(root, "shared", "truck_city.glb"), "TruckCity", Vector3.zero, Vector3.zero, Vector3.one);
+
+        foreach (var lightSpec in spec.lights)
+        {
+            if (lightSpec.type != "directional")
+                continue;
+            var go = new GameObject(lightSpec.name);
+            var light = go.AddComponent<Light>();
+            var extra = go.GetComponent<HDAdditionalLightData>() ?? go.AddComponent<HDAdditionalLightData>();
+            light.type = LightType.Directional;
+            light.color = C(lightSpec.color);
+            light.shadows = LightShadows.Soft;
+            go.transform.position = V3(lightSpec.from);
+            go.transform.LookAt(V3(lightSpec.to));
+            extra.SetIntensity(3000f, LightUnit.Lux);
+        }
+
+        BuildCityVolume(root, spec);
+        BuildCameras(spec, root);
+
+        Directory.CreateDirectory(Path.Combine(Application.dataPath, "BakeoffGenerated"));
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), "Assets/BakeoffGenerated/TruckCity.unity");
+        AssetDatabase.SaveAssets();
+        Debug.Log("Truck city saved. Play mode writes bakeoff/shots/unity_truck_city_*.png");
+    }
+
+    static void BuildCityVolume(string bakeoffRoot, SceneFile spec)
+    {
+        var go = new GameObject("SkyAndPost");
+        var volume = go.AddComponent<Volume>();
+        volume.isGlobal = true;
+        var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+        Directory.CreateDirectory(Path.Combine(Application.dataPath, "BakeoffGenerated"));
+        AssetDatabase.CreateAsset(profile, "Assets/BakeoffGenerated/TruckCityProfile.asset");
+        volume.sharedProfile = profile;
+
+        var env = profile.Add<VisualEnvironment>();
+        env.skyType.Override((int)SkyType.HDRI);
+        env.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
+
+        var sky = profile.Add<HDRISky>();
+        var hdrPath = ImportHdrCubemap(Path.Combine(bakeoffRoot, "shared", "sky_day_2k.hdr"), "sky_day.hdr");
+        var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(hdrPath);
+        if (cube != null)
+            sky.hdriSky.Override(cube);
+        else
+            Debug.LogError("Day sky did not import as a cubemap: " + hdrPath);
+        sky.rotation.Override(spec.hdri.rotation_y_deg);
+
+        var exposure = profile.Add<Exposure>();
+        exposure.mode.Override(ExposureMode.Automatic);
+        exposure.compensation.Override(0f);
+
+        var fog = profile.Add<Fog>();
+        fog.enabled.Override(true);
+        fog.enableVolumetricFog.Override(false);
+        fog.meanFreePath.Override(120f);
+        fog.albedo.Override(new Color(0.74f, 0.82f, 0.9f));
+
+        EditorUtility.SetDirty(profile);
     }
 
     static async Task PlaceGltf(string absolutePath, string name, Vector3 position, Vector3 euler, Vector3 scale)
@@ -205,8 +293,13 @@ public static class BakeoffBuild
 
     static string ImportHdrCubemap(string sourceFile)
     {
-        var dest = "Assets/BakeoffGenerated/machine_shop_01.hdr";
-        File.Copy(sourceFile, Path.Combine(Application.dataPath, "BakeoffGenerated/machine_shop_01.hdr"), true);
+        return ImportHdrCubemap(sourceFile, "machine_shop_01.hdr");
+    }
+
+    static string ImportHdrCubemap(string sourceFile, string fileName)
+    {
+        var dest = "Assets/BakeoffGenerated/" + fileName;
+        File.Copy(sourceFile, Path.Combine(Application.dataPath, "BakeoffGenerated", fileName), true);
         AssetDatabase.ImportAsset(dest);
         var importer = AssetImporter.GetAtPath(dest) as TextureImporter;
         if (importer != null)

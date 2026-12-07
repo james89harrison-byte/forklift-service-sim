@@ -16,6 +16,8 @@ The editor was not signed in, and no account was created. Nothing from Unity was
 3. **Window → Rendering → HDRP Wizard → Fix All**, so the pipeline asset and the global settings exist.
 4. Menu **Bakeoff → Build Scene And Capture**, then press **Play**.
 
+The truck-city scene uses the same Play-mode path: **Bakeoff → Build Truck City And Capture**, then Play. That writes `bakeoff/shots/unity_truck_city_1.png`, `_2`, and `_3`.
+
 Play mode runs `BakeoffPlayCapture`, which writes:
 
 - `bakeoff/shots/unity_1_wide.png`

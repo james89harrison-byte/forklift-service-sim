@@ -27,6 +27,16 @@ Max resolution in this folder is 2K. JPG was used for the maps. Normal maps are 
 
 Poly Haven license: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
+## Truck city
+
+| File | Title | Author | Source | License | What changed |
+|---|---|---|---|---|---|
+| `shared/kenney_delivery.glb` | delivery | Kenney | https://kenney.nl/assets/car-kit | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | The box truck from Car Kit 3.1 (`delivery.glb`). The colormap is embedded. No badges were on the model. |
+| `shared/sky_day_2k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal (original), Jarod Guest (sky edits) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 2K HDR, used as the daytime sky. |
+| `shared/truck_city.glb` | — | — | — | — | Original street built in the colors and sizes of `scripts/city_block.gd`, with the Kenney truck parked at the south curb. |
+
+Considered and not used: Kenney `truck-flat.glb` from the same Car Kit (a flatbed, not a box body), and Quaternius's CC0 Truck at https://poly.pizza/m/cXw6oiFtZ8.
+
 ## Original to this bake-off
 
 `assets/shop_bay.glb` is original geometry (floor, metal walls, open roll-up door, ceiling, bench, tool chest, light housings). It uses the Poly Haven textures above. `tools/build_assets.py` writes it. The engine block inside the forklift is original geometry in `forklift_open.glb`.

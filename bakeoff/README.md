@@ -33,6 +33,35 @@ Do not pass `--headless`. That flag does not draw. `BAKEOFF_PREVIEW=1` skips SDF
 
 Rebuild the shared glTF files with `python3 bakeoff/tools/build_assets.py`.
 
+## Truck city
+
+A second scene: Kenney's CC0 delivery box truck parked at the curb, with the game's city-block colors and a taller skyline behind it. Shots:
+
+| Shot | Path |
+|---|---|
+| Wide street | `shots/godot_truck_city_1.png` |
+| Low front 3/4 | `shots/godot_truck_city_2.png` |
+| Box body | `shots/godot_truck_city_3.png` |
+
+Godot:
+
+```bash
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
+xvfb-run -a -s "-screen 0 1920x1080x24" \
+  godot --path bakeoff --rendering-driver vulkan --rendering-method forward_plus \
+  --script res://godot/capture_truck_city.gd
+```
+
+Unity uses the same Play-mode path as the bay: menu **Bakeoff → Build Truck City And Capture**, then Play. That writes `shots/unity_truck_city_1.png`, `_2`, and `_3`. It still needs a Unity license. This machine does not have one, so those PNGs are not in the repo.
+
+Unreal, on Windows, from `bakeoff/unreal/ForkliftBakeoff`:
+
+```powershell
+.\run_bakeoff.ps1 -Scene truck_city
+```
+
+That sets `BAKEOFF_RUN=1` and `BAKEOFF_SCENE=truck_city`. The default scene is still the bay. The editor closes itself after `shots/unreal_truck_city_1.png`, `_2`, and `_3`.
+
 ## Unity and Unreal
 
 See [unity/README.md](unity/README.md) and [unreal/README.md](unreal/README.md). Credits are in [CREDITS.md](CREDITS.md).

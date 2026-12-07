@@ -1,0 +1,88 @@
+{
+  "units": "meters",
+  "up": "Y",
+  "notes": "Truck city. Y up, meters. The street runs along X. The service truck is parked at the south curb facing +X. Buildings step up toward +Z. Colors match scripts/city_block.gd.",
+  "scene_file": "res://shared/truck_city.glb",
+  "hdri": {
+    "file": "res://shared/sky_day_2k.hdr",
+    "rotation_y_deg": 25,
+    "ambient_energy": 0.55
+  },
+  "fog": {
+    "density": 0.006,
+    "color": [
+      0.74,
+      0.82,
+      0.9
+    ]
+  },
+  "sun_lux": 3000,
+  "cameras": [
+    {
+      "name": "truck_city_1",
+      "fov_deg": 50,
+      "position": [
+        -12.0,
+        4.2,
+        -11.5
+      ],
+      "look_at": [
+        1.5,
+        2.2,
+        14.0
+      ]
+    },
+    {
+      "name": "truck_city_2",
+      "fov_deg": 40,
+      "position": [
+        7.2,
+        1.35,
+        -7.4
+      ],
+      "look_at": [
+        1.2,
+        1.6,
+        -1.5
+      ]
+    },
+    {
+      "name": "truck_city_3",
+      "fov_deg": 34,
+      "position": [
+        -5.6,
+        2.15,
+        -7.8
+      ],
+      "look_at": [
+        0.6,
+        1.55,
+        -1.6
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "type": "directional",
+      "name": "Sun",
+      "color": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "energy": 1.35,
+      "from": [
+        28.0,
+        36.0,
+        -18.0
+      ],
+      "to": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "shadow": true,
+      "angular_deg": 0.45
+    }
+  ]
+}
