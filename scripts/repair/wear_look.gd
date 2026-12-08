@@ -49,9 +49,10 @@ static func material(wear: Dictionary) -> StandardMaterial3D:
 	mat.albedo_color = Color.WHITE
 	mat.albedo_texture = texture(str(wear["kind"]))
 	mat.roughness = 0.64
+	mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
 	mat.emission_enabled = true
 	mat.emission = wear["color"]
-	mat.emission_energy_multiplier = 0.28
+	mat.emission_energy_multiplier = 0.06
 	return mat
 
 
@@ -69,8 +70,8 @@ static func _paint(kind: String) -> Image:
 	var mark := Color(0.25, 0.25, 0.27)
 	match kind:
 		"cracked_hose":
-			base = Color(0.11, 0.11, 0.12)
-			mark = Color(0.68, 0.62, 0.52)
+			base = Color(0.07, 0.07, 0.075)
+			mark = Color(0.32, 0.28, 0.24)
 		"burnt_contact":
 			base = Color(0.08, 0.07, 0.06)
 			mark = Color(0.78, 0.34, 0.08)
@@ -88,8 +89,10 @@ static func _paint(kind: String) -> Image:
 		if kind == "cracked_hose":
 			var y := 18 + int(sin(float(x) * 0.35) * 5.0)
 			image.set_pixel(x, y, mark)
-			image.set_pixel(x, y + 1, mark)
-			image.set_pixel(x, 44 + int(sin(float(x) * 0.5 + 1.2) * 4.0), mark)
+			image.set_pixel(x, mini(y + 1, 63), mark)
+			if x % 6 == 0:
+				for step in 8:
+					image.set_pixel(x, 8 + step * 7, mark)
 		elif kind == "burnt_contact":
 			if x % 5 == 0:
 				var y := 8 + (x * 3) % 48

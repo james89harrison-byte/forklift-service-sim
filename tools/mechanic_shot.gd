@@ -14,80 +14,112 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var env := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.12, 0.13, 0.14)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.64, 0.66)
-	environment.ambient_light_energy = 0.45
-	env.environment = environment
-	root.add_child(env)
-
-	ToolInventory.reset()
-	ToolInventory.add_tool("ratchet")
-	ToolInventory.add_tool("drain_pan")
-	var packed := load("res://scenes/repair/repair_view.tscn") as PackedScene
-	if packed == null:
-		push_error("Failed to load the repair view")
-		quit(1)
-		return
-	var view := packed.instantiate()
-	root.add_child(view)
-	view.start_job("hose", false)
-	for _i in 8:
-		await process_frame
-
 	var out_dir := ProjectSettings.globalize_path("res://artifacts/screenshots")
 	var mkdir_err := DirAccess.make_dir_recursive_absolute(out_dir)
 	if mkdir_err != OK and mkdir_err != ERR_ALREADY_EXISTS:
 		push_error("Cannot create %s" % out_dir)
 		quit(1)
 		return
+	var names: Array = []
+	for style in ["dealer", "field"]:
+		if not await _capture_style(out_dir, style, names):
+			quit(1)
+			return
+	# verify.sh still expects the original three names. Field is the grittier of the two.
+	for pair in [["mechanic_b_highlight", "mechanic_highlight"], ["mechanic_b_bench", "mechanic_tray"], ["mechanic_b_inspect", "mechanic_inspect"]]:
+		var src := out_dir.path_join("%s.png" % pair[0])
+		var dst := out_dir.path_join("%s.png" % pair[1])
+		var image := Image.load_from_file(src)
+		if image == null or image.save_png(dst) != OK:
+			push_error("Could not copy %s" % pair[0])
+			quit(1)
+			return
+		names.append(pair[1])
+	print("MECHANIC_SHOT_OK %s" % " ".join(names))
+	quit(0)
 
+
+func _capture_style(out_dir: String, style: String, names: Array) -> bool:
+	ToolInventory.reset()
+	ToolInventory.add_tool("ratchet")
+	ToolInventory.add_tool("drain_pan")
+	var packed := load("res://scenes/repair/repair_view.tscn") as PackedScene
+	var view := packed.instantiate()
+	root.add_child(view)
+	view.start_job("hose", false, style)
+	for _i in 10:
+		await process_frame
+	var tag := "a" if style == "dealer" else "b"
 	var cam := view.get_node("RepairCamera") as Camera3D
-	var deck := view.model.get_node("Part_seat_deck") as MeshInstance3D
 	cam.fov = 42.0
-	cam.global_position = deck.global_position + Vector3(1.05, 0.72, 1.15)
-	cam.look_at(deck.global_position + Vector3(0, 0.05, 0), Vector3.UP)
+	cam.global_position = view.global_position + Vector3(2.15, 1.48, 2.55)
+	cam.look_at(view.global_position + Vector3(0.05, 0.9, 0.15), Vector3.UP)
 	view.apply_look("seat_deck", "latch_l")
-	if not await _grab_ok(out_dir, "mechanic_highlight"):
-		quit(1)
-		return
-
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var draws := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	var meshes := _count_meshes(view)
+	var shadows := _count_shadows(view)
+	print("MECHANIC_DRAWS style=%s draws=%d meshes=%d shadow_lights=%d" % [style, int(draws), meshes, shadows])
+	if not await _grab_ok(out_dir, "mechanic_%s_highlight" % tag):
+		return false
+	names.append("mechanic_%s_highlight" % tag)
+	var bolt := view.model.get_node("Bolt_service_cover_b1") as MeshInstance3D
+	cam.fov = 28.0
+	cam.global_position = bolt.global_position + Vector3(0.05, 0.07, 0.16)
+	cam.look_at(bolt.global_position, Vector3.UP)
+	view.apply_look("service_cover", "b1")
+	if not await _grab_ok(out_dir, "mechanic_%s_fastener" % tag):
+		return false
+	names.append("mechanic_%s_fastener" % tag)
 	if not _strip(view, "seat_deck") or not _strip(view, "service_cover"):
-		quit(1)
-		return
+		return false
 	view.sync()
 	view.finish_motions()
 	view.clear_look()
 	var bench := view.stage.get_node("PartsBench") as Node3D
 	cam.fov = 38.0
-	cam.global_position = bench.global_position + Vector3(1.35, 1.05, 1.45)
-	cam.look_at(bench.global_position + Vector3(0, 0.12, 0), Vector3.UP)
-	if not await _grab_ok(out_dir, "mechanic_tray"):
-		quit(1)
-		return
-
+	cam.global_position = bench.global_position + Vector3(0.2, 1.25, 1.65)
+	cam.look_at(bench.global_position + Vector3(-0.1, 0.18, 0.0), Vector3.UP)
+	if not await _grab_ok(out_dir, "mechanic_%s_bench" % tag):
+		return false
+	names.append("mechanic_%s_bench" % tag)
 	if not view.session.drain("hydraulic").ok or not _strip(view, "mast_hose"):
-		quit(1)
-		return
+		return false
 	view.sync()
 	view.finish_motions()
-	cam.fov = 50.0
-	cam.global_position = view.global_position + Vector3(1.8, 1.45, 2.2)
-	cam.look_at(view.global_position + Vector3(0.15, 0.85, 0.1), Vector3.UP)
+	cam.fov = 46.0
+	cam.global_position = view.global_position + Vector3(1.7, 1.35, 2.15)
+	cam.look_at(view.global_position + Vector3(0.1, 0.85, 0.2), Vector3.UP)
 	if not view.begin_inspect("mast_hose"):
 		push_error("Inspect mode did not open")
-		quit(1)
-		return
-	view.hand.drag(Vector2(80, -30))
-	if not await _grab_ok(out_dir, "mechanic_inspect"):
-		quit(1)
-		return
+		return false
+	view.hand.drag(Vector2(55, -18))
+	if not await _grab_ok(out_dir, "mechanic_%s_inspect" % tag):
+		return false
+	names.append("mechanic_%s_inspect" % tag)
+	view.queue_free()
+	for _i in 2:
+		await process_frame
+	return true
 
-	print("MECHANIC_SHOT_OK mechanic_highlight mechanic_tray mechanic_inspect")
-	quit(0)
+
+func _count_meshes(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).visible:
+		count += 1
+	for child in node.get_children():
+		count += _count_meshes(child)
+	return count
+
+
+func _count_shadows(node: Node) -> int:
+	var count := 0
+	if node is Light3D and (node as Light3D).shadow_enabled:
+		count += 1
+	for child in node.get_children():
+		count += _count_shadows(child)
+	return count
 
 
 func _strip(view: Node, part_id: String) -> bool:
