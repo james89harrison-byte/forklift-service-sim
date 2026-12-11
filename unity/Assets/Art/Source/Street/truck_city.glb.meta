@@ -1,0 +1,142 @@
+fileFormatVersion: 2
+guid: 64239268fe8317b0a923a1d4157d785a
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/asphalt_02/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/asphalt_02/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/asphalt_02/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/asphalt_02/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/asphalt_02/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/asphalt_02/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_pavement/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_pavement/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_pavement/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_pavement/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_pavement/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_pavement/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_pavement/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_pavement/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_pavement/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_pavement/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_pavement/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_pavement/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/red_brick_03/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/red_brick_03/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/red_brick_03/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/red_brick_03/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/red_brick_03/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/red_brick_03/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/beige_wall_001/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/beige_wall_001/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/beige_wall_001/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/beige_wall_001/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/beige_wall_001/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/beige_wall_001/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_wall_001/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_wall_001/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_wall_001/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_wall_001/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/concrete_wall_001/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/concrete_wall_001/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/rubber_tiles/diff_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/rubber_tiles/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/rubber_tiles/arm_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/rubber_tiles/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/rubber_tiles/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Street/textures/rubber_tiles/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/assets/textures/wood_table_worn/diff_2k.jpg
+    assetPath: Assets/Art/Source/assets/textures/wood_table_worn/diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/assets/textures/wood_table_worn/arm_2k.jpg
+    assetPath: Assets/Art/Source/assets/textures/wood_table_worn/arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/assets/textures/wood_table_worn/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/assets/textures/wood_table_worn/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/assets/textures/metal_plate/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/assets/textures/metal_plate/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/assets/textures/metal_plate/nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/assets/textures/metal_plate/nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/northline_mark.png
+    assetPath: Assets/Art/Source/Street/textures/northline_mark.png
+  - type: 1
+    originalUri: Assets/Art/Source/Street/textures/cedar_ave.png
+    assetPath: Assets/Art/Source/Street/textures/cedar_ave.png
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_nor_gl_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_nor_gl_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_diff_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_diff_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_arm_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_arm_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_aged_nor_gl_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_aged_nor_gl_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_aged_diff_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_aged_diff_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_aged_arm_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/fire_hydrant/textures/fire_hydrant_aged_arm_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_diff_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_diff_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_arm_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_arm_1k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_diff_1k.jpg
+    assetPath: Assets/Art/Source/Street/props/street_lamp_01/textures/street_lamp_01_diff_1k.jpg
+  reportItems: []

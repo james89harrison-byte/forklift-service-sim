@@ -38,13 +38,23 @@ def write(path, rel, body):
     return 1
 
 
+def keep_dir(proj, root, name):
+    if name.startswith(".") or name.endswith("~"):
+        return False
+    rel = os.path.relpath(os.path.join(root, name), proj).replace(os.sep, "/")
+    # Unity creates Assets/Resources and Baked on first bake. Those metas are either
+    # committed (Resources) or git-ignored (Baked). Do not write them here.
+    if rel == "Assets/Resources" or rel.startswith("Assets/Resources/"):
+        return False
+    return True
+
+
 def main():
     proj = sys.argv[1] if len(sys.argv) > 1 else "unity"
     assets = os.path.join(proj, "Assets")
     made = 0
     for root, dirs, files in os.walk(assets):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and not d.endswith("~")
-                   and os.path.relpath(os.path.join(root, d), proj).replace(os.sep, "/") != "Assets/Resources/Baked"]
+        dirs[:] = [d for d in dirs if keep_dir(proj, root, d)]
         for d in dirs:
             p = os.path.join(root, d)
             made += write(p, os.path.relpath(p, proj).replace(os.sep, "/"), FOLDER)

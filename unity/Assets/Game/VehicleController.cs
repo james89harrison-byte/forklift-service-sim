@@ -13,13 +13,17 @@ namespace Forklift.Game
 
         public const string DisplayName = "Lightbody";
 
-        // Centers from the prefab, dropped so the 0.357 m tire meets the asphalt.
+        // Prefab wheel centers, yawed +90 into root space. Y is raised by
+        // suspensionDistance * (1 - targetPosition) so the rest pose sits in the
+        // fender (center y 0.385) instead of hanging below it. Contact is then
+        // 0.385 - radius = 0.028, the same gap as the parked mesh.
+        const float WheelRestY = 0.445f;
         static readonly Vector3[] WheelLocal =
         {
-            new Vector3(-0.794f, 0.30f, 1.928f),
-            new Vector3(0.793f, 0.30f, 1.928f),
-            new Vector3(-0.774f, 0.30f, -1.233f),
-            new Vector3(0.772f, 0.30f, -1.233f),
+            new Vector3(-0.794f, WheelRestY, 1.928f),
+            new Vector3(0.793f, WheelRestY, 1.928f),
+            new Vector3(-0.774f, WheelRestY, -1.233f),
+            new Vector3(0.772f, WheelRestY, -1.233f),
         };
 
         static readonly string[] WheelNames = { "FL", "FR", "RL", "RR" };
@@ -128,7 +132,7 @@ namespace Forklift.Game
                     modelOrNull = Instantiate(modelOrNull);
                 modelOrNull.name = "Model";
                 modelOrNull.transform.SetParent(root.transform, false);
-                modelOrNull.transform.localPosition = new Vector3(0f, -0.06f, 0f);
+                modelOrNull.transform.localPosition = Vector3.zero;
                 modelOrNull.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
                 modelOrNull.transform.localScale = Vector3.one;
                 SetLayer(modelOrNull, layer);

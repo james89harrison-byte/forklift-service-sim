@@ -17,7 +17,7 @@ namespace Forklift.Game
                 StreetBuilder.Build();
                 var prefab = StreetBuilder.LoadBaked("lightbody_city");
                 var truck = VehicleController.BuildRig(prefab);
-                truck.transform.position = new Vector3(0f, 0f, -3.35f);
+                truck.transform.position = new Vector3(0f, 0.021f, -3.35f);
                 truck.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
                 PlayerController.Create(new Vector3(8f, 0.11f, -6.8f), 270f);
                 var hud = Hud.Create();

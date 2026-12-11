@@ -1,0 +1,79 @@
+fileFormatVersion: 2
+guid: c2ab722e1f6bb25e3819970372e7d5fc
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 0
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/modular_factory_facade.bin
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/modular_factory_facade.bin
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_trim_01_nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_trim_01_nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_trim_01_diff_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_trim_01_diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_trim_01_arm_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_trim_01_arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_diff_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_arm_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_diff_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_windows_diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_garage_nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_garage_nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_garage_diff_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_garage_diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_garage_arm_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_garage_arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_brick_nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_brick_nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_brick_diff_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_brick_diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_brick_arm_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_brick_arm_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_doors_nor_gl_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_doors_nor_gl_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_doors_diff_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_doors_diff_2k.jpg
+  - type: 1
+    originalUri: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_doors_arm_2k.jpg
+    assetPath: Assets/Art/Source/Kit/modular_factory_facade/textures/modular_factory_facade_doors_arm_2k.jpg
+  reportItems: []

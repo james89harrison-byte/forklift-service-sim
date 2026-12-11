@@ -25,21 +25,55 @@ namespace Forklift.Game
             _cam.nearClipPlane = 0.2f;
             _cam.farClipPlane = 400f;
             _cam.clearFlags = CameraClearFlags.Skybox;
+            var rt = new RenderTexture(64, 64, 16);
+            _cam.targetTexture = rt;
             float elapsed = 0f;
+            // WaitForEndOfFrame never resumes in batchmode. Step a player frame instead.
             while (elapsed < Duration)
             {
-                yield return new WaitForEndOfFrame();
+                Place(Mathf.Clamp01(elapsed / Duration));
+                _cam.Render();
+                yield return null;
                 float dt = Time.unscaledDeltaTime;
                 elapsed += dt;
-                Place(Mathf.Clamp01(elapsed / Duration));
                 if (elapsed < 1f)
                     continue;
                 if (dt > 0f)
                     _frames.Add(dt);
-                _peakDraws = Mathf.Max(_peakDraws, EditorBridge.DrawCalls());
-                _peakTris = Mathf.Max(_peakTris, EditorBridge.Triangles());
+                int draws;
+                int tris;
+                CountVisible(_cam, out draws, out tris);
+                if (draws > _peakDraws)
+                    _peakDraws = draws;
+                if (tris > _peakTris)
+                    _peakTris = tris;
             }
+            _cam.targetTexture = null;
+            rt.Release();
             Finish();
+        }
+
+        static void CountVisible(Camera cam, out int draws, out int tris)
+        {
+            draws = 0;
+            tris = 0;
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            var renderers = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var renderer = renderers[i];
+                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy)
+                    continue;
+                if (!GeometryUtility.TestPlanesAABB(planes, renderer.bounds))
+                    continue;
+                var filter = renderer.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null)
+                    continue;
+                var mesh = filter.sharedMesh;
+                draws += mesh.subMeshCount;
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                    tris += (int)(mesh.GetIndexCount(s) / 3u);
+            }
         }
 
         void Finish()

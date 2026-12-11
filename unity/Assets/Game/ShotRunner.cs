@@ -10,7 +10,19 @@ namespace Forklift.Game
     {
         IEnumerator Start()
         {
-            yield return new WaitForSeconds(3f);
+            var truckBody = FindFirstObjectByType<VehicleController>();
+            if (truckBody != null)
+            {
+                var body = truckBody.GetComponent<Rigidbody>();
+                if (body != null)
+                {
+                    body.interpolation = RigidbodyInterpolation.None;
+                    body.WakeUp();
+                }
+            }
+            for (int i = 0; i < 150; i++)
+                yield return new WaitForFixedUpdate();
+            yield return null;
             try
             {
                 string dir = OutputDir();
