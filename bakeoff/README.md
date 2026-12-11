@@ -2,15 +2,17 @@
 
 Same repair-bay scene in Godot, Unity, and Unreal, so the three can be compared from screenshots. The game under the repo root is not part of this test. `bakeoff/.gdignore` keeps the game project from importing this folder.
 
-The scene is one shop bay: stained concrete floor, painted metal walls, an open roll-up door, a wood bench, a metal tool chest, and one forklift with the engine cover open. Cameras, lights, and placement are in `scene.json`. Units are meters, Y is up, the door is on the -Z wall, and the bench wall is +X.
+The Unity art now lives in `unity/Assets/Art/Source` (street, Lightbody, downtown buildings, Poly Haven kit) and `unity/Assets/Art/Sky` (the daytime HDRI). The Godot, HDRP, and Unreal engine projects were removed after that move. The screenshots under `bakeoff/shots/` stay. Source textures, props, and the shop-bay files that the bake scripts still read stay under `bakeoff/shared` and `bakeoff/assets`.
+
+The scene was one shop bay: stained concrete floor, painted metal walls, an open roll-up door, a wood bench, a metal tool chest, and one forklift with the engine cover open. Units are meters, Y is up, the door is on the -Z wall, and the bench wall is +X.
 
 ## What rendered
 
 | Engine | Status | Shots |
 |---|---|---|
 | Godot 4.7.2 Forward+ | Rendered on this machine with Vulkan lavapipe (software). | `shots/godot_1_wide.png`, `shots/godot_2_three_quarter.png`, `shots/godot_3_engine.png` |
-| Unity 6.3 LTS (6000.3.10f1) HDRP | Editor downloaded. It exits immediately with no license. Project and capture script are in `unity/`. | not rendered |
-| Unreal Engine 5 | Not installed. A Linux build needs an Epic account linked to GitHub, and a GPU. Setup notes are in `unreal/README.md`. | not rendered |
+| Unity 6.3 LTS (6000.3.10f1) HDRP | Editor downloaded. It exited immediately with no license. The HDRP project was removed when the URP project moved to `unity/`. | not rendered |
+| Unreal Engine 5 | Not installed. The Unreal project was removed with the other bake-off engine folders. | not rendered |
 
 There is no side-by-side of three engines. Unity and Unreal did not draw a frame, and those frames were not invented. `shots/godot_contact.png` is only the three Godot frames, labeled, on one sheet.
 
@@ -20,18 +22,7 @@ Lavapipe is a CPU Vulkan driver. It is darker in the doorway, slower, and less s
 
 ## Godot, again
 
-From the repo root, with Godot 4.7.2 on `PATH` or in `~/.cache/godot/4.7.2`:
-
-```bash
-export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
-xvfb-run -a -s "-screen 0 1920x1080x24" \
-  godot --path bakeoff --rendering-driver vulkan --rendering-method forward_plus \
-  --script res://godot/capture.gd
-```
-
-Do not pass `--headless`. That flag does not draw. `BAKEOFF_PREVIEW=1` skips SDFGI, SSR, and fog so a framing check is faster.
-
-Rebuild the shared glTF files with `python3 bakeoff/tools/build_assets.py`.
+The Godot bake-off project (`bakeoff/project.godot`, `bakeoff/godot/`) was removed. The PNGs it wrote are still in `shots/`. Rebuild the shared glTF files that remain here with `python3 bakeoff/tools/build_assets.py`.
 
 ## Truck city
 
@@ -43,25 +34,8 @@ A second scene: the Lightbody '90 MD utility pickup (CC BY 4.0, Daniel Zhabotins
 | Low front 3/4 | `shots/godot_truck_city_2.png` |
 | Box body | `shots/godot_truck_city_3.png` |
 
-Godot:
+Those truck-city captures used the bake-off engine projects, which are gone. The playable street is the Unity project at the repo-root `unity/` folder.
 
-```bash
-export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
-xvfb-run -a -s "-screen 0 1920x1080x24" \
-  godot --path bakeoff --rendering-driver vulkan --rendering-method forward_plus \
-  --script res://godot/capture_truck_city.gd
-```
+## Credits
 
-Unity uses the same Play-mode path as the bay: menu **Bakeoff → Build Truck City And Capture**, then Play. That writes `shots/unity_truck_city_1.png`, `_2`, and `_3`. It still needs a Unity license. This machine does not have one, so those PNGs are not in the repo.
-
-Unreal, on Windows, from `bakeoff/unreal/ForkliftBakeoff`:
-
-```powershell
-.\run_bakeoff.ps1 -Scene truck_city
-```
-
-That sets `BAKEOFF_RUN=1` and `BAKEOFF_SCENE=truck_city`. The default scene is still the bay. The editor closes itself after `shots/unreal_truck_city_1.png`, `_2`, and `_3`.
-
-## Unity and Unreal
-
-See [unity/README.md](unity/README.md) and [unreal/README.md](unreal/README.md). Credits are in [CREDITS.md](CREDITS.md).
+Credits for files that stayed in this folder are in [CREDITS.md](CREDITS.md). The Unity project's copy of the art is in the repo-root [CREDITS.md](../CREDITS.md).
