@@ -35,7 +35,7 @@ namespace Forklift.Game
                 return;
             Target = truck;
             bool near = truck.NearDoor(_player.transform.position);
-            Prompt = InteractRules.TruckPrompt(truck.DisplayName, true, near, truck.Owned);
+            Prompt = InteractRules.TruckPrompt(VehicleController.DisplayName, true, near, truck.Owned);
             if (!GameInput.Pressed(GameInput.Action.EnterExit) || !near || !truck.Owned)
                 return;
             string action = truck.Rules.Decide(false, 0f, false, "");

@@ -42,7 +42,7 @@ The forklift shop front is assembled from the modular factory facade and closed 
 
 ## Embedded in the street model
 
-The road, curb, sidewalk, lane paint, and the CEDAR AVE sign (a fictional street) are original geometry in `unity/Assets/Art/Source/Street/truck_city.glb`. These Poly Haven textures and props are embedded in that file. Textures are 2K. Prop maps are 1K. License for every row: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+The road, curb, sidewalk, lane paint, and the CEDAR AVE sign (a fictional street) are original geometry in `unity/Assets/Art/Source/Street/truck_city.glb`. The glb references the Poly Haven textures and props as external files next to it (`Street/textures/`, `Street/props/`, and `unity/Assets/Art/Source/assets/textures/` for the sign pole and metal plate). Textures are 2K. Prop maps are 1K. License for every row: [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 | Embedded asset | Name | Author | Source | Physical size |
 |---|---|---|---|---|

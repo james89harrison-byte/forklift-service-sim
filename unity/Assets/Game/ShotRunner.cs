@@ -16,8 +16,19 @@ namespace Forklift.Game
                 string dir = OutputDir();
                 Directory.CreateDirectory(dir);
                 var truck = FindFirstObjectByType<VehicleController>();
-                Capture(dir, "m1_1_street_wide", new Vector3(-2.4f, 1.5f, -8.4f), new Vector3(-0.4f, 0.95f, -3.35f), 32f);
-                Capture(dir, "m1_2_truck_closeup", new Vector3(-0.15f, 1.2f, -10.4f), new Vector3(-0.15f, 0.85f, -3.35f), 36f);
+                Vector3 widePos = new Vector3(7f, 3.6f, -16f);
+                Vector3 wideLook = new Vector3(0f, 1.1f, -3.35f);
+                Vector3 heroPos = new Vector3(-6.2f, 1.35f, -6.4f);
+                Vector3 heroLook = new Vector3(-1.2f, 0.9f, -3.35f);
+                if (truck != null)
+                {
+                    widePos = truck.transform.TransformPoint(new Vector3(-7f, 3.8f, -12f));
+                    wideLook = truck.transform.TransformPoint(new Vector3(0f, 0.9f, 0.5f));
+                    heroPos = truck.transform.TransformPoint(new Vector3(-3.4f, 1.3f, 5.6f));
+                    heroLook = truck.transform.TransformPoint(new Vector3(-0.3f, 0.85f, 1.6f));
+                }
+                Capture(dir, "m1_1_street_wide", widePos, wideLook, 40f);
+                Capture(dir, "m1_2_truck_closeup", heroPos, heroLook, 28f);
                 Capture(dir, "m1_3_on_foot", new Vector3(6.2f, 1.55f, -7.2f), new Vector3(0.8f, 0.9f, -3.35f), 34f);
                 if (truck != null)
                 {

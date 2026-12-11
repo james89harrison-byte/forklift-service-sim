@@ -60,7 +60,7 @@ namespace Forklift.Core
                 SuspensionDistance = 0.24f,
                 SuspensionSpring = 51000f,
                 SuspensionDamper = 4300f,
-                SuspensionTarget = 0.5f,
+                SuspensionTarget = 0.2f,
                 WheelMass = 25f,
                 ForwardStiffness = 2.0f,
                 SidewaysStiffness = 2.2f,

@@ -249,10 +249,14 @@ namespace Forklift.Game
         {
             if (!Fronts.ContainsKey(name))
                 return x0 + dirX * 8f;
-            var go = Instance(name, name + "@" + x0.ToString("F0"));
-            if (go == null)
+            // The baked prefab root is the glTF node (Sketchfab's -90 X stand-up).
+            // Yaw a parent, the way BakeoffBuildings yawed its host, so that rotation stays.
+            var model = Instance(name, "Model");
+            if (model == null)
                 return x0 + dirX * 8f;
-            go.transform.SetParent(parent, true);
+            var go = new GameObject(name + "@" + x0.ToString("F0"));
+            go.transform.SetParent(parent, false);
+            model.transform.SetParent(go.transform, false);
             go.transform.localScale = Vector3.one * Inch;
             float yaw = Vector3.SignedAngle(Fronts[name], facing, Vector3.up);
             go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);

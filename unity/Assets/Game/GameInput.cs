@@ -70,7 +70,7 @@ namespace Forklift.Game
             return Source.Pressed(action);
         }
 
-        public static float Axis(Axis axis)
+        public static float AxisValue(Axis axis)
         {
             return Source.Axis(axis);
         }
@@ -94,11 +94,11 @@ namespace Forklift.Game
                 return Input.GetKeyDown(Key(action));
             }
 
-            public float Axis(Axis axis)
+            public float Axis(GameInput.Axis axis)
             {
-                if (axis == Axis.MoveX)
+                if (axis == GameInput.Axis.MoveX)
                     return (Held(Action.MoveRight) ? 1f : 0f) - (Held(Action.MoveLeft) ? 1f : 0f);
-                if (axis == Axis.MoveZ)
+                if (axis == GameInput.Axis.MoveZ)
                     return (Held(Action.MoveForward) ? 1f : 0f) - (Held(Action.MoveBack) ? 1f : 0f);
                 return (Held(Action.SteerLeft) ? 1f : 0f) - (Held(Action.SteerRight) ? 1f : 0f);
             }

@@ -39,6 +39,7 @@ namespace Forklift.Game
             _cc.stepOffset = 0.3f;
             _cc.center = new Vector3(0f, 0.9f, 0f);
             _cc.slopeLimit = 50f;
+            _cc.minMoveDistance = 0f;
             var eye = new GameObject("Eye");
             eye.transform.SetParent(transform, false);
             eye.transform.localPosition = new Vector3(0f, EyeHeight, 0f);
@@ -118,8 +119,8 @@ namespace Forklift.Game
 
         Vector3 Wish()
         {
-            float x = GameInput.Axis(GameInput.Axis.MoveX);
-            float z = GameInput.Axis(GameInput.Axis.MoveZ);
+            float x = GameInput.AxisValue(GameInput.Axis.MoveX);
+            float z = GameInput.AxisValue(GameInput.Axis.MoveZ);
             Vector3 forward = transform.forward;
             forward.y = 0f;
             Vector3 right = transform.right;

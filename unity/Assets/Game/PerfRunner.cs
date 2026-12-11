@@ -1,8 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using Unity.Profiling;
 using UnityEngine;
+using UnityEngine.Profiling;
 
 namespace Forklift.Game
 {
@@ -11,17 +12,12 @@ namespace Forklift.Game
     {
         const float Duration = 20f;
         Camera _cam;
-        ProfilerRecorder _draws;
-        ProfilerRecorder _tris;
-        bool _drawsOk;
-        bool _trisOk;
         bool _done;
-        float _elapsed;
         readonly List<float> _frames = new List<float>();
-        long _peakDraws;
-        long _peakTris;
+        int _peakDraws;
+        int _peakTris;
 
-        void Start()
+        IEnumerator Start()
         {
             var go = new GameObject("PerfCamera");
             _cam = go.AddComponent<Camera>();
@@ -29,46 +25,21 @@ namespace Forklift.Game
             _cam.nearClipPlane = 0.2f;
             _cam.farClipPlane = 400f;
             _cam.clearFlags = CameraClearFlags.Skybox;
-            try
+            float elapsed = 0f;
+            while (elapsed < Duration)
             {
-                _draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
-                _drawsOk = _draws.Valid;
+                yield return new WaitForEndOfFrame();
+                float dt = Time.unscaledDeltaTime;
+                elapsed += dt;
+                Place(Mathf.Clamp01(elapsed / Duration));
+                if (elapsed < 1f)
+                    continue;
+                if (dt > 0f)
+                    _frames.Add(dt);
+                _peakDraws = Mathf.Max(_peakDraws, EditorBridge.DrawCalls());
+                _peakTris = Mathf.Max(_peakTris, EditorBridge.Triangles());
             }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning("BOX-CHECK: Draw Calls Count recorder is not available: " + ex.Message);
-            }
-            try
-            {
-                _tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
-                _trisOk = _tris.Valid;
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning("BOX-CHECK: Triangles Count recorder is not available: " + ex.Message);
-            }
-            if (!_drawsOk)
-                Debug.LogWarning("BOX-CHECK: Draw Calls Count did not start.");
-            if (!_trisOk)
-                Debug.LogWarning("BOX-CHECK: Triangles Count did not start.");
-        }
-
-        void LateUpdate()
-        {
-            _elapsed += Time.unscaledDeltaTime;
-            float u = Mathf.Clamp01(_elapsed / Duration);
-            Place(u);
-            if (_elapsed < 1f)
-                return;
-            float dt = Time.unscaledDeltaTime;
-            if (dt > 0f)
-                _frames.Add(dt);
-            if (_drawsOk)
-                _peakDraws = System.Math.Max(_peakDraws, _draws.LastValue);
-            if (_trisOk)
-                _peakTris = System.Math.Max(_peakTris, _tris.LastValue);
-            if (_elapsed >= Duration)
-                Finish();
+            Finish();
         }
 
         void Finish()
@@ -111,7 +82,7 @@ namespace Forklift.Game
             }
             float avg = sum > 0f ? _frames.Count / sum : 0f;
             float min = worst > 0f ? 1f / worst : 0f;
-            float texMb = Texture.currentTextureMemory / 1048576f;
+            float texMb = TextureBytes() / 1048576f;
             string gpu = SystemInfo.graphicsDeviceName;
             if (gpu == null)
                 gpu = "";
@@ -121,8 +92,22 @@ namespace Forklift.Game
                 avg, min, _peakDraws, _peakTris, texMb, gpu);
             Debug.Log("PERF " + json);
             Write(json);
-            DisposeRecorders();
+            if (_peakDraws <= 0)
+            {
+                Debug.LogError("Forklift perf failed: peakDrawCalls is 0");
+                EditorBridge.ExitPlay(2);
+                return;
+            }
             EditorBridge.ExitPlay(0);
+        }
+
+        static long TextureBytes()
+        {
+            long bytes = 0;
+            var textures = Resources.FindObjectsOfTypeAll<Texture>();
+            for (int i = 0; i < textures.Length; i++)
+                bytes += Profiler.GetRuntimeMemorySizeLong(textures[i]);
+            return bytes;
         }
 
         static void Write(string json)
@@ -149,23 +134,5 @@ namespace Forklift.Game
             }
         }
 
-        void DisposeRecorders()
-        {
-            if (_drawsOk)
-            {
-                _draws.Dispose();
-                _drawsOk = false;
-            }
-            if (_trisOk)
-            {
-                _tris.Dispose();
-                _trisOk = false;
-            }
-        }
-
-        void OnDestroy()
-        {
-            DisposeRecorders();
-        }
     }
 }

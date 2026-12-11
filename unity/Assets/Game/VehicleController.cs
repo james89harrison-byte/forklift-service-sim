@@ -13,12 +13,13 @@ namespace Forklift.Game
 
         public const string DisplayName = "Lightbody";
 
+        // Centers from the prefab, dropped so the 0.357 m tire meets the asphalt.
         static readonly Vector3[] WheelLocal =
         {
-            new Vector3(-0.794f, 0.385f, 1.928f),
-            new Vector3(0.793f, 0.385f, 1.928f),
-            new Vector3(-0.774f, 0.385f, -1.233f),
-            new Vector3(0.772f, 0.385f, -1.233f),
+            new Vector3(-0.794f, 0.30f, 1.928f),
+            new Vector3(0.793f, 0.30f, 1.928f),
+            new Vector3(-0.774f, 0.30f, -1.233f),
+            new Vector3(0.772f, 0.30f, -1.233f),
         };
 
         static readonly string[] WheelNames = { "FL", "FR", "RL", "RR" };
@@ -127,7 +128,7 @@ namespace Forklift.Game
                     modelOrNull = Instantiate(modelOrNull);
                 modelOrNull.name = "Model";
                 modelOrNull.transform.SetParent(root.transform, false);
-                modelOrNull.transform.localPosition = Vector3.zero;
+                modelOrNull.transform.localPosition = new Vector3(0f, -0.06f, 0f);
                 modelOrNull.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
                 modelOrNull.transform.localScale = Vector3.one;
                 SetLayer(modelOrNull, layer);
@@ -331,7 +332,7 @@ namespace Forklift.Game
             {
                 throttle = GameInput.Held(GameInput.Action.Throttle) ? 1f : 0f;
                 brake = GameInput.Held(GameInput.Action.Brake) ? 1f : 0f;
-                steer = GameInput.Axis(GameInput.Axis.Steer);
+                steer = GameInput.AxisValue(GameInput.Axis.Steer);
                 _rb.WakeUp();
             }
             Model.Step(Time.fixedDeltaTime, throttle, brake, steer, _park, speed);
@@ -358,7 +359,7 @@ namespace Forklift.Game
                     Quaternion rot;
                     col.GetWorldPose(out pos, out rot);
                     _pivots[i].position = pos;
-                    _pivots[i].rotation = rot;
+                    _pivots[i].rotation = rot * Quaternion.Euler(0f, 90f, 0f);
                 }
             }
             Vector3 planar = _rb.linearVelocity;
@@ -492,9 +493,13 @@ namespace Forklift.Game
                     glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                     glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                     glass.renderQueue = 3000;
-                    glass.SetColor("_BaseColor", new Color(0.72f, 0.82f, 0.88f, 0.22f));
-                    glass.SetFloat("_Smoothness", 0.96f);
+                    glass.SetColor("_BaseColor", new Color(0.72f, 0.82f, 0.88f, 0.10f));
+                    glass.SetFloat("_Smoothness", 0.12f);
                     glass.SetFloat("_Metallic", 0f);
+                    if (glass.HasProperty("_EnvironmentReflections"))
+                        glass.SetFloat("_EnvironmentReflections", 0f);
+                    if (glass.HasProperty("_SpecularHighlights"))
+                        glass.SetFloat("_SpecularHighlights", 0f);
                 }
                 var mats = renderers[i].sharedMaterials;
                 for (int m = 0; m < mats.Length; m++)
