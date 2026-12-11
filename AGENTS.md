@@ -4,104 +4,88 @@ Rules for changing this repo. The design lives in [DESIGN.md](DESIGN.md). This f
 
 ## Engine
 
-- Godot **4.7.2 stable**, the standard GDScript build. Do not use the .NET build.
-- Renderer is **Forward+**. **SDFGI off. Volumetric fog off.** The distance fog on the main scene stays. The Mobile renderer is only the `mobile` feature-tag fallback.
-- Window is 1920×1080. Shadows stay on the single directional light already in `scenes/main.tscn`.
+- **Unity 6000.3.10f1**, **URP 17.3.0**, **Linear** color space, Windows target **DirectX 11**. The version is pinned in `unity/ProjectSettings/ProjectVersion.txt`. Do not upgrade it without James's yes.
+- Input is the **legacy Input Manager**, read in one place (`GameInput`). Do not add the Input System package yet.
+- The Unity project is the folder **`unity/`**. Open that folder in Unity Hub.
+- The Godot game at the repo root (`project.godot`, `scripts/`, `scenes/`, `tests/`) is **frozen**. It stays until the Unity port reaches parity and James says to delete it. Only fix bugs there when James asks. It is the reference for rules and numbers when porting.
+- Budget machine: Ryzen 5 3600, 16 GB RAM, **Radeon RX 6800 16 GB**, 1080p, steady **60 fps**.
 
-## Layout
+## Layout (inside `unity/`)
 
 | Path | What goes here |
 |---|---|
-| `scripts/` | Game rules. Prices, jobs, driving, crane. |
-| `scenes/` | Scenes and their exports. Not formulas. |
-| `data/` | Tables and other authored data. |
-| `docs/` | Long notes. DESIGN.md stays short. |
-| `tests/` | Headless scripts. See [tests/README.md](tests/README.md). |
-| `audio/` | Sound files. |
-| `assets/<source>/` | Third-party files, for example `assets/polyhaven/`. |
-| `assets/CREDITS.md` | The credits log. |
-| `tools/` | Verify, screenshots, and other project scripts. |
-| `scenes/perf/` | The frame-time flythrough. |
+| `Assets/Core/` | **Game rules in plain C#.** Assembly `Forklift.Core`, `noEngineReferences: true`. No `UnityEngine`, no MonoBehaviour. Prices, jobs, economy, driving math, boarding. |
+| `Assets/Game/` | MonoBehaviours, scene wiring, UI, input, cameras. Assembly `Forklift.Game`, references Core. Thin: it reads and writes Core objects and does not hide formulas. |
+| `Assets/Editor/` | Editor-only tools: `GlbBake`, `ProjectBootstrap`, `Verify`. Assembly `Forklift.Editor`. |
+| `Assets/Tests/EditMode/Core/` | NUnit tests of Core. Also compiled by `dotnet test`, so they must not use UnityEngine. |
+| `Assets/Tests/EditMode/Unity/` | EditMode tests that need UnityEngine. |
+| `Assets/Tests/PlayMode/` | Physics and scene tests. |
+| `Assets/Art/Source/` | Third-party `.glb` / `.gltf` as downloaded (meshopt-compressed copies). Committed. |
+| `Assets/Art/Sky/` | HDRI sky and its material. |
+| `Assets/Resources/Baked/` | **Generated, git-ignored.** GPU-compressed prefabs made from `Art/Source` by `GlbBake`. |
+| `Assets/Scenes/` | `Main.unity`, `Perf.unity`. Scenes stay small; the world is built by code. |
+| `Assets/Settings/` | URP asset, renderer, volume profile. Generated once by Unity and committed. Do not hand-edit. |
+| `Assets/Resources/Data/` | Copy of the repo-root `data/*/*.json` (M2+). `tools/sync_data.sh` keeps it equal. |
+| `CoreTests~/` | `dotnet test` project for Core. The `~` makes Unity ignore the folder. |
+| `tools/` (repo root) | `verify_unity.sh`, `gen_meta.py`, other scripts. |
+| `docs/shots/<milestone>/` | Screenshots for PRs (committed, small). |
+| `CREDITS.md` (repo root) | Every third-party file Unity uses: name, author, source URL, license. |
 
 ## Names and space
 
-- Files and folders are `snake_case`. Node names are `PascalCase`.
-- Trucks face **+Z**. The driver side is **+X**. The passenger side is **-X**. The crane sits on the passenger rear.
+- C#: types, methods, properties and public fields `PascalCase`. Private fields `_camelCase`. Constants `PascalCase`. One top-level type per file, file name = type name. Namespaces `Forklift.Core`, `Forklift.Game`, `Forklift.EditorTools`.
+- Unity is left-handed, **Y up, meters, kilograms, seconds**. Show speed as mph (`Units.MpsToMph`).
+- **Trucks face +Z. The driver side is -X (US left-hand drive). The passenger side is +X.** The Godot docs say driver = +X because Godot is right-handed; when porting Godot numbers, mirror X (`x -> -x`). glTF files loaded by glTFast also arrive mirrored in X.
+- Scene objects are `PascalCase`. Layers: 8 `Player`, 9 `Vehicle`, 10 `World`.
 
 ## Art
 
-Realistic, in the vein of American Truck Simulator and Farming Simulator 25. PBR materials. Poly Haven textures and one Poly Haven HDRI for the sky. Do not mix in a stylized or toon look.
+Realistic and grounded, like American Truck Simulator and Farming Simulator. PBR materials, one HDRI sky, URP lit shaders. Do not mix in a stylized or toon look. One asset family (jimbogies buildings, Poly Haven kit and textures, Lightbody truck). New art needs James's yes first.
 
-- Textures and the HDRI are **1024 max**, and 512 on small props. That is what keeps the RX 580 inside its VRAM budget.
-- The target is a Ryzen 5 3600, 16 GB RAM, and a **Radeon RX 580 4 GB** at **1080p** and a **steady 60 fps**.
-- Draw calls stay **under 1,500**. `scenes/perf/perf_test.tscn` measures this.
+- Textures are baked to **DXT1/DXT5 with mips**: vehicles up to 2048, everything else 1024. Never ship glTFast's uncompressed textures (one 2K building is 336 MB uncompressed; 56 MB baked at 1024).
+- Draw calls stay **under 1,500**. `Perf.unity` measures it.
+- Keep texture memory under about **2 GB** in the street scene (RX 6800 has 16 GB, James's editor also needs RAM).
 
 ## Assets and names
 
-Free and redistributable licenses only. No purchases, no accounts, no sign-ups. Poly Haven (CC0) is the source for textures and HDRIs. Log every third-party file in `assets/CREDITS.md` (name, author, source URL, license) before using it.
-
-This is a public repo. Customers, shops, and places use fictional names. No real companies and no real people.
+Free and redistributable licenses only (CC0 or CC BY 4.0). No purchases, no accounts, no sign-ups, no Asset Store, no Fab Standard License files in the repo. Log every third-party file in `CREDITS.md` before committing it. This is a **public repo**: customers, shops, brands and places use fictional names. No real companies, no real people, no real logos.
 
 ## Code
 
-- Game rules live in plain scripts under `scripts/` that a test can run. Scenes place nodes and hold exports. They do not hide formulas.
-- Keep scripts short. Remove a special case before adding one.
-- Do not call the work ready until `bash tools/verify.sh` exits 0.
-- Every PR attaches the five screenshots in `artifacts/screenshots/` (storage unit, for-sale lot, job site, truck close-up, crane).
+- Game rules live in `Assets/Core` as plain C# a test can run with `dotnet test`. MonoBehaviours place objects and call Core. They do not hide formulas.
+- Use C# 9 features only that Unity supports. Avoid `record` and `init`.
+- Keep files short. Remove a special case before adding one.
+- **Never hand-write `.meta` files.** Run `python3 tools/gen_meta.py unity` after adding scripts, folders, asmdefs, scenes or text assets. It writes a deterministic GUID per path and never overwrites an existing `.meta`. Meta files for imported art (glb, png, hdr) come from Unity on the box and are committed as-is.
+- No new packages, no Asset Store, no plugins. The manifest is `unity/Packages/manifest.json`. A new package needs James's yes.
+- Do not call the work ready until `bash tools/verify_unity.sh` exits 0 on the box. Cloud agents cannot run Unity (no license). They run `bash tools/verify_unity.sh --core-only` and write C# carefully; Forge checks the rest on the box and sends back errors.
 
 ## Verify
 
-From the repo root:
-
 ```bash
-bash tools/verify.sh
+bash tools/verify_unity.sh              # box: everything
+bash tools/verify_unity.sh --core-only  # cloud and GitHub Actions: static checks + dotnet tests of Core
+SKIP_RENDER=1 bash tools/verify_unity.sh  # box: compile + EditMode + PlayMode only
 ```
-
-On Windows, from the repo root:
-
-```powershell
-powershell -File tools/verify.ps1
-```
-
-The Linux script downloads Godot 4.7.2 stable (standard Linux x86_64 editor) into `~/.cache/godot/4.7.2` when that binary is missing. Godot 4.7.2 does not ship a separate headless editor; `--headless` on this binary is the headless run. Set `GODOT` to use a binary you already have. It must report `4.7.2`.
 
 What it runs, in order:
+1. Static checks: every hand-authored file has a `.meta`; `Assets/Core` has no UnityEngine; every `data/**/*.json` parses.
+2. `dotnet test unity/CoreTests~` (needs a .NET 8 SDK).
+3. Unity compile (`-batchmode -nographics -quit`).
+4. EditMode tests. **Zero tests is a failure.**
+5. PlayMode tests. **Zero tests is a failure.**
+6. Smoke run of `Main.unity` and screenshots to `artifacts/verify/shots/*.png` (software GL on the box).
+7. `Perf`: prints one `PERF` line (draw calls, triangles, texture MB, FPS).
 
-1. Headless import.
-2. `--check-only` on every `.gd` file outside `.godot/`, `addons/`, and `artifacts/`.
-3. Every `tests/*.gd` script. Each must exit 0 and print a line like `MILESTONE1_OK`. **Zero tests is a failure.** Any failure is a failure.
-4. gdUnit4, only when `addons/gdUnit4/bin/GdUnitCmdTool.gd` is present.
-5. A short headless run of `scenes/main.tscn` (`--quit-after 120`).
-6. A 2 second headless pass of the perf scene, so the scene loads. This does **not** judge the RX 580 budget.
-7. Screenshots, written to `artifacts/screenshots/*.png`.
-
-`artifacts/` is local output. Do not commit it.
-
-## Screenshots
-
-`tools/screenshot.gd` loads `scenes/main.tscn`, turns the gameplay cameras off, and saves five fixed shots. The camera offsets are fixed; the targets are the storage building, the two trucks, the site forklift and warehouse, the pickup, and the service-truck crane.
-
-`tools/verify.sh` runs that script under **xvfb-run** when `DISPLAY` is unset, when `/dev/dri/card0` is missing, or when `VERIFY_FORCE_XVFB=1`. A machine with a display and a GPU uses the project renderer instead. This VM has `DISPLAY` set and no GPU node, so the run that was verified here is xvfb plus the **Compatibility renderer**: `--rendering-driver opengl3 --rendering-method gl_compatibility`, with llvmpipe (`LIBGL_ALWAYS_SOFTWARE=1`). Vulkan Forward+ cannot draw without a GPU. The game project is unchanged and stays Forward+. The window for these PNGs is **1280×720** so software GL finishes in reasonable time. James's play window stays 1920×1080.
-
-`artifacts/screenshots/renderer.txt` records the adapter and the flags from the last capture. If OpenGL capture fails, `tools/verify.sh` tries Vulkan Forward+ once and records whichever command produced the PNGs.
-
-Windows `tools/verify.ps1` has no Xvfb. It opens a window and uses the project renderer (Forward+ on the RX 580).
+`artifacts/` is local output. Do not commit it. FPS from the box is software rendering (llvmpipe) and says nothing about the RX 6800. James runs `Perf.unity` on his PC for the real number.
 
 ## Performance scene
 
-Budget, measured on James's PC with Forward+ at 1920×1080:
+Budget on James's PC at 1920x1080: average FPS **at least 60**, peak draw calls **under 1,500**. Open `Assets/Scenes/Perf.unity` and press Play. A camera follows a fixed path for about 20 seconds, prints one `PERF` line and writes `perf.json` under `Application.persistentDataPath`, then stops Play mode. The first second is warm-up.
 
-- average FPS **at least 60**
-- peak draw calls **under 1,500**
+## Screenshots
 
-Min FPS, primitives, and VRAM are printed too. They are not a second gate. A headless or Compatibility capture will not hit this budget; do not treat those numbers as the RX 580 result.
+Every PR attaches the screenshots from `artifacts/verify/shots/` (committed under `docs/shots/<milestone>/`). Fixed cameras: street wide, truck close-up, on-foot eye height, driver cab view, chase view. Forge renders them on the box.
 
-How James runs it: open `scenes/perf/perf_test.tscn` and press **F6** (run current scene). A camera follows a fixed path for about 20 seconds, then the window closes. The Output panel prints one `PERF` line and one `PERF_JSON` line. The same object is written to `artifacts/perf/perf_test.json`. The first second is warmup and is not included in the averages.
+## Pull requests
 
-## gdUnit4
-
-Not vendored. The existing tests are `SceneTree` scripts that print `*_OK`, and gdUnit4 would not run them. Enabling it also means an `[editor_plugins]` entry in `project.godot`, which other work is editing. gdUnit4 stays out until someone needs its runner. It is MIT, from the official GitHub release of [godot-gdunit-labs/gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4). If `addons/gdUnit4/bin/GdUnitCmdTool.gd` is added later, verify runs:
-
-```bash
-godot --headless --path . --script res://addons/gdUnit4/bin/GdUnitCmdTool.gd -- -a res://tests -c
-```
+Draft PR from a branch off the last merged `main`. One owner per file set (see the milestone brief). Merge one PR at a time and re-run verify after each merge. Say plainly what James must do in the editor or on his PC.

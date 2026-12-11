@@ -1,0 +1,14 @@
+{
+  "name": "Forklift.Game",
+  "rootNamespace": "Forklift.Game",
+  "references": ["Forklift.Core"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Forklift.Editor",
+  "rootNamespace": "Forklift.EditorTools",
+  "references": ["Forklift.Core", "Forklift.Game"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
