@@ -1,0 +1,80 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Forklift.Game
+{
+    /// Five fixed cameras, written after the street has settled.
+    public sealed class ShotRunner : MonoBehaviour
+    {
+        IEnumerator Start()
+        {
+            yield return new WaitForSeconds(3f);
+            try
+            {
+                string dir = OutputDir();
+                Directory.CreateDirectory(dir);
+                var truck = FindFirstObjectByType<VehicleController>();
+                Capture(dir, "m1_1_street_wide", new Vector3(-2.4f, 1.5f, -8.4f), new Vector3(-0.4f, 0.95f, -3.35f), 32f);
+                Capture(dir, "m1_2_truck_closeup", new Vector3(-0.15f, 1.2f, -10.4f), new Vector3(-0.15f, 0.85f, -3.35f), 36f);
+                Capture(dir, "m1_3_on_foot", new Vector3(6.2f, 1.55f, -7.2f), new Vector3(0.8f, 0.9f, -3.35f), 34f);
+                if (truck != null)
+                {
+                    Vector3 cab = truck.transform.TransformPoint(new Vector3(-0.35f, 1.35f, 0.2f));
+                    Vector3 cabLook = truck.transform.TransformPoint(new Vector3(-0.35f, 1.2f, 4f));
+                    Capture(dir, "m1_4_cab", cab, cabLook, 70f);
+                    Vector3 chase = truck.transform.TransformPoint(new Vector3(2.2f, 2.4f, -7.5f));
+                    Vector3 chaseLook = truck.transform.position + Vector3.up * 0.9f;
+                    Capture(dir, "m1_5_chase", chase, chaseLook, 50f);
+                }
+                Debug.Log("FORKLIFT_SHOTS_OK");
+                EditorBridge.ExitPlay(0);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Forklift shots failed: " + ex);
+                EditorBridge.ExitPlay(2);
+            }
+        }
+
+        static string OutputDir()
+        {
+            string root = System.Environment.GetEnvironmentVariable("FORKLIFT_OUT");
+            if (string.IsNullOrEmpty(root))
+                root = Application.persistentDataPath;
+            return Path.Combine(root, "shots");
+        }
+
+        static void Capture(string dir, string name, Vector3 pos, Vector3 look, float fov)
+        {
+            var go = new GameObject(name);
+            var cam = go.AddComponent<Camera>();
+            cam.fieldOfView = fov;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 400f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.transform.position = pos;
+            cam.transform.LookAt(look);
+            var data = go.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = true;
+            data.renderShadows = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.Render();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            cam.targetTexture = null;
+            RenderTexture.active = prev;
+            rt.Release();
+            Destroy(tex);
+            Destroy(go);
+        }
+    }
+}

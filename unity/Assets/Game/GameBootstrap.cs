@@ -13,7 +13,7 @@ namespace Forklift.Game
                 return;
             try
             {
-                new GameObject("Game");
+                var host = new GameObject("Game");
                 StreetBuilder.Build();
                 var prefab = StreetBuilder.LoadBaked("lightbody_city");
                 var truck = VehicleController.BuildRig(prefab);
@@ -26,6 +26,11 @@ namespace Forklift.Game
                 var body = truck.GetComponent<VehicleController>();
                 if (body != null)
                     body.Horned += hud.PulseHorn;
+                string run = System.Environment.GetEnvironmentVariable("FORKLIFT_RUN");
+                if (run == "shots")
+                    host.AddComponent<ShotRunner>();
+                if (run == "perf" || scene == "Perf")
+                    host.AddComponent<PerfRunner>();
             }
             catch (System.Exception ex)
             {

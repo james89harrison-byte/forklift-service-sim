@@ -22,8 +22,16 @@ Chapters 2–4 are not in the current build.
 6. **End of day:** sleep at the cot by the storage unit, or the day ends at 6:00 PM. Then buy parts and tools, and save toward the used truck, then the lot.
 
 ## Controls
+
+Unity, on the downtown street:
+
+- **On foot:** WASD walks, mouse looks, Shift runs, Space jumps, Esc frees the mouse, click captures it, F3 toggles the FPS counter. F at the Lightbody's driver door gets in.
+- **Lightbody:** the nose is +Z and the driver side is -X. W throttle, S service brake (not reverse), A/D steer, Space parking brake, H horn, L headlights. I is the ignition key. The truck starts with the engine off and the parking brake on. K is neutral. Page Up selects drive, Page Down selects reverse. M toggles automatic and manual. C cycles cab, hood, and chase. The mouse looks around in the cab and on the hood (yaw about ±80 degrees, pitch about -35 to 22). F gets out from any of those cameras when speed is under 2 m/s.
+
+The frozen Godot build still uses this map:
+
 - **On foot:** WASD move, mouse look, Shift run, Space jump, E interact or pick up, Q drop, Tab at the job desk (rates, ledger, parts, tools), 1–4 tool hotbar. E at the cot sleeps. E at the parts counter opens the book. **Y** saves and **U** loads. E at the tool truck opens the tool store, and **N** on the book opens that same store. You buy one item at a time. **R** opens the part-tree view on a job.
-- **Vehicles:** both trucks drive toward the nose (+Z). The cab view is the camera you get when you sit down. W throttle, S service brake, A/D steer, Space parking brake, H horn. **F** enters at the door and exits only from the cab. The engine is off until you turn the key with **I**. Automatic is the default (pickup 4-speed, F-750 6-speed). **K** is neutral, **Page Up / Page Down** move the range (auto) or shift one gear (manual), **M** toggles manual. **C** cycles cab, hood, and chase. **V** cruise, **L** headlights, **[** / **]** turn signals, **B** hazards, **J** engine brake on the F-750, **T** mouse steering, **F2** side mirrors (off by default).
+- **Vehicles:** both trucks drive toward the nose (+Z). The cab view is the camera you get when you sit down. W throttle, S service brake, A/D steer, Space parking brake, H horn. **F** enters at the door and, in that Godot build, exits from the cab. The engine is off until you turn the key with **I**. Automatic is the default (pickup 4-speed, F-750 6-speed). **K** is neutral, **Page Up / Page Down** move the range (auto) or shift one gear (manual), **M** toggles manual. **C** cycles cab, hood, and chase. **V** cruise, **L** headlights, **[** / **]** turn signals, **B** hazards, **J** engine brake on the F-750, **T** mouse steering, **F2** side mirrors (off by default).
 - **Crane:** not in Chapter 1. The controls come back with the crane truck: park with the brake on and press E at the passenger-rear station. A/D slew, W/S boom, X extends, Z retracts, F lowers the hook, R raises it, G hooks or unhooks.
 - **Gamepad:** full support from milestone 4 via the input map (sticks for move and look, triggers for throttle and brake, crane on sticks and bumpers).
 
@@ -56,13 +64,16 @@ A day runs from 8:00 AM to 6:00 PM (about 10 real minutes, T). Seven days make a
 - **Lose:** cash below zero is a warning. Still negative for 30 in-game days is game over.
 
 ## Art & performance
-Stylized, chunky, and colorful (World of Warcraft feel). Low-poly, simple lighting, distance fog, one sky. CC0 from Kenney, Quaternius, and Poly Haven is fine; log each asset in `CREDITS.md`. Target a Ryzen 5 3600, 16 GB RAM, and an RX 580 (4 GB) at 1080p and 60 fps. Godot 4.x Forward+, **SDFGI off and volumetric fog off**, Mobile as the fallback. Textures 1K max (512 on props), one directional shadow light, a small zone, a modest draw distance, about 1.5 GB VRAM.
+Realistic and grounded, in the vein of American Truck Simulator and Farming Simulator. PBR materials, one HDRI sky, distance fog, and a single shadowed sun. Unity **6000.3.10f1**, URP 17.3.0, Linear color space. Target a Ryzen 5 3600, 16 GB RAM, and a **Radeon RX 6800 16 GB** at 1080p and a steady 60 fps. Textures are baked to DXT1/DXT5 with mips (vehicles up to 2048, everything else 1024). Draw calls stay under 1,500. Keep texture memory under about 2 GB in the street scene. Log every third-party file in `CREDITS.md`.
 
 ## Milestones (Chapter 1)
-1. **Greybox:** test zone and first-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; look at a truck and E buys it, F enters only an owned truck. F4 toggles a debug drive on the F-750, and that counts as having the crane truck.
-2. **Repair loop:** job terminal at the storage unit, one SITE forklift, and the Chapter 1 job list in `data/jobs/catalog.json`. Jobs with `needs_crane` (the battery lift and the mast chain) are not dealt. **R** opens the part-tree repair. Invoice uses the starting rates, quarter-hour labor, travel, the $20 supplies fee, and tiered parts. A missing part emits `waiting_on_parts`. Tool steps ask `ToolInventory`.
-3. **Business systems:** calendar, month-end bills, the rates screen, customers, rivals, the parts counter, the tool store, the lot goal, and one save. The tool store grants `ToolInventory` ids. The parts counter stocks a part the repair is waiting on. The rest of the city is still open.
-4. **Polish:** art, audio, UI, gamepad, a save, and RX 580 performance tuning.
+1. **M1 Unity first playable:** open `unity/`, press Play on `Main.unity`, walk the downtown street, and drive the Lightbody. The truck is parked on the south curb and enterable. Money, jobs, repair, audio, and buying the truck are not in this milestone.
+2. **Greybox (frozen Godot reference):** test zone and first-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; look at a truck and E buys it, F enters only an owned truck. F4 toggles a debug drive on the F-750, and that counts as having the crane truck.
+3. **Repair loop:** job terminal at the storage unit, one SITE forklift, and the Chapter 1 job list in `data/jobs/catalog.json`. Jobs with `needs_crane` (the battery lift and the mast chain) are not dealt. **R** opens the part-tree repair. Invoice uses the starting rates, quarter-hour labor, travel, the $20 supplies fee, and tiered parts. A missing part emits `waiting_on_parts`. Tool steps ask `ToolInventory`.
+4. **Business systems:** calendar, month-end bills, the rates screen, customers, rivals, the parts counter, the tool store, the lot goal, and one save. The tool store grants `ToolInventory` ids. The parts counter stocks a part the repair is waiting on. The rest of the city is still open.
+5. **Polish:** art, audio, UI, gamepad, a save, and RX 6800 performance tuning.
+
+**Later list:** crane truck, F-750, signals, cruise, hazards, mirrors, gamepad.
 
 ## Future milestones (not in this build)
 1. **Chapter 2 — Shop:** build the shop in phases (pad, building, bays). Starts small; upgradable and expandable, with more used trucks.

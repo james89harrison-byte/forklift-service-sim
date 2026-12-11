@@ -4,13 +4,32 @@ You start a forklift service company from nothing. v1 is Chapter 1: on foot, wit
 
 The design doc is the source of truth: [DESIGN.md](DESIGN.md).
 
-Milestone 1 is the greybox: a small city block, first-person walking, and two for-sale trucks. You start on foot. The raggedy pickup is the one you can afford. The F-750, with a rear-curbside crane, is the expensive listing.
+## Open it in Unity
+
+The playable build is the Unity project in `unity/`. The Godot project at the repo root is a frozen reference.
+
+1. Install [Unity Hub](https://unity.com/download) and editor **6000.3.10f1**. Install the editor on the **D:** drive.
+2. In Unity Hub, click **Add**, choose the `unity/` folder, and open the project.
+3. The first open imports the art and bakes GPU textures. That takes a few minutes. The editor shows a progress bar (`Forklift > Bake Art` runs the same bake later).
+4. Open `Assets/Scenes/Main.unity` and press **Play**.
+
+You stand on the south sidewalk of a downtown street, looking toward a parked **Lightbody** utility truck.
+
+- **WASD** walks, **Shift** runs, **Space** jumps, the mouse looks. **Esc** frees the mouse, and a click captures it again. **F3** toggles the FPS counter.
+- Walk to the driver door (the curb side). The prompt reads **[F] Get in Lightbody**. **F** gets in. The engine is off and the parking brake is on.
+- **I** starts the engine (it cranks, then runs). **Space** toggles the parking brake. **W** is throttle. **S** is the brake, not reverse. **A/D** steer.
+- **K** is neutral. **Page Down** selects reverse. **Page Up** selects drive. **M** toggles automatic and manual. **H** is the horn (no sound yet). **L** toggles the headlights. **C** cycles cab, hood, and chase. The mouse looks around in the cab and hood views.
+- **F** gets out from any of those cameras when the truck is slower than 2 m/s. Faster than that, the hint says **Slow down to get out**.
+
+## Frozen reference: Godot
+
+Milestone 1 in Godot is the greybox: a small city block, first-person walking, and two for-sale trucks. You start on foot. The raggedy pickup is the one you can afford. The F-750, with a rear-curbside crane, is the expensive listing.
 
 Milestone 2 is one repair loop. A job terminal sits in front of the storage unit. You take a call at the SITE lot, diagnose the forklift, swap the part, and get an invoice.
 
-## Open it in Godot 4.x on Windows
+## Open the frozen Godot reference on Windows
 
-This project was verified with **Godot 4.7.2 stable**, the standard GDScript build.
+The Godot game stays until the Unity port reaches parity. It was verified with **Godot 4.7.2 stable**, the standard GDScript build. `bash tools/verify.sh` still checks it.
 
 1. Install Godot 4.7.2 from the [stable archive](https://godotengine.org/download/archive/4.7.2-stable/). Choose the standard Windows editor (GDScript).
 2. Open the Godot Project Manager.
