@@ -80,8 +80,17 @@ namespace Forklift.Game
 
         public void PlaceFeet(Vector3 feet)
         {
-            SetBoarded(false);
+            _boarded = false;
+            _planar = Vector3.zero;
+            _vertical = 0f;
+            if (_cam != null)
+                _cam.enabled = true;
+            if (_cc != null)
+                _cc.enabled = false;
             transform.position = feet;
+            Physics.SyncTransforms();
+            if (_cc != null)
+                _cc.enabled = true;
         }
 
         void Update()

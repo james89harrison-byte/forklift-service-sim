@@ -10,6 +10,7 @@ namespace Forklift.Game
         public Canvas Canvas;
         Text _body;
         Text _amounts;
+        RectTransform _card;
 
         public bool Open { get; private set; }
 
@@ -61,12 +62,12 @@ namespace Forklift.Game
             var card = cardGo.AddComponent<Image>();
             card.color = new Color(0.06f, 0.08f, 0.11f, 0.86f);
             card.raycastTarget = false;
-            RectTransform cardRt = card.rectTransform;
-            cardRt.anchorMin = new Vector2(0f, 1f);
-            cardRt.anchorMax = new Vector2(0f, 1f);
-            cardRt.pivot = new Vector2(0f, 1f);
-            cardRt.anchoredPosition = new Vector2(496f, -116f);
-            cardRt.sizeDelta = new Vector2(928f, 820f);
+            _card = card.rectTransform;
+            _card.anchorMin = new Vector2(0f, 1f);
+            _card.anchorMax = new Vector2(0f, 1f);
+            _card.pivot = new Vector2(0f, 1f);
+            _card.anchoredPosition = new Vector2(640f, -160f);
+            _card.sizeDelta = new Vector2(700f, 560f);
 
             _body = Column(canvasGo.transform, "Body", font, 520f, 620f, TextAnchor.UpperLeft);
             _amounts = Column(canvasGo.transform, "Amounts", font, 1140f, 250f, TextAnchor.UpperRight);
@@ -100,6 +101,8 @@ namespace Forklift.Game
 
         public void Show(string title, string body)
         {
+            Fit(600f, 140f, 760f, 720f);
+            Place(_body, 628f, 168f, 704f, 660f);
             if (_amounts != null)
             {
                 _amounts.text = "";
@@ -114,6 +117,9 @@ namespace Forklift.Game
 
         public void ShowInvoice(Invoice row, string customer, string partTitle)
         {
+            Fit(496f, 116f, 928f, 820f);
+            Place(_body, 520f, 140f, 600f, 760f);
+            Place(_amounts, 1140f, 140f, 250f, 760f);
             string labels = "";
             string amounts = "";
             if (row != null)
@@ -128,6 +134,23 @@ namespace Forklift.Game
             if (Canvas != null)
                 Canvas.gameObject.SetActive(true);
             Open = true;
+        }
+
+        void Fit(float x, float yFromTop, float width, float height)
+        {
+            if (_card == null)
+                return;
+            _card.anchoredPosition = new Vector2(x, -yFromTop);
+            _card.sizeDelta = new Vector2(width, height);
+        }
+
+        static void Place(Text text, float x, float yFromTop, float width, float height)
+        {
+            if (text == null)
+                return;
+            RectTransform rt = text.rectTransform;
+            rt.anchoredPosition = new Vector2(x, -yFromTop);
+            rt.sizeDelta = new Vector2(width, height);
         }
 
         public void Hide()

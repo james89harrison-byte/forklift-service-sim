@@ -56,7 +56,7 @@ namespace Forklift.Game
             _engine = Label(canvasGo.transform, "Engine", new Vector2(0.55f, 0.18f), new Vector2(0.78f, 0.26f), 24, TextAnchor.LowerRight);
             _park = Label(canvasGo.transform, "Park", new Vector2(0.55f, 0.04f), new Vector2(0.74f, 0.14f), 24, TextAnchor.LowerRight);
             _prompt = Label(canvasGo.transform, "Prompt", new Vector2(0.2f, 0.38f), new Vector2(0.8f, 0.48f), 28, TextAnchor.MiddleCenter);
-            _hint = Label(canvasGo.transform, "Hint", new Vector2(0.15f, 0.86f), new Vector2(0.85f, 0.98f), 22, TextAnchor.UpperCenter);
+            _hint = Label(canvasGo.transform, "Hint", new Vector2(0.38f, 0.86f), new Vector2(0.98f, 0.98f), 22, TextAnchor.UpperCenter);
             _cross = Label(canvasGo.transform, "Crosshair", new Vector2(0.48f, 0.48f), new Vector2(0.52f, 0.52f), 28, TextAnchor.MiddleCenter);
             _cross.text = "+";
             _fps = Label(canvasGo.transform, "Fps", new Vector2(0.02f, 0.9f), new Vector2(0.2f, 0.98f), 22, TextAnchor.UpperLeft);
@@ -66,17 +66,17 @@ namespace Forklift.Game
             _art.text = "Art not baked. Use Forklift > Bake Art.";
             _art.gameObject.SetActive(false);
             _cash = PixelLabel(canvasGo.transform, "Cash", 16f, 16f, 420f, 40f, 28, TextAnchor.UpperLeft);
-            _status = PixelLabel(canvasGo.transform, "Status", 16f, 80f, 980f, 160f, 22, TextAnchor.UpperLeft);
+            _status = PixelLabel(canvasGo.transform, "Status", 16f, 80f, 560f, 160f, 22, TextAnchor.UpperLeft);
             Image strip = ScreenImage(canvasGo.transform, "HudStrip", new Color(0.05f, 0.06f, 0.08f, 0.62f));
             RectTransform stripRt = strip.rectTransform;
             stripRt.anchorMin = new Vector2(0f, 1f);
             stripRt.anchorMax = new Vector2(0f, 1f);
             stripRt.pivot = new Vector2(0f, 1f);
             stripRt.anchoredPosition = new Vector2(8f, -8f);
-            stripRt.sizeDelta = new Vector2(760f, 250f);
+            stripRt.sizeDelta = new Vector2(580f, 240f);
             strip.transform.SetAsFirstSibling();
             _hintBack = ScreenImage(canvasGo.transform, "HintBack", new Color(0.05f, 0.06f, 0.08f, 0.55f));
-            Stretch(_hintBack.rectTransform, new Vector2(0.15f, 0.86f), new Vector2(0.85f, 0.98f), 16f);
+            Stretch(_hintBack.rectTransform, new Vector2(0.38f, 0.86f), new Vector2(0.98f, 0.98f), 12f);
             _hintBack.transform.SetSiblingIndex(_hint.transform.GetSiblingIndex());
             _promptBack = ScreenImage(canvasGo.transform, "PromptBack", new Color(0.06f, 0.08f, 0.11f, 0.82f));
             Stretch(_promptBack.rectTransform, new Vector2(0.28f, 0.40f), new Vector2(0.72f, 0.50f), 10f);
@@ -88,6 +88,14 @@ namespace Forklift.Game
         {
             if (_art != null)
                 _art.gameObject.SetActive(true);
+        }
+
+        public void HidePromptForShot()
+        {
+            if (_prompt != null)
+                _prompt.text = "";
+            if (_promptBack != null)
+                _promptBack.gameObject.SetActive(false);
         }
 
         void Update()

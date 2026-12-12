@@ -134,28 +134,42 @@ namespace Forklift.Game
 
         void SiteSign(Vector3 ground)
         {
-            Box("SitePost", ground + new Vector3(0f, 0.85f, 0f), new Vector3(0.12f, 1.7f, 0.12f), new Color(0.28f, 0.26f, 0.24f));
-            Box("SiteBoard", ground + new Vector3(0f, 1.7f, 0.02f), new Vector3(1.5f, 0.62f, 0.06f), new Color(0.12f, 0.18f, 0.28f));
-            var go = new GameObject("SiteSign");
-            go.transform.SetParent(transform, true);
+            Box("SitePost", ground + new Vector3(0f, 0.9f, 0f), new Vector3(0.12f, 1.8f, 0.12f), new Color(0.28f, 0.26f, 0.24f));
+            GameObject board = Box("SiteBoard", ground + new Vector3(0f, 1.85f, 0f), new Vector3(1.8f, 0.7f, 0.08f), new Color(0.1f, 0.16f, 0.26f));
+            // Overview camera sits northwest of the pad. Face that way, and letter the back too.
+            Quaternion face = Quaternion.LookRotation(new Vector3(-14f, 0f, 9f), Vector3.up);
+            board.transform.rotation = face;
+            SiteLetters(board.transform, 0.06f, 0f);
+            SiteLetters(board.transform, -0.06f, 180f);
+        }
+
+        static void SiteLetters(Transform board, float localZ, float yaw)
+        {
+            var go = new GameObject(localZ > 0f ? "SiteFace" : "SiteBack");
+            go.transform.SetParent(board, false);
+            go.transform.localPosition = new Vector3(0f, 0f, localZ);
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var text = go.AddComponent<TextMesh>();
             text.text = "SITE";
-            text.fontSize = 64;
-            text.characterSize = 0.08f;
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = 96;
+            text.characterSize = 0.32f;
             text.anchor = TextAnchor.MiddleCenter;
-            text.color = new Color(0.95f, 0.94f, 0.88f);
-            go.transform.position = ground + new Vector3(0f, 1.7f, 0.08f);
-            go.transform.rotation = Quaternion.identity;
-            // BOX-CHECK: TextMesh's font material is the built-in one. The board behind it still reads if the letters are magenta.
+            text.color = new Color(0.96f, 0.95f, 0.9f);
             Renderer rend = go.GetComponent<Renderer>();
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (rend != null && shader != null && text.font != null)
-            {
-                var mat = new Material(shader);
-                mat.SetTexture("_BaseMap", text.font.material.mainTexture);
-                mat.SetColor("_BaseColor", text.color);
-                rend.sharedMaterial = mat;
-            }
+            if (rend == null || shader == null || text.font == null)
+                return;
+            var mat = new Material(shader);
+            mat.SetTexture("_BaseMap", text.font.material.mainTexture);
+            mat.SetColor("_BaseColor", text.color);
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", 0.4f);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            mat.SetOverrideTag("RenderType", "TransparentCutout");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            rend.sharedMaterial = mat;
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void Update()
