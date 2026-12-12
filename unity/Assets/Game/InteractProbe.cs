@@ -54,6 +54,15 @@ namespace Forklift.Game
             }
             if (jobs == null || jobs.Flow == null)
                 return;
+            DealerProp dealer = hit.collider.GetComponentInParent<DealerProp>();
+            if (dealer != null)
+            {
+                OpeningController opening = OpeningController.Instance;
+                Prompt = opening == null ? "" : opening.PromptFor(dealer);
+                if (GameInput.Pressed(GameInput.Action.Interact) && opening != null)
+                    opening.Activate(dealer);
+                return;
+            }
             BusinessController business = BusinessController.Instance;
             if (business != null && hit.collider.GetComponentInParent<OfficeDesk>() != null)
             {

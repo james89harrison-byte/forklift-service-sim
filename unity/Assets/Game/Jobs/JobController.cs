@@ -168,6 +168,8 @@ namespace Forklift.Game
             if (!Wallet.TryPay(Economy.PickupPrice))
                 return false;
             truck.Owned = true;
+            if (Business != null && Business.Office != null)
+                Business.Office.OwnsWorkTruck = true;
             return true;
         }
 
@@ -175,12 +177,19 @@ namespace Forklift.Game
         {
             if (!NearTerminal())
                 return false;
+            if (Business != null && Business.Office != null && Business.Office.Employed)
+            {
+                Wallet.Note("Field calls start when you leave the dealer");
+                return true;
+            }
             Flow.ShowBoard();
             return true;
         }
 
         public bool InteractForklift()
         {
+            if (IsShopTicket())
+                return ShopBayInteract(false);
             int rep = Flow.Reputation;
             bool wasPaid = Flow.Paid;
             bool ok = Flow.Interact(NearForklift(), NearTerminal(), Flow.PanelOpen, Truck != null && Truck.Owned);
@@ -212,8 +221,76 @@ namespace Forklift.Game
 
         public bool InteractBin()
         {
+            if (IsShopTicket())
+            {
+                if (Wallet != null)
+                    Wallet.Note("Use the parts window.");
+                return false;
+            }
             bool near = NearBin();
             return Flow.TakeFromBin(near, Truck != null && Truck.Owned);
+        }
+
+        public bool InteractShopBay(string bay)
+        {
+            if (!IsShopTicket() || Business == null || Business.Office == null)
+                return false;
+            if (Business.Office.ActiveBay != bay)
+                return false;
+            return ShopBayInteract(true);
+        }
+
+        public bool InteractPartsWindow()
+        {
+            if (!IsShopTicket())
+                return false;
+            return Flow.TakeFromBin(true, false);
+        }
+
+        bool ShopBayInteract(bool alreadyLooking)
+        {
+            if (!alreadyLooking && !NearShopBay())
+                return false;
+            if (Flow.Phase == "invoice")
+            {
+                CloseCurrentPanel();
+                return true;
+            }
+            if (Flow.PanelOpen)
+                return true;
+            if (Flow.Phase == "travel" || Flow.Phase == "diagnose")
+            {
+                Flow.Phase = "diagnose";
+                Flow.ShowDiagnose();
+                return true;
+            }
+            if (Flow.Phase == "repair" && !Flow.Removed)
+            {
+                bool ok = Flow.RemoveOld(true);
+                if (ok && Wallet != null)
+                    Wallet.Note("Old part is off. Get the new one from the parts window.");
+                return ok;
+            }
+            if (Flow.Phase == "repair" && !string.IsNullOrEmpty(Flow.Carrying))
+                return Flow.InstallPart(true);
+            if (Flow.Phase == "repair" && Flow.Installed)
+                return Flow.Finish();
+            return false;
+        }
+
+        bool IsShopTicket()
+        {
+            return Flow != null && Flow.Active != null && Flow.Active.ShopTicket && Flow.Phase != "none";
+        }
+
+        bool NearShopBay()
+        {
+            if (Player == null || Business == null || Business.Office == null || DealerShop.Instance == null)
+                return false;
+            Transform bay = Business.Office.ActiveBay == "Bay2" ? DealerShop.Instance.Bay2 : DealerShop.Instance.Bay1;
+            if (bay == null)
+                return false;
+            return Flat(Player.transform.position, bay.position) <= JobFlow.ForkliftRange;
         }
 
         public void OpenBoard()

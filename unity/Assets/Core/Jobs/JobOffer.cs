@@ -16,6 +16,7 @@ namespace Forklift.Core
         public string Site = "";
         public bool InspectOnly;
         public int ReturnVisits;
+        public bool ShopTicket;
 
         public JobOffer Clone()
         {
@@ -34,6 +35,7 @@ namespace Forklift.Core
                 Site = Site,
                 InspectOnly = InspectOnly,
                 ReturnVisits = ReturnVisits,
+                ShopTicket = ShopTicket,
             };
         }
     }

@@ -19,6 +19,12 @@ namespace Forklift.Core
             return MonthSerial != before;
         }
 
+        /// Zero on day 1. Advances when a week rolls, including the week that also opens a new month.
+        public int WeekIndex
+        {
+            get { return (Day - 1) / Economy.DaysPerWeek; }
+        }
+
         public int MonthSerial
         {
             get { return (Day - 1) / Span + 1; }

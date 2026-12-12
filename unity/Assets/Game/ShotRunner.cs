@@ -13,6 +13,9 @@ namespace Forklift.Game
     {
         IEnumerator Start()
         {
+            JobController books = FindFirstObjectByType<JobController>();
+            if (books != null && books.Business != null && books.Business.Office != null)
+                books.Business.Office.OpenFieldBooks(books.Wallet);
             var truckBody = FindFirstObjectByType<VehicleController>();
             if (truckBody != null)
             {
@@ -83,6 +86,7 @@ namespace Forklift.Game
             {
                 CaptureMechanic(dir);
                 CaptureBusiness(dir);
+                CaptureOpening(dir);
             }
             catch (System.Exception ex)
             {
@@ -207,6 +211,51 @@ namespace Forklift.Game
                 UseCamera(business.OfficeCanvas, cam, on);
             if (business != null && business.StoreCanvas != null && business.StoreCanvas.gameObject.activeInHierarchy)
                 UseCamera(business.StoreCanvas, cam, on);
+            OpeningController opening = OpeningController.Instance;
+            if (opening != null && opening.Canvas != null && opening.IsOpen)
+                UseCamera(opening.Canvas, cam, on);
+        }
+
+        static void CaptureOpening(string dir)
+        {
+            if (RepairController.Instance != null)
+                RepairController.Instance.Close();
+            JobController jobs = FindFirstObjectByType<JobController>();
+            if (jobs != null)
+                jobs.CloseCurrentPanel();
+            BusinessController business = BusinessController.Instance;
+            if (business != null)
+            {
+                business.CloseOffice();
+                business.CloseStore();
+            }
+            DealerShop shop = DealerShop.Instance;
+            if (shop == null || shop.ShotAnchor == null || shop.ShotLook == null)
+                throw new System.InvalidOperationException("Pellam Lift is missing from the street");
+            Capture(dir, "m6_dealer_shop", shop.ShotAnchor.position, shop.ShotLook.position, 52f, false, true);
+
+            OpeningController opening = OpeningController.Instance;
+            if (opening == null && jobs != null)
+                opening = jobs.gameObject.AddComponent<OpeningController>();
+            if (opening == null)
+                throw new System.InvalidOperationException("Opening screens are missing");
+            OpeningTable table = OpeningTable.CreateDefault();
+            PaycheckStub week = Paycheck.Build(40 * 60, table.WagePerHour, table.WithholdingPercent);
+            week.Rent = table.Living.Rent;
+            week.Food = table.Living.Food;
+            week.Phone = table.Living.Phone;
+            week.Living = table.LivingTotal;
+            week.CashChange = week.Net - week.Living;
+            opening.ShowRaw(Paycheck.FormatText(week, table.DealerName));
+            Canvas.ForceUpdateCanvases();
+            Capture(dir, "m6_paycheck_stub", shop.ShotAnchor.position, shop.ShotLook.position, 52f, true, true);
+            opening.Hide();
+
+            StartupCosts.StartupReport report = StartupCosts.Evaluate(table, false, new string[0], 0, false);
+            opening.ShowRaw(StartupCosts.FormatScreenText(table, report));
+            Canvas.ForceUpdateCanvases();
+            Capture(dir, "m6_startup_screen", shop.ShotAnchor.position, shop.ShotLook.position, 52f, true, true);
+            opening.Hide();
         }
 
         static void CaptureMechanic(string dir)
