@@ -98,6 +98,12 @@ namespace Forklift.Game
                 _promptBack.gameObject.SetActive(false);
         }
 
+        public void SetCovered(bool covered)
+        {
+            if (_canvas != null)
+                _canvas.gameObject.SetActive(!covered);
+        }
+
         void Update()
         {
             if (GameInput.Pressed(GameInput.Action.Fps))

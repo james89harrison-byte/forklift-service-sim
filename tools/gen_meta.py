@@ -3,8 +3,9 @@
 
 Why: nobody can run Unity in the cloud, but Unity needs a .meta (with a stable GUID) beside every asset.
 GUID = md5 of the project-relative path, so reruns give the same GUIDs. Existing .meta files are never overwritten.
-Skips Assets/Resources/Baked (generated, git-ignored). Handles: folders, .cs, .asmdef, .asmref, .json, .txt, .md, .unity (scene), .shader, .hlsl, .cginc.
-Everything else (glb, png, prefab, mat, asset...) is imported by Unity on the box and its .meta is committed from there.
+Skips Assets/Resources/Baked (generated, git-ignored). Handles: folders, .cs, .asmdef, .asmref, .json, .txt, .md, .unity (scene), .shader, .hlsl, .cginc, .jpg.
+Other imported art (glb, png, prefab, mat, asset...) is imported by Unity on the box and its .meta is committed from there.
+JPG metas are deterministic: 1024 max, mips, repeat. `*_nor.jpg` is a normal map (OpenGL, green up). `*_rough.jpg` is linear and readable so the bay can build a smoothness map.
 
 Usage: python3 tools/gen_meta.py unity
 """
@@ -23,6 +24,131 @@ IMPORTERS = {
     ".cginc": "ShaderIncludeImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n",
 }
 FOLDER = "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n"
+
+
+def jpg_body(filename):
+    lower = filename.lower()
+    normal = lower.endswith("_nor.jpg")
+    rough = lower.endswith("_rough.jpg")
+    srgb = 0 if (normal or rough) else 1
+    kind = 1 if normal else 0
+    readable = 1 if rough else 0
+    return """TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: %d
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: %d
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 1024
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 1
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 0
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationDetail: -1
+  textureType: %d
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+""" % (srgb, readable, kind)
 
 
 def guid(rel):
@@ -62,9 +188,12 @@ def main():
             if fn.endswith(".meta") or fn.startswith("."):
                 continue
             ext = os.path.splitext(fn)[1].lower()
+            p = os.path.join(root, fn)
+            rel = os.path.relpath(p, proj).replace(os.sep, "/")
             if ext in IMPORTERS:
-                p = os.path.join(root, fn)
-                made += write(p, os.path.relpath(p, proj).replace(os.sep, "/"), IMPORTERS[ext])
+                made += write(p, rel, IMPORTERS[ext])
+            elif ext == ".jpg":
+                made += write(p, rel, jpg_body(fn))
     print("gen_meta: wrote %d new .meta files" % made)
 
 

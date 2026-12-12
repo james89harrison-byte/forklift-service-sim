@@ -1,12 +1,13 @@
 using System.Collections;
 using System.IO;
+using Forklift.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace Forklift.Game
 {
-    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four.
+    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four. M3b adds six mechanic shots.
     public sealed class ShotRunner : MonoBehaviour
     {
         IEnumerator Start()
@@ -76,6 +77,16 @@ namespace Forklift.Game
                 if (!more)
                     break;
                 yield return jobs.Current;
+            }
+            try
+            {
+                CaptureMechanic(dir);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("Forklift shots failed: " + ex);
+                EditorBridge.ExitPlay(2);
+                yield break;
             }
             Debug.Log("FORKLIFT_SHOTS_OK");
             EditorBridge.ExitPlay(0);
@@ -186,6 +197,115 @@ namespace Forklift.Game
             JobController jobs = JobController.Instance;
             if (jobs != null && jobs.Panel != null && jobs.Panel.Canvas != null)
                 UseCamera(jobs.Panel.Canvas, cam, on);
+            RepairController repair = RepairController.Instance;
+            if (repair != null && repair.Ui != null && repair.Ui.Canvas != null)
+                UseCamera(repair.Ui.Canvas, cam, on);
+        }
+
+        static void CaptureMechanic(string dir)
+        {
+            JobController jobs = Object.FindFirstObjectByType<JobController>();
+            if (jobs == null || jobs.Flow == null)
+                throw new System.InvalidOperationException("Mechanic shots need the job controller");
+            if (jobs.Flow.PanelOpen || jobs.Flow.Phase == "invoice")
+                jobs.CloseCurrentPanel();
+            jobs.Flow.DebugSeed(new string[] { "hose" });
+            if (!jobs.AcceptOffer(0))
+                throw new System.InvalidOperationException("Could not open the hose job for mechanic shots");
+            jobs.Flow.Phase = "repair";
+            RepairController view = jobs.OpenMechanicView();
+            if (view == null || view.Stage == null || view.ViewCamera == null)
+                throw new System.InvalidOperationException("Mechanic view did not open");
+
+            view.SetFinish(ShopLook.ShopFinish.Dealer);
+            PoseBay(view);
+            view.ApplyLook("seat_deck", "latch_l");
+            view.Select("seat_deck", "latch_l");
+            CaptureExisting(dir, "m3b_a_bay", view.ViewCamera, true);
+
+            view.SetFinish(ShopLook.ShopFinish.Field);
+            PoseBay(view);
+            view.ApplyLook("seat_deck", "latch_l");
+            view.Select("seat_deck", "latch_l");
+            CaptureExisting(dir, "m3b_b_bay", view.ViewCamera, true);
+
+            view.SetFinish(ShopLook.ShopFinish.Dealer);
+            view.ClearLook();
+            view.Select("", "");
+            if (!view.Strip("seat_deck") || !view.Strip("service_cover"))
+                throw new System.InvalidOperationException("Bench shot could not remove the deck and cover");
+            view.FinishMotions();
+            PoseBench(view);
+            CaptureExisting(dir, "m3b_a_bench", view.ViewCamera, true);
+
+            view.SetFinish(ShopLook.ShopFinish.Field);
+            PoseBench(view);
+            CaptureExisting(dir, "m3b_b_bench", view.ViewCamera, true);
+
+            view.SetFinish(ShopLook.ShopFinish.Dealer);
+            StepResult drain = view.Session.Drain("hydraulic");
+            if (!drain.Ok)
+                throw new System.InvalidOperationException("Could not drain the hose job: " + drain.Reason);
+            if (!view.Strip("mast_hose"))
+                throw new System.InvalidOperationException("Could not remove the mast hose");
+            view.FinishMotions();
+            PoseInspect(view);
+            if (!view.BeginInspect("mast_hose"))
+                throw new System.InvalidOperationException("Inspect mode did not open");
+            view.DragInspect(new Vector2(80f, -30f));
+            CaptureExisting(dir, "m3b_a_inspect", view.ViewCamera, true);
+
+            view.SetFinish(ShopLook.ShopFinish.Field);
+            CaptureExisting(dir, "m3b_b_inspect", view.ViewCamera, true);
+        }
+
+        static void PoseBay(RepairController view)
+        {
+            Transform deck = view.Stage.Part("seat_deck");
+            if (deck == null)
+                throw new System.InvalidOperationException("Seat deck is missing");
+            Vector3 at = deck.position;
+            view.PoseCamera(at + new Vector3(1.05f, 0.72f, 1.15f), at + new Vector3(0f, 0.05f, 0f), 42f);
+        }
+
+        static void PoseBench(RepairController view)
+        {
+            if (view.Stage.Bench == null)
+                throw new System.InvalidOperationException("Bench is missing");
+            Vector3 at = view.Stage.Bench.position;
+            view.PoseCamera(at + new Vector3(1.35f, 1.05f, 1.45f), at + new Vector3(0f, 0.12f, 0f), 38f);
+        }
+
+        static void PoseInspect(RepairController view)
+        {
+            Vector3 root = view.Stage.transform.position;
+            view.PoseCamera(root + new Vector3(1.8f, 1.45f, 2.2f), root + new Vector3(0.15f, 0.85f, 0.1f), 50f);
+        }
+
+        static void CaptureExisting(string dir, string name, Camera cam, bool ui)
+        {
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            RenderTexture prevTarget = cam.targetTexture;
+            cam.targetTexture = rt;
+            if (ui)
+                BindUi(cam, true);
+            if (Hud.Instance != null)
+                Hud.Instance.HidePromptForShot();
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            cam.Render();
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            cam.targetTexture = prevTarget;
+            RenderTexture.active = prev;
+            rt.Release();
+            if (ui)
+                BindUi(cam, false);
+            Object.Destroy(tex);
         }
 
         static void UseCamera(Canvas canvas, Camera cam, bool on)

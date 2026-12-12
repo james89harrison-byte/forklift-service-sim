@@ -169,6 +169,13 @@ namespace Forklift.Game
             return Flow.Interact(NearForklift(), NearTerminal(), Flow.PanelOpen, Truck != null && Truck.Owned);
         }
 
+        public RepairController OpenMechanicView()
+        {
+            if (Flow == null || Flow.Active == null || Flow.Phase != "repair")
+                return null;
+            return RepairController.Open(this);
+        }
+
         public bool InteractCot()
         {
             if (!NearCot())
