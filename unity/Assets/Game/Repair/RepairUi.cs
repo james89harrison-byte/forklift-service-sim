@@ -175,6 +175,43 @@ namespace Forklift.Game
             _readout.gameObject.SetActive(_readout.text.Length > 0);
         }
 
+        public string ReadoutText
+        {
+            get { return _readout == null ? "" : (_readout.text ?? ""); }
+        }
+
+        /// Label ShowChoices wrote for the first action whose text starts with prefix.
+        public string ActionText(string prefix)
+        {
+            string start = prefix ?? "";
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                if (_rows[i].Label == null)
+                    continue;
+                string text = _rows[i].Label.text ?? "";
+                if (text.StartsWith(start))
+                    return text;
+            }
+            return "";
+        }
+
+        public string ActionTexts()
+        {
+            if (_rows.Count == 0)
+                return "(no action rows)";
+            string joined = "";
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                string text = _rows[i].Label == null ? "(null)" : (_rows[i].Label.text ?? "");
+                if (text.Length == 0)
+                    text = "(empty)";
+                if (joined.Length > 0)
+                    joined += " | ";
+                joined += text;
+            }
+            return joined;
+        }
+
         public void SetBar(float unit)
         {
             if (_bar == null || _barFill == null)
@@ -212,8 +249,10 @@ namespace Forklift.Game
 
         Row MakeRow()
         {
+            if (_actions == null && Canvas != null)
+                _actions = Canvas.transform.Find("Actions");
             var go = new GameObject("Action");
-            go.transform.SetParent(_actions, false);
+            go.transform.SetParent(_actions != null ? _actions : transform, false);
             var image = go.AddComponent<Image>();
             image.color = new Color(0.1f, 0.11f, 0.12f, 0.92f);
             var button = go.AddComponent<Button>();

@@ -4,7 +4,6 @@ using Forklift.Game;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace Forklift.Tests
 {
@@ -73,10 +72,17 @@ namespace Forklift.Tests
             Assert.AreEqual(RepairSession.Bad, view.Session.ConditionOf("mast_hose"));
 
             view.Session.Tools.Reset();
-            view.Select("service_cover", "");
-            string blocked = ButtonText(view, "Remove");
-            Assert.IsTrue(blocked.Contains("Requires:"), blocked);
-            Assert.IsTrue(blocked.StartsWith("Remove"), blocked);
+            // mast_hose drains hydraulic oil, which requires drain_pan. Reset leaves only hand_tools.
+            view.Select("mast_hose", "");
+            PreviewResult drainGate = view.Session.Preview("drain", "hydraulic");
+            PreviewResult removeCover = view.Session.Preview("remove", "service_cover");
+            string blocked = view.Ui.ActionText("Drain fluid");
+            string labels = view.Ui.ActionTexts()
+                + " | drain=" + (drainGate.Requires ?? "")
+                + " | cover-remove=" + (removeCover.Requires ?? "");
+            Assert.IsFalse(drainGate.Enabled, labels);
+            Assert.IsTrue(blocked.Contains("Requires:"), labels);
+            Assert.IsTrue(blocked.StartsWith("Drain fluid"), labels);
             view.Session.Tools.AddTool("ratchet");
             view.Session.Tools.AddTool("torque_wrench");
             view.Session.Tools.AddTool("drain_pan");
@@ -107,7 +113,7 @@ namespace Forklift.Tests
             StepResult spot = view.ConfirmInspect();
             Assert.IsTrue(spot.Fault, spot.Reason);
             Assert.IsTrue(view.Session.Picks.Contains("mast_hose"));
-            Assert.IsTrue(Readout(view).Contains("Fault confirmed"), Readout(view));
+            Assert.IsTrue(view.Ui.ReadoutText.Contains("Fault confirmed"), view.Ui.ReadoutText);
             view.EndInspect();
 
             view.Select("mast_hose", "");
@@ -151,29 +157,6 @@ namespace Forklift.Tests
             Assert.AreEqual("invoice", jobs.Flow.Phase);
             Assert.IsNotNull(jobs.Flow.LastInvoice);
             yield return null;
-        }
-
-        static string Readout(RepairController view)
-        {
-            Text[] texts = view.Ui.GetComponentsInChildren<Text>(true);
-            for (int i = 0; i < texts.Length; i++)
-            {
-                if (texts[i].name == "InspectReadout")
-                    return texts[i].text ?? "";
-            }
-            return "";
-        }
-
-        static string ButtonText(RepairController view, string starts)
-        {
-            Text[] texts = view.Ui.GetComponentsInChildren<Text>(true);
-            for (int i = 0; i < texts.Length; i++)
-            {
-                string text = texts[i].text ?? "";
-                if (text.StartsWith(starts))
-                    return text;
-            }
-            return "";
         }
     }
 }
