@@ -180,9 +180,7 @@ namespace Forklift.Game
             if (hidePrompt && Hud.Instance != null)
                 Hud.Instance.HidePromptForShot();
             Canvas.ForceUpdateCanvases();
-            cam.Render();
-            cam.Render();
-            CompositeCabHud(rt);
+            RenderShot(cam);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
@@ -328,41 +326,47 @@ namespace Forklift.Game
             Capture(dir, "m7_mirrors", cab, cabLook, 62f, true, true);
         }
 
-        static void CompositeCabHud(RenderTexture rt)
+        static void RenderShot(Camera cam)
         {
-            var canvases = new System.Collections.Generic.List<Canvas>();
+            var canvases = new List<Canvas>();
             if (DashboardUi.Overlay != null && DashboardUi.Overlay.gameObject.activeInHierarchy)
                 canvases.Add(DashboardUi.Overlay);
             if (MirrorRig.Overlay != null && MirrorRig.Overlay.gameObject.activeInHierarchy)
                 canvases.Add(MirrorRig.Overlay);
-            if (canvases.Count == 0 || rt == null)
-                return;
-            var go = new GameObject("CabHudCapture");
-            var cam = go.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.Depth;
-            cam.cullingMask = 1 << UiLayer();
-            cam.nearClipPlane = 0.01f;
-            cam.farClipPlane = 20f;
-            cam.fieldOfView = 60f;
-            cam.targetTexture = rt;
-            cam.allowMSAA = false;
-            var extra = go.AddComponent<UniversalAdditionalCameraData>();
-            extra.renderPostProcessing = false;
-            extra.renderShadows = false;
-            extra.antialiasing = AntialiasingMode.None;
-            try
+            Camera hud = null;
+            if (canvases.Count > 0)
             {
+                var go = new GameObject("CabHudCapture");
+                go.transform.SetParent(cam.transform, false);
+                hud = go.AddComponent<Camera>();
+                hud.cullingMask = 1 << UiLayer();
+                hud.nearClipPlane = 0.01f;
+                hud.farClipPlane = 20f;
+                var hudData = hud.GetUniversalAdditionalCameraData();
+                hudData.renderType = CameraRenderType.Overlay;
+                hudData.renderPostProcessing = false;
+                hudData.renderShadows = false;
                 for (int i = 0; i < canvases.Count; i++)
                 {
                     canvases[i].renderMode = RenderMode.ScreenSpaceCamera;
-                    canvases[i].worldCamera = cam;
+                    canvases[i].worldCamera = hud;
                     canvases[i].planeDistance = 0.05f;
                 }
                 Canvas.ForceUpdateCanvases();
+                cam.GetUniversalAdditionalCameraData().cameraStack.Add(hud);
+            }
+            try
+            {
+                cam.Render();
                 cam.Render();
             }
             finally
             {
+                if (hud != null)
+                {
+                    cam.GetUniversalAdditionalCameraData().cameraStack.Remove(hud);
+                    Object.DestroyImmediate(hud.gameObject);
+                }
                 for (int i = 0; i < canvases.Count; i++)
                 {
                     if (canvases[i] == null)
@@ -371,8 +375,6 @@ namespace Forklift.Game
                     canvases[i].worldCamera = null;
                     canvases[i].sortingOrder = 20;
                 }
-                cam.targetTexture = null;
-                Object.DestroyImmediate(go);
             }
         }
 
@@ -519,9 +521,7 @@ namespace Forklift.Game
             if (Hud.Instance != null)
                 Hud.Instance.HidePromptForShot();
             Canvas.ForceUpdateCanvases();
-            cam.Render();
-            cam.Render();
-            CompositeCabHud(rt);
+            RenderShot(cam);
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
