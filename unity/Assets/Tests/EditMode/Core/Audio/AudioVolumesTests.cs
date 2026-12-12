@@ -3,12 +3,12 @@ using NUnit.Framework;
 
 namespace Forklift.Tests
 {
-    public class AudioSettingsTests
+    public class AudioVolumesTests
     {
         [Test]
         public void DefaultsMatchTheGodotBuses()
         {
-            var settings = new AudioSettings();
+            var settings = new AudioVolumes();
             Assert.AreEqual(1f, settings.Master, 0.0001f);
             Assert.AreEqual(1f, settings.Music, 0.0001f);
             Assert.AreEqual(1f, settings.Sfx, 0.0001f);
@@ -19,7 +19,7 @@ namespace Forklift.Tests
         [Test]
         public void VolumesClampBelowZeroAndAboveOne()
         {
-            var settings = new AudioSettings();
+            var settings = new AudioVolumes();
             settings.Master = -0.4f;
             settings.Music = 1.7f;
             settings.Sfx = 4f;
@@ -31,7 +31,7 @@ namespace Forklift.Tests
             Assert.AreEqual(0f, settings.Ambience, 0.0001f);
             Assert.AreEqual(1f, settings.Ui, 0.0001f);
 
-            var fromJson = AudioSettings.FromJson("{\"master\":2,\"sfx\":-0.5}");
+            var fromJson = AudioVolumes.FromJson("{\"master\":2,\"sfx\":-0.5}");
             Assert.AreEqual(1f, fromJson.Master, 0.0001f);
             Assert.AreEqual(0f, fromJson.Sfx, 0.0001f);
             Assert.AreEqual(0.65f, fromJson.Ambience, 0.0001f);
@@ -40,7 +40,7 @@ namespace Forklift.Tests
         [Test]
         public void EffectiveGainIsMasterTimesTheBus()
         {
-            var settings = new AudioSettings();
+            var settings = new AudioVolumes();
             Assert.AreEqual(1f, settings.EffectiveGain(AudioBus.Master), 0.0001f);
             Assert.AreEqual(0.65f, settings.EffectiveGain(AudioBus.Ambience), 0.0001f);
             Assert.AreEqual(0.85f, settings.EffectiveGain(AudioBus.Ui), 0.0001f);
@@ -59,7 +59,7 @@ namespace Forklift.Tests
         [Test]
         public void JsonRoundTripKeepsEveryBus()
         {
-            var settings = new AudioSettings();
+            var settings = new AudioVolumes();
             settings.Master = 0.4f;
             settings.Music = 0.8f;
             settings.Sfx = 0.25f;
@@ -68,7 +68,7 @@ namespace Forklift.Tests
             string json = settings.ToJson();
             StringAssert.Contains("\"master\":", json);
             StringAssert.Contains("\"ambience\":", json);
-            AudioSettings again = AudioSettings.FromJson(json);
+            AudioVolumes again = AudioVolumes.FromJson(json);
             Assert.AreEqual(0.4f, again.Master, 0.0001f);
             Assert.AreEqual(0.8f, again.Music, 0.0001f);
             Assert.AreEqual(0.25f, again.Sfx, 0.0001f);
@@ -80,14 +80,14 @@ namespace Forklift.Tests
         [Test]
         public void PartialJsonKeepsDefaultsForMissingKeys()
         {
-            AudioSettings settings = AudioSettings.FromJson("{\"sfx\":0.2}");
+            AudioVolumes settings = AudioVolumes.FromJson("{\"sfx\":0.2}");
             Assert.AreEqual(0.2f, settings.Sfx, 0.0001f);
             Assert.AreEqual(1f, settings.Master, 0.0001f);
             Assert.AreEqual(1f, settings.Music, 0.0001f);
             Assert.AreEqual(0.65f, settings.Ambience, 0.0001f);
             Assert.AreEqual(0.85f, settings.Ui, 0.0001f);
 
-            AudioSettings empty = AudioSettings.FromJson("{}");
+            AudioVolumes empty = AudioVolumes.FromJson("{}");
             Assert.AreEqual(1f, empty.Master, 0.0001f);
             Assert.AreEqual(0.65f, empty.Ambience, 0.0001f);
             Assert.AreEqual(0.85f, empty.Ui, 0.0001f);
@@ -96,17 +96,17 @@ namespace Forklift.Tests
         [Test]
         public void NullEmptyAndCorruptJsonFallBackToDefaults()
         {
-            ExpectDefaults(AudioSettings.FromJson(null));
-            ExpectDefaults(AudioSettings.FromJson(""));
-            ExpectDefaults(AudioSettings.FromJson("   "));
-            ExpectDefaults(AudioSettings.FromJson("null"));
-            ExpectDefaults(AudioSettings.FromJson("{"));
-            ExpectDefaults(AudioSettings.FromJson("[]"));
-            ExpectDefaults(AudioSettings.FromJson("{\"master\":\"loud\"}"));
-            ExpectDefaults(AudioSettings.FromJson("not json"));
+            ExpectDefaults(AudioVolumes.FromJson(null));
+            ExpectDefaults(AudioVolumes.FromJson(""));
+            ExpectDefaults(AudioVolumes.FromJson("   "));
+            ExpectDefaults(AudioVolumes.FromJson("null"));
+            ExpectDefaults(AudioVolumes.FromJson("{"));
+            ExpectDefaults(AudioVolumes.FromJson("[]"));
+            ExpectDefaults(AudioVolumes.FromJson("{\"master\":\"loud\"}"));
+            ExpectDefaults(AudioVolumes.FromJson("not json"));
         }
 
-        static void ExpectDefaults(AudioSettings settings)
+        static void ExpectDefaults(AudioVolumes settings)
         {
             Assert.AreEqual(1f, settings.Master, 0.0001f);
             Assert.AreEqual(1f, settings.Music, 0.0001f);

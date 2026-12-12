@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 namespace Forklift.Core
 {
     /// Linear 0..1 volumes for audio.json. Defaults match the Godot audio.cfg.
-    public sealed class AudioSettings
+    public sealed class AudioVolumes
     {
         public const float DefaultMaster = 1f;
         public const float DefaultMusic = 1f;
@@ -66,21 +66,21 @@ namespace Forklift.Core
             return JsonConvert.SerializeObject(this);
         }
 
-        public static AudioSettings FromJson(string json)
+        public static AudioVolumes FromJson(string json)
         {
             if (string.IsNullOrWhiteSpace(json))
-                return new AudioSettings();
+                return new AudioVolumes();
             try
             {
-                AudioSettings loaded = JsonConvert.DeserializeObject<AudioSettings>(json);
+                AudioVolumes loaded = JsonConvert.DeserializeObject<AudioVolumes>(json);
                 if (loaded == null)
-                    return new AudioSettings();
+                    return new AudioVolumes();
                 loaded.ClampStored();
                 return loaded;
             }
             catch (Exception)
             {
-                return new AudioSettings();
+                return new AudioVolumes();
             }
         }
 

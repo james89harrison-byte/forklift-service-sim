@@ -14,7 +14,7 @@ namespace Forklift.Game
         /// Set before AddComponent so tests write audio.json somewhere disposable.
         public static string SettingsPathOverride;
 
-        public AudioSettings Settings { get; private set; }
+        public AudioVolumes Settings { get; private set; }
 
         public bool IsPlaybackEnabled
         {
@@ -76,7 +76,7 @@ namespace Forklift.Game
         public void ApplyVolumes()
         {
             if (Settings == null)
-                Settings = new AudioSettings();
+                Settings = new AudioVolumes();
             Prune();
             for (int i = 0; i < _voices.Count; i++)
             {
@@ -91,29 +91,29 @@ namespace Forklift.Game
         {
             if (string.IsNullOrEmpty(_path))
             {
-                Settings = new AudioSettings();
+                Settings = new AudioVolumes();
                 return;
             }
             if (!File.Exists(_path))
             {
-                Settings = new AudioSettings();
+                Settings = new AudioVolumes();
                 SaveSettings();
                 return;
             }
             try
             {
-                Settings = AudioSettings.FromJson(File.ReadAllText(_path));
+                Settings = AudioVolumes.FromJson(File.ReadAllText(_path));
             }
             catch (Exception)
             {
-                Settings = new AudioSettings();
+                Settings = new AudioVolumes();
             }
         }
 
         public void SaveSettings()
         {
             if (Settings == null)
-                Settings = new AudioSettings();
+                Settings = new AudioVolumes();
             if (string.IsNullOrEmpty(_path))
                 return;
             string dir = Path.GetDirectoryName(_path);

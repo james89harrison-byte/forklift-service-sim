@@ -96,7 +96,7 @@ CC0 clips in `unity/Assets/Resources/Audio/`. Shipped clips are mono Vorbis, tri
 - Author: Kenney
 - URL: https://kenney.nl/assets/rpg-audio
 - License: CC0
-- `metalLatch.ogg` used as `unity/Assets/Resources/Audio/latch.ogg` (outrigger lock)
+- `metalLatch.ogg` used as `unity/Assets/Resources/Audio/latch.ogg` (starter solenoid click)
 - `handleCoins.ogg` mixed into `unity/Assets/Resources/Audio/ui_cash.ogg` (the cash-register coins, with the bell above)
 
 ### Car Sound Effects Pack (Low Quality)

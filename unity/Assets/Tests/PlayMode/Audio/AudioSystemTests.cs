@@ -89,7 +89,7 @@ namespace Forklift.Tests
             if (Application.isBatchMode)
                 Assert.IsFalse(director.IsPlaybackEnabled);
             Assert.IsTrue(File.Exists(path));
-            AudioSettings written = AudioSettings.FromJson(File.ReadAllText(path));
+            AudioVolumes written = AudioVolumes.FromJson(File.ReadAllText(path));
             Assert.AreEqual(0.65f, written.Ambience, 0.0001f);
 
             director.Settings.Master = 0.5f;
@@ -102,7 +102,7 @@ namespace Forklift.Tests
             Assert.AreEqual(0.65f, director.Settings.Ambience, 0.0001f);
             Assert.AreEqual(0.125f, director.Settings.EffectiveGain(AudioBus.Sfx), 0.0001f);
 
-            AudioSettings again = AudioSettings.FromJson(File.ReadAllText(path));
+            AudioVolumes again = AudioVolumes.FromJson(File.ReadAllText(path));
             Assert.AreEqual(0.5f, again.Master, 0.0001f);
             Assert.AreEqual(0.25f, again.Sfx, 0.0001f);
             Assert.AreEqual(path, director.SettingsPath);
