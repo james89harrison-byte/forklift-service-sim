@@ -4,10 +4,15 @@ using UnityEngine.UI;
 
 namespace Forklift.Game
 {
-    /// The south yard: job desk, cot, SITE pad, and the greybox forklift. Primitives only.
+    /// The south yard: job desk, cot, SITE pad, and the customer forklift.
     public sealed class JobWorld : MonoBehaviour
     {
         public const float GroundY = 0.104f;
+        public const float PadX0 = 2f;
+        public const float PadX1 = 18f;
+        public const float PadZ0 = -37f;
+        public const float PadZ1 = -23f;
+        public const float PadTop = 0.134f;
 
         public Transform TerminalSpot;
         public Transform CotPoint;
@@ -89,7 +94,8 @@ namespace Forklift.Game
             ToolPoint = Mark("ToolCounter", new Vector3(-6.2f, GroundY + 0.55f, -16.6f), new Vector3(1.8f, 1.1f, 0.7f), new Color(0.72f, 0.42f, 0.18f), typeof(ToolCounter));
             PartsPoint = Mark("PartsCounter", new Vector3(-17.6f, GroundY + 0.55f, -15.4f), new Vector3(1.8f, 1.1f, 0.7f), new Color(0.35f, 0.40f, 0.48f), typeof(PartsCounter));
 
-            var pad = Box("SITE", new Vector3(10f, GroundY + 0.015f, -30f), new Vector3(16f, 0.03f, 14f), new Color(0.52f, 0.54f, 0.58f));
+            var pad = Box("SITE", new Vector3(10f, GroundY + 0.015f, -30f), new Vector3(16f, 0.03f, 14f), new Color(0.62f, 0.60f, 0.56f));
+            ConcretePad(pad);
             SiteSign(new Vector3(10f, GroundY, -23.15f));
             ForkliftPoint = Forklift(new Vector3(10f, GroundY, -30f), false);
             Marker = GoldMarker(ForkliftPoint);
@@ -97,21 +103,62 @@ namespace Forklift.Game
                 Bin = Parts(truck);
         }
 
+        void ConcretePad(GameObject pad)
+        {
+            Material concrete = ArtLoader.Surface("concrete_floor_02");
+            if (concrete == null || pad == null)
+                return;
+            Renderer boxRend = pad.GetComponent<Renderer>();
+            if (boxRend != null)
+                boxRend.enabled = false;
+            var surf = new GameObject("PadSurface");
+            surf.transform.SetParent(transform, false);
+            Mesh mesh = WorldDressing.GroundQuad(PadX0, PadX1, PadZ0, PadZ1, PadTop + 0.004f, ArtLoader.ConcreteTileM);
+            surf.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var rend = surf.AddComponent<MeshRenderer>();
+            rend.sharedMaterial = concrete;
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rend.receiveShadows = true;
+            SetWorldLayer(surf);
+        }
+
         Transform Forklift(Vector3 feet, bool trigger)
         {
-            var body = Box("SiteForklift", feet + new Vector3(0f, 0.95f, 0f), new Vector3(1.15f, 1.9f, 2.35f), new Color(0.95f, 0.45f, 0.08f));
-            GameObject mast = Box("Mast", feet + new Vector3(0f, 1.35f, 1.05f), new Vector3(0.9f, 2.2f, 0.16f), new Color(0.22f, 0.23f, 0.25f));
+            var body = new GameObject("SiteForklift");
+            body.transform.SetParent(transform, true);
+            body.transform.position = feet + new Vector3(0f, 0.95f, 0f);
+            var col = body.AddComponent<BoxCollider>();
+            col.size = new Vector3(1.15f, 1.9f, 2.35f);
+            col.isTrigger = trigger;
             Site = body.AddComponent<SiteForklift>();
-            if (trigger)
+            SetWorldLayer(body);
+            float seated;
+            GameObject model = ArtLoader.Spawn("forklift_worn", "Model", feet, ArtLoader.WornForkYaw, ArtLoader.Fit.Forklift, out seated);
+            if (model != null && seated > 0.2f)
+                model.transform.SetParent(body.transform, true);
+            else
             {
-                Collider[] cols = body.GetComponents<Collider>();
-                for (int i = 0; i < cols.Length; i++)
-                    cols[i].isTrigger = true;
-                Collider mastCol = mast.GetComponent<Collider>();
-                if (mastCol != null)
-                    mastCol.isTrigger = true;
+                if (model != null)
+                    Object.Destroy(model);
+                FallbackForklift(body.transform, feet);
             }
             return body.transform;
+        }
+
+        void FallbackForklift(Transform body, Vector3 feet)
+        {
+            GameObject hull = Box("Hull", feet + new Vector3(0f, 0.72f, -0.05f), new Vector3(1.15f, 1.2f, 2.15f), new Color(0.32f, 0.33f, 0.31f));
+            GameObject mast = Box("Mast", feet + new Vector3(0f, 1.25f, 0.95f), new Vector3(0.9f, 2.05f, 0.14f), new Color(0.18f, 0.19f, 0.2f));
+            ParentVisual(body, hull);
+            ParentVisual(body, mast);
+        }
+
+        static void ParentVisual(Transform body, GameObject go)
+        {
+            Collider col = go.GetComponent<Collider>();
+            if (col != null)
+                Object.Destroy(col);
+            go.transform.SetParent(body, true);
         }
 
         Transform GoldMarker(Transform forklift)

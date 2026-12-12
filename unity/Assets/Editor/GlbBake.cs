@@ -97,15 +97,51 @@ namespace Forklift.EditorTools
         public static void BakeAll()
         {
             AssetDatabase.Refresh();
-            var files = new List<string>(Directory.GetFiles("Assets/Art/Source", "*.glb", SearchOption.AllDirectories));
-            files.AddRange(Directory.GetFiles("Assets/Art/Source", "*.gltf", SearchOption.AllDirectories));
-            foreach (var p in files)
+            Directory.CreateDirectory("Assets/Resources/Baked");
+            foreach (string raw in SourceModels())
+                BakeOne(raw, true);
+        }
+
+        /// Bakes only sources that do not yet have a prefab. Verify calls this so a new yard model
+        /// is compressed on a machine that already baked the street.
+        public static void BakeMissing()
+        {
+            AssetDatabase.Refresh();
+            Directory.CreateDirectory("Assets/Resources/Baked");
+            foreach (string raw in SourceModels())
+                BakeOne(raw, false);
+        }
+
+        public static bool MissingAny()
+        {
+            foreach (string raw in SourceModels())
             {
-                var path = p.Replace('\\', '/');
-                int size = path.Contains("/Vehicles/") ? 2048 : 1024;
-                Bake(path, "Assets/Resources/Baked", size);
-                Debug.Log("GLBBAKE done " + path + " @" + size);
+                string name = Path.GetFileNameWithoutExtension(raw);
+                if (!File.Exists("Assets/Resources/Baked/" + name + ".prefab"))
+                    return true;
             }
+            return false;
+        }
+
+        static void BakeOne(string raw, bool force)
+        {
+            string path = raw.Replace('\\', '/');
+            string name = Path.GetFileNameWithoutExtension(path);
+            if (!force && File.Exists("Assets/Resources/Baked/" + name + ".prefab"))
+                return;
+            int size = path.IndexOf("/Vehicles/") >= 0 ? 2048 : 1024;
+            Bake(path, "Assets/Resources/Baked", size);
+            Debug.Log("GLBBAKE done " + path + " @" + size);
+        }
+
+        static List<string> SourceModels()
+        {
+            var files = new List<string>();
+            if (!Directory.Exists("Assets/Art/Source"))
+                return files;
+            files.AddRange(Directory.GetFiles("Assets/Art/Source", "*.glb", SearchOption.AllDirectories));
+            files.AddRange(Directory.GetFiles("Assets/Art/Source", "*.gltf", SearchOption.AllDirectories));
+            return files;
         }
     }
 }

@@ -69,6 +69,31 @@ The sign pole uses Wood Table Worn (Dimitrios Savva, Rico Cilliers, https://poly
 | `wall_diff.jpg`, `wall_nor.jpg`, `wall_rough.jpg` | Corrugated Iron | Dimitrios Savva (photography), Jenelle van Heerden (processing) | https://polyhaven.com/a/corrugated_iron |
 | `rust_diff.jpg`, `rust_nor.jpg`, `rust_rough.jpg` | Rusty Metal | Rob Tuytel | https://polyhaven.com/a/rusty_metal |
 
+## Customer yard
+
+`unity/Assets/Art/Source/Yard/` holds the SITE forklifts, shipping containers, and pallets, plus the Poly Haven maps tiled on the pad and apron. The glb files are the optimized copies already credited in the Godot asset drop: binary glTF, textures at 1024 px or smaller (512 px on the pallet). Meshes are unchanged. The game scales and seats them at runtime. `yard_surfaces.gltf` only references the texture sets so the baker can compress them the same way as the street props.
+
+License for the models: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| File | Title | Author | Source |
+|---|---|---|---|
+| `unity/Assets/Art/Source/Yard/forklift_lpg.glb` | Forklift Truck | louis-muir (louir-muir) | https://sketchfab.com/3d-models/forklift-truck-060f3f8bc7de4e6ca2f348d414702e9d |
+| `unity/Assets/Art/Source/Yard/forklift_worn.glb` | Forklift | Arsen Ismailov (fdgasd7) | https://sketchfab.com/3d-models/forklift-bdb03db7036e436286f4e2fd34c02a89 |
+| `unity/Assets/Art/Source/Yard/container_classic.glb` | Classic Shipping Container (Free/Gameready) | Sebastian Webster (Sebastian.Hamish.Webster) | https://sketchfab.com/3d-models/classic-shipping-container-freegameready-772f4be391a245f699c54e6cf157c58d |
+| `unity/Assets/Art/Source/Yard/container_rusted.glb` | Freight shipping container - Rusted | Sousinho (sousinho) | https://sketchfab.com/3d-models/freight-shipping-container-rusted-2b787d1a02174d0bbca9eac34eb3a486 |
+| `unity/Assets/Art/Source/Yard/pallet.glb` | Wooden Pallet Low-poly | MaX3Dd (MaX3Dd) | https://sketchfab.com/3d-models/wooden-pallet-low-poly-2f1abd705d4f4118b4c8d0b275441505 |
+
+Poly Haven maps in `unity/Assets/Art/Source/Yard/textures/`. 1024 px. License: [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Author: Poly Haven.
+
+| Folder prefix | Name | Use | Source |
+|---|---|---|---|
+| `concrete_floor_02` | Concrete Floor 02 | SITE pad and wheel stops | https://polyhaven.com/a/concrete_floor_02 |
+| `gravel_road` | Gravel Road | Yard apron | https://polyhaven.com/a/gravel_road |
+| `dirt_floor` | Dirt Floor | Apron edge toward the sidewalk | https://polyhaven.com/a/dirt_floor |
+| `brown_mud_dry` | Brown Mud Dry | Tire tracks and pad stains | https://polyhaven.com/a/brown_mud_dry |
+| `grass_ground` | Grass Ground | Distant ground cover | https://polyhaven.com/a/grass_ground |
+| `worn_corrugated_iron` | Worn Corrugated Iron | One solid bay in the lot fence | https://polyhaven.com/a/worn_corrugated_iron |
+
 ## Audio
 
 CC0 clips in `unity/Assets/Resources/Audio/`. Shipped clips are mono Vorbis, trimmed for size. Engine and ambience loops were crossfaded so they repeat cleanly. The license of the source still covers those edits. This port leaves out the crane-only clips `hydraulic.ogg`, `winch.ogg`, and `hook_clank.ogg`. `latch.ogg` is the starter click when the solenoid does not spin.

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Forklift.Game
 {
-    /// Greybox stand-in. A real forklift model is a later art task.
+    /// Customer forklift on the SITE pad. The collider stays on this object; the mesh is a child.
     public sealed class SiteForklift : MonoBehaviour
     {
         public string JobId = "";
