@@ -89,7 +89,22 @@ namespace Forklift.EditorTools
             return t;
         }
 
-        static string Safe(string s) { foreach (var c in Path.GetInvalidFileNameChars()) s = s.Replace(c, '_'); return s; }
+        // Asset paths only. Linux Path.GetInvalidFileNameChars() omits ':', which Unity still rejects
+        // (forkA:initialShadingGroup1 on forklift_lpg). Object names stay the glTF names.
+        static string Safe(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+                return "_";
+            var chars = s.ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                char c = chars[i];
+                if (char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.')
+                    continue;
+                chars[i] = '_';
+            }
+            return new string(chars);
+        }
 
         /// Batch entry: bakes every .glb under Assets/Art/Source into Assets/Resources/Baked (git-ignored, rebuilt per machine).
         /// Vehicles 2048, everything else 1024.
