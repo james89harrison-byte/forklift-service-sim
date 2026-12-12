@@ -23,6 +23,7 @@ namespace Forklift.Tests
             _truckGo = VehicleController.BuildRig(null);
             _truckGo.transform.position = new Vector3(0f, 0.6f, 0f);
             _truck = _truckGo.GetComponent<VehicleController>();
+            _truck.Owned = true;
         }
 
         [TearDown]

@@ -39,6 +39,7 @@ namespace Forklift.Game
             SetWorld(city);
             HideBlocks(city);
             AddRoadColliders(city);
+            CullSignBack(city);
 
             var brick = FindMat(city, "brick");
             var concrete = FindMat(city, "panel");
@@ -129,6 +130,23 @@ namespace Forklift.Game
                 {
                     if (renderers[i].name == names[n])
                         renderers[i].gameObject.SetActive(false);
+                }
+            }
+        }
+
+        static void CullSignBack(GameObject city)
+        {
+            Renderer[] renderers = city.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material[] mats = renderers[i].materials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    if (mats[m] == null || mats[m].name.IndexOf("cedar_ave", System.StringComparison.OrdinalIgnoreCase) < 0)
+                        continue;
+                    // BOX-CHECK: URP Lit _Cull 2 drops back faces so the mirrored back of the sign is not drawn.
+                    if (mats[m].HasProperty("_Cull"))
+                        mats[m].SetFloat("_Cull", 2f);
                 }
             }
         }

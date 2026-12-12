@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Forklift.Game
 {
-    /// Center-screen ray. F enters the Lightbody when the prompt says so.
+    /// Center-screen ray. E buys or uses a job target. F enters an owned truck.
     public sealed class InteractProbe : MonoBehaviour
     {
         public string Prompt = "";
@@ -24,24 +24,63 @@ namespace Forklift.Game
             Target = null;
             if (_player == null || _player.Boarded || _cam == null)
                 return;
+            JobController jobs = JobController.Instance;
+            if (jobs != null && (jobs.PanelIsOpen || jobs.ConsumedInteract))
+                return;
             int playerLayer = LayerMask.NameToLayer("Player");
             int mask = playerLayer < 0 ? Physics.DefaultRaycastLayers : ~(1 << playerLayer);
             RaycastHit hit;
             bool looking = Physics.Raycast(_cam.transform.position, _cam.transform.forward, out hit, 4f, mask, QueryTriggerInteraction.Ignore);
-            VehicleController truck = null;
-            if (looking)
-                truck = hit.collider.GetComponentInParent<VehicleController>();
-            if (truck == null)
+            if (!looking)
                 return;
-            Target = truck;
-            bool near = truck.NearDoor(_player.transform.position);
-            Prompt = InteractRules.TruckPrompt(VehicleController.DisplayName, true, near, truck.Owned);
-            if (!GameInput.Pressed(GameInput.Action.EnterExit) || !near || !truck.Owned)
+            VehicleController truck = hit.collider.GetComponentInParent<VehicleController>();
+            if (truck != null)
+            {
+                Target = truck;
+                bool near = truck.NearDoor(_player.transform.position);
+                int cash = jobs != null && jobs.Wallet != null ? jobs.Wallet.Cash : 0;
+                Prompt = InteractRules.TruckPrompt(VehicleController.DisplayName, true, near, truck.Owned, Economy.PickupPrice, cash);
+                if (GameInput.Pressed(GameInput.Action.Interact) && near && !truck.Owned && jobs != null)
+                    jobs.TryBuyTruck(truck);
+                if (!GameInput.Pressed(GameInput.Action.EnterExit) || !near || !truck.Owned)
+                    return;
+                string action = truck.Rules.Decide(false, 0f, false, "");
+                truck.Rules.Commit(action);
+                if (action == "enter")
+                    truck.Enter(_player);
                 return;
-            string action = truck.Rules.Decide(false, 0f, false, "");
-            truck.Rules.Commit(action);
-            if (action == "enter")
-                truck.Enter(_player);
+            }
+            if (jobs == null || jobs.Flow == null)
+                return;
+            if (hit.collider.GetComponentInParent<JobTerminal>() != null)
+            {
+                Prompt = jobs.Flow.HintFor(false, jobs.NearTerminal());
+                if (Prompt.Length == 0)
+                    Prompt = "E: Job board";
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    jobs.InteractTerminal();
+                return;
+            }
+            if (hit.collider.GetComponentInParent<SiteForklift>() != null)
+            {
+                Prompt = jobs.Flow.HintFor(jobs.NearForklift(), false);
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    jobs.InteractForklift();
+                return;
+            }
+            if (hit.collider.GetComponentInParent<SleepCot>() != null)
+            {
+                Prompt = "E: Sleep until morning";
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    jobs.InteractCot();
+                return;
+            }
+            if (hit.collider.GetComponentInParent<PartsBin>() != null)
+            {
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    jobs.InteractBin();
+                Prompt = jobs.Flow.HintFor(false, false);
+            }
         }
     }
 }

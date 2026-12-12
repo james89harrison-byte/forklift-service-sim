@@ -2,10 +2,11 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 namespace Forklift.Game
 {
-    /// Five fixed cameras, written after the street has settled.
+    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four.
     public sealed class ShotRunner : MonoBehaviour
     {
         IEnumerator Start()
@@ -23,11 +24,11 @@ namespace Forklift.Game
             for (int i = 0; i < 150; i++)
                 yield return new WaitForFixedUpdate();
             yield return null;
+            string dir = OutputDir();
+            Directory.CreateDirectory(dir);
+            VehicleController truck = FindFirstObjectByType<VehicleController>();
             try
             {
-                string dir = OutputDir();
-                Directory.CreateDirectory(dir);
-                var truck = FindFirstObjectByType<VehicleController>();
                 Vector3 widePos = new Vector3(7f, 3.6f, -16f);
                 Vector3 wideLook = new Vector3(0f, 1.1f, -3.35f);
                 Vector3 heroPos = new Vector3(-6.2f, 1.35f, -6.4f);
@@ -36,29 +37,48 @@ namespace Forklift.Game
                 {
                     widePos = truck.transform.TransformPoint(new Vector3(-7f, 3.8f, -12f));
                     wideLook = truck.transform.TransformPoint(new Vector3(0f, 0.9f, 0.5f));
-                    heroPos = truck.transform.TransformPoint(new Vector3(-3.4f, 1.3f, 5.6f));
-                    heroLook = truck.transform.TransformPoint(new Vector3(-0.3f, 0.85f, 1.6f));
+                    heroPos = truck.transform.TransformPoint(new Vector3(3.4f, 1.3f, 5.6f));
+                    heroLook = truck.transform.TransformPoint(new Vector3(0.3f, 0.85f, 1.6f));
                 }
-                Capture(dir, "m1_1_street_wide", widePos, wideLook, 40f);
-                Capture(dir, "m1_2_truck_closeup", heroPos, heroLook, 28f);
-                Capture(dir, "m1_3_on_foot", new Vector3(6.2f, 1.55f, -7.2f), new Vector3(0.8f, 0.9f, -3.35f), 34f);
+                Capture(dir, "m1_1_street_wide", widePos, wideLook, 40f, false, false);
+                Capture(dir, "m1_2_truck_closeup", heroPos, heroLook, 28f, false, false);
+                Capture(dir, "m1_3_on_foot", new Vector3(6.2f, 1.55f, -7.2f), new Vector3(0.8f, 0.9f, -3.35f), 34f, false, false);
                 if (truck != null)
                 {
                     Vector3 cab = truck.transform.TransformPoint(new Vector3(-0.35f, 1.35f, 0.2f));
                     Vector3 cabLook = truck.transform.TransformPoint(new Vector3(-0.35f, 1.2f, 4f));
-                    Capture(dir, "m1_4_cab", cab, cabLook, 70f);
+                    Capture(dir, "m1_4_cab", cab, cabLook, 70f, false, false);
                     Vector3 chase = truck.transform.TransformPoint(new Vector3(2.2f, 2.4f, -7.5f));
                     Vector3 chaseLook = truck.transform.position + Vector3.up * 0.9f;
-                    Capture(dir, "m1_5_chase", chase, chaseLook, 50f);
+                    Capture(dir, "m1_5_chase", chase, chaseLook, 50f, false, false);
                 }
-                Debug.Log("FORKLIFT_SHOTS_OK");
-                EditorBridge.ExitPlay(0);
             }
             catch (System.Exception ex)
             {
                 Debug.LogError("Forklift shots failed: " + ex);
                 EditorBridge.ExitPlay(2);
+                yield break;
             }
+            IEnumerator jobs = CaptureJobs(dir, truck);
+            while (true)
+            {
+                bool more;
+                try
+                {
+                    more = jobs.MoveNext();
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogError("Forklift shots failed: " + ex);
+                    EditorBridge.ExitPlay(2);
+                    yield break;
+                }
+                if (!more)
+                    break;
+                yield return jobs.Current;
+            }
+            Debug.Log("FORKLIFT_SHOTS_OK");
+            EditorBridge.ExitPlay(0);
         }
 
         static string OutputDir()
@@ -69,7 +89,59 @@ namespace Forklift.Game
             return Path.Combine(root, "shots");
         }
 
-        static void Capture(string dir, string name, Vector3 pos, Vector3 look, float fov)
+        IEnumerator CaptureJobs(string dir, VehicleController truck)
+        {
+            JobController jobs = FindFirstObjectByType<JobController>();
+            PlayerController player = FindFirstObjectByType<PlayerController>();
+            if (jobs == null || jobs.World == null || player == null || truck == null)
+                yield break;
+            jobs.OpenBoard();
+            yield return null;
+            Vector3 spot = jobs.World.TerminalSpot.position;
+            Capture(dir, "m2_1_job_board", spot + new Vector3(1.8f, 1.6f, 2.6f), spot + new Vector3(0f, 0.8f, -0.6f), 42f, true, true);
+            jobs.CloseCurrentPanel();
+            yield return null;
+
+            Vector3 feet = truck.DoorWorld + new Vector3(-1.2f, 0f, -1.3f);
+            feet.y = 0.11f;
+            player.PlaceFeet(feet);
+            Vector3 atDoor = truck.DoorWorld - player.transform.position;
+            atDoor.y = 0f;
+            if (atDoor.sqrMagnitude > 0.01f)
+                player.transform.rotation = Quaternion.LookRotation(atDoor.normalized, Vector3.up);
+            FirstPersonLook look = player.Eye.GetComponent<FirstPersonLook>();
+            if (look != null)
+            {
+                look.Pitch = 13f;
+                look.transform.localRotation = Quaternion.Euler(13f, 0f, 0f);
+            }
+            yield return null;
+            yield return null;
+            InteractProbe probe = player.GetComponent<InteractProbe>();
+            Debug.Log("M2_BUY_PROMPT=" + (probe == null ? "" : probe.Prompt) + " eye=" + player.Eye.transform.position);
+            Vector3 eye = player.Eye.transform.position;
+            Capture(dir, "m2_2_buy_prompt", eye, eye + player.Eye.transform.forward * 8f, 40f, true, false);
+
+            player.PlaceFeet(feet);
+            jobs.TryBuyTruck(truck);
+            jobs.Flow.DebugSeed(new string[] { "hose" });
+            jobs.AcceptOffer(0);
+            yield return null;
+            Vector3 pad = jobs.World.ForkliftPoint.position;
+            Capture(dir, "m2_3_site_yard", pad + new Vector3(-14f, 9f, 16f), pad + Vector3.up * 1.2f, 42f, true, true);
+
+            if (!truck.Owned)
+                truck.Owned = true;
+            player.PlaceFeet(new Vector3(pad.x + 1.6f, 0.11f, pad.z));
+            jobs.InteractForklift();
+            jobs.Flow.GuessFault("hose");
+            jobs.InteractForklift();
+            jobs.InteractForklift();
+            yield return null;
+            Capture(dir, "m2_4_invoice", pad + new Vector3(7f, 2.4f, 9f), pad + Vector3.up, 40f, true, true);
+        }
+
+        static void Capture(string dir, string name, Vector3 pos, Vector3 look, float fov, bool ui, bool hidePrompt)
         {
             var go = new GameObject(name);
             var cam = go.AddComponent<Camera>();
@@ -85,6 +157,11 @@ namespace Forklift.Game
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
+            if (ui)
+                BindUi(cam, true);
+            if (hidePrompt && Hud.Instance != null)
+                Hud.Instance.HidePromptForShot();
+            Canvas.ForceUpdateCanvases();
             cam.Render();
             cam.Render();
             var prev = RenderTexture.active;
@@ -96,8 +173,34 @@ namespace Forklift.Game
             cam.targetTexture = null;
             RenderTexture.active = prev;
             rt.Release();
+            if (ui)
+                BindUi(cam, false);
             Destroy(tex);
             Destroy(go);
+        }
+
+        static void BindUi(Camera cam, bool on)
+        {
+            if (Hud.Instance != null && Hud.Instance.Canvas != null)
+                UseCamera(Hud.Instance.Canvas, cam, on);
+            JobController jobs = JobController.Instance;
+            if (jobs != null && jobs.Panel != null && jobs.Panel.Canvas != null)
+                UseCamera(jobs.Panel.Canvas, cam, on);
+        }
+
+        static void UseCamera(Canvas canvas, Camera cam, bool on)
+        {
+            if (on)
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 1f;
+            }
+            else
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+            }
         }
     }
 }

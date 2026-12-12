@@ -31,6 +31,15 @@ namespace Forklift.Game
             Camera,
             Headlights,
             MouseClick,
+            Digit1,
+            Digit2,
+            Digit3,
+            Digit4,
+            Digit5,
+            Digit6,
+            Digit7,
+            Digit8,
+            Cancel,
         }
 
         public enum Axis
@@ -153,6 +162,24 @@ namespace Forklift.Game
                         return KeyCode.C;
                     case Action.Headlights:
                         return KeyCode.L;
+                    case Action.Digit1:
+                        return KeyCode.Alpha1;
+                    case Action.Digit2:
+                        return KeyCode.Alpha2;
+                    case Action.Digit3:
+                        return KeyCode.Alpha3;
+                    case Action.Digit4:
+                        return KeyCode.Alpha4;
+                    case Action.Digit5:
+                        return KeyCode.Alpha5;
+                    case Action.Digit6:
+                        return KeyCode.Alpha6;
+                    case Action.Digit7:
+                        return KeyCode.Alpha7;
+                    case Action.Digit8:
+                        return KeyCode.Alpha8;
+                    case Action.Cancel:
+                        return KeyCode.Escape;
                     default:
                         return KeyCode.None;
                 }

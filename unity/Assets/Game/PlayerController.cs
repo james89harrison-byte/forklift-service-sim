@@ -19,6 +19,7 @@ namespace Forklift.Game
         Vector3 _planar;
         float _vertical;
 
+        public bool MenuLocked;
         public bool Boarded { get { return _boarded; } }
         public Camera Eye { get { return _cam; } }
         public CharacterController Body { get { return _cc; } }
@@ -79,12 +80,23 @@ namespace Forklift.Game
 
         public void PlaceFeet(Vector3 feet)
         {
-            SetBoarded(false);
+            _boarded = false;
+            _planar = Vector3.zero;
+            _vertical = 0f;
+            if (_cam != null)
+                _cam.enabled = true;
+            if (_cc != null)
+                _cc.enabled = false;
             transform.position = feet;
+            Physics.SyncTransforms();
+            if (_cc != null)
+                _cc.enabled = true;
         }
 
         void Update()
         {
+            if (MenuLocked)
+                return;
             if (GameInput.Pressed(GameInput.Action.FreeMouse))
             {
                 bool locked = Cursor.lockState == CursorLockMode.Locked;

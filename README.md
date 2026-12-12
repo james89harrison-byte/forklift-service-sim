@@ -13,10 +13,18 @@ The playable build is the Unity project in `unity/`. The Godot project at the re
 3. The first open imports the art and bakes GPU textures. That takes a few minutes. The editor shows a progress bar (`Forklift > Bake Art` runs the same bake later).
 4. Open `Assets/Scenes/Main.unity` and press **Play**.
 
-You stand on the south sidewalk of a downtown street, looking toward a parked **Lightbody** utility truck.
+You stand on the south sidewalk of a downtown street, looking toward a parked **Lightbody** utility truck. You have **$6,000**. The clock says **8:00 AM**.
+
+## What you can do now
+
+- Walk to the desk in the open south yard and press **E**. The job board shows 1 to 3 calls. Press **1**, **2**, or **3** to accept one. A gold marker appears over the forklift on the SITE pad.
+- Walk to the Lightbody's driver door and press **E**. The prompt reads **[E] Buy Lightbody  $4,500**. Cash becomes **$1,500**. Then **F** gets in.
+- Drive to the SITE pad. Get out, look at the forklift, and press **E**. **1** to **4** run the checks. **5** to **8** name the fault. A wrong pick costs 10 minutes and 2 reputation.
+- Press **E** to swap the part, then **E** again for the test run. The invoice shows the quote. Cash goes up by the profit. **E** or **Esc** closes it.
+- At **6:00 PM** the day ends on its own. **E** at the cot by the desk also ends the day. You wake at 8:00 AM the next morning.
 
 - **WASD** walks, **Shift** runs, **Space** jumps, the mouse looks. **Esc** frees the mouse, and a click captures it again. **F3** toggles the FPS counter.
-- Walk to the driver door (the curb side). The prompt reads **[F] Get in Lightbody**. **F** gets in. The engine is off and the parking brake is on.
+- After you own the truck, the prompt at the driver door reads **[F] Get in Lightbody**. **F** gets in. The engine is off and the parking brake is on.
 - **I** starts the engine (it cranks, then runs). **Space** toggles the parking brake. **W** is throttle. **S** is the brake, not reverse. **A/D** steer.
 - **K** is neutral. **Page Down** selects reverse. **Page Up** selects drive. **M** toggles automatic and manual. **H** is the horn (no sound yet). **L** toggles the headlights. **C** cycles cab, hood, and chase. The mouse looks around in the cab and hood views.
 - **F** gets out from any of those cameras when the truck is slower than 2 m/s. Faster than that, the hint says **Slow down to get out**.
