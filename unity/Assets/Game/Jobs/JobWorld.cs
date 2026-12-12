@@ -1,5 +1,6 @@
 using Forklift.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Forklift.Game
 {
@@ -139,37 +140,46 @@ namespace Forklift.Game
             // Overview camera sits northwest of the pad. Face that way, and letter the back too.
             Quaternion face = Quaternion.LookRotation(new Vector3(-14f, 0f, 9f), Vector3.up);
             board.transform.rotation = face;
-            SiteLetters(board.transform, 0.06f, 0f);
-            SiteLetters(board.transform, -0.06f, 180f);
+            var letters = new GameObject("SiteLetters");
+            letters.transform.SetParent(transform, false);
+            letters.transform.position = board.transform.position;
+            letters.transform.rotation = board.transform.rotation;
+            letters.transform.localScale = Vector3.one;
+            SiteLetters(letters.transform, 0.05f, 0f);
+            SiteLetters(letters.transform, -0.05f, 180f);
         }
 
-        static void SiteLetters(Transform board, float localZ, float yaw)
+        static void SiteLetters(Transform holder, float alongNormal, float yaw)
         {
-            var go = new GameObject(localZ > 0f ? "SiteFace" : "SiteBack");
-            go.transform.SetParent(board, false);
-            go.transform.localPosition = new Vector3(0f, 0f, localZ);
+            var go = new GameObject(alongNormal > 0f ? "SiteFace" : "SiteBack");
+            go.transform.SetParent(holder, false);
+            go.transform.localPosition = new Vector3(0f, 0f, alongNormal);
             go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            var text = go.AddComponent<TextMesh>();
-            text.text = "SITE";
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            go.transform.localScale = new Vector3(0.005f, 0.005f, 0.005f);
+            RectTransform canvasRt = go.GetComponent<RectTransform>();
+            canvasRt.sizeDelta = new Vector2(360f, 140f);
+            var textGo = new GameObject("Text");
+            textGo.transform.SetParent(go.transform, false);
+            var text = textGo.AddComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 96;
-            text.characterSize = 0.32f;
-            text.anchor = TextAnchor.MiddleCenter;
-            text.color = new Color(0.96f, 0.95f, 0.9f);
-            Renderer rend = go.GetComponent<Renderer>();
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (rend == null || shader == null || text.font == null)
-                return;
-            var mat = new Material(shader);
-            mat.SetTexture("_BaseMap", text.font.material.mainTexture);
-            mat.SetColor("_BaseColor", text.color);
-            mat.SetFloat("_AlphaClip", 1f);
-            mat.SetFloat("_Cutoff", 0.4f);
-            mat.EnableKeyword("_ALPHATEST_ON");
-            mat.SetOverrideTag("RenderType", "TransparentCutout");
-            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
-            rend.sharedMaterial = mat;
-            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            text.fontSize = 84;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.text = "SITE";
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            RectTransform rt = text.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var outline = textGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0.05f, 0.04f, 0.03f, 0.85f);
+            outline.effectDistance = new Vector2(1.2f, -1.2f);
         }
 
         void Update()
