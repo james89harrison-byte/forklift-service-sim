@@ -63,9 +63,9 @@ namespace Forklift.Game
                 if (truck != null)
                     Bin = Parts(truck);
                 OfficePoint = Mark("OfficeLaptop", new Vector3(-3f, 0.55f, 10f), new Vector3(0.7f, 0.9f, 0.5f), new Color(0.12f, 0.14f, 0.16f), typeof(OfficeDesk));
-                ToolPoint = Mark("ToolCounter", new Vector3(-3f, 0.6f, 14f), new Vector3(1.4f, 1.1f, 0.6f), new Color(0.72f, 0.42f, 0.18f), typeof(ToolCounter));
-                PartsPoint = Mark("PartsCounter", new Vector3(3f, 0.55f, 8f), new Vector3(1.6f, 1.1f, 0.6f), new Color(0.35f, 0.40f, 0.48f), typeof(PartsCounter));
-                var testCot = Box("Cot", new Vector3(0f, 0.25f, 8f), new Vector3(1.8f, 0.4f, 0.8f), new Color(0.45f, 0.32f, 0.22f));
+                ToolPoint = Mark("ToolCounter", new Vector3(-6f, 0.6f, 14f), new Vector3(1.4f, 1.1f, 0.6f), new Color(0.72f, 0.42f, 0.18f), typeof(ToolCounter));
+                PartsPoint = Mark("PartsCounter", new Vector3(6f, 0.55f, 8f), new Vector3(1.6f, 1.1f, 0.6f), new Color(0.35f, 0.40f, 0.48f), typeof(PartsCounter));
+                var testCot = Box("Cot", new Vector3(-6f, 0.25f, 8f), new Vector3(1.8f, 0.4f, 0.8f), new Color(0.45f, 0.32f, 0.22f));
                 testCot.AddComponent<SleepCot>();
                 CotPoint = testCot.transform;
                 return;
