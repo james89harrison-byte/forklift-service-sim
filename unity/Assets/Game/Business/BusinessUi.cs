@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -16,6 +17,8 @@ namespace Forklift.Game
         public static readonly Color ButtonFace = new Color(0.20f, 0.38f, 0.50f, 1f);
         public static readonly Color BuyFace = new Color(0.16f, 0.42f, 0.30f, 1f);
 
+        public static event Action<string> ButtonClicked;
+
         public static Font Font
         {
             get { return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }
@@ -23,7 +26,7 @@ namespace Forklift.Game
 
         public static void EnsureEvents(Transform parent)
         {
-            if (Object.FindFirstObjectByType<EventSystem>() != null)
+            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null)
                 return;
             var go = new GameObject("EventSystem");
             if (parent != null)
@@ -88,9 +91,17 @@ namespace Forklift.Game
             colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.7f);
             button.colors = colors;
             Text(image.transform, "Label", label, 20, Paper, TextAnchor.MiddleCenter, 8f, 4f, w - 16f, h - 8f);
+            string buttonName = name ?? "";
+            button.onClick.AddListener(delegate { RaiseClicked(buttonName); });
             if (click != null)
                 button.onClick.AddListener(click);
             return button;
+        }
+
+        static void RaiseClicked(string buttonName)
+        {
+            if (ButtonClicked != null)
+                ButtonClicked(buttonName);
         }
 
         public static void SetButtonLabel(Button button, string label)

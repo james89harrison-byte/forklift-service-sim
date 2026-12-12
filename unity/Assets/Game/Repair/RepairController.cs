@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -26,6 +27,11 @@ namespace Forklift.Game
         public string SelectedFastener = "";
         public string LookPart = "";
         public string LookFastener = "";
+
+        public event Action FastenerSpun;
+        public event Action<string> PartRemoved;
+        public event Action<string> PartInstalled;
+        public event Action<TestRunResult> TestRunCompleted;
 
         JobController _jobs;
         PlayerController _player;
@@ -280,6 +286,8 @@ namespace Forklift.Game
             }
             if (Stage != null)
                 Stage.Spin(Selected, SelectedFastener, outward);
+            if (FastenerSpun != null)
+                FastenerSpun();
             if (_holding)
                 AdvanceHold();
             Sync();
@@ -484,6 +492,8 @@ namespace Forklift.Game
                 LastTest = Session.TestRun();
                 if (_jobs != null && _jobs.Flow != null)
                     _jobs.Flow.NoteSession(LastTest);
+                if (TestRunCompleted != null)
+                    TestRunCompleted(LastTest);
                 if (Ui != null)
                     Ui.SetHint(LastTest.Ok ? "Test run passed. Ready to invoice." : LastTest.Reasons);
                 return new StepResult { Ok = LastTest.Ok, Reason = LastTest.Reasons ?? "" };
@@ -500,9 +510,19 @@ namespace Forklift.Game
                 return Session.UseDiag("visual");
             }
             if (action == "remove")
-                return Session.RemovePart(Selected);
+            {
+                StepResult removed = Session.RemovePart(Selected);
+                if (removed.Ok && PartRemoved != null)
+                    PartRemoved(Selected);
+                return removed;
+            }
             if (action == "install")
-                return Session.InstallPart(Selected);
+            {
+                StepResult installed = Session.InstallPart(Selected);
+                if (installed.Ok && PartInstalled != null)
+                    PartInstalled(Selected);
+                return installed;
+            }
             if (action == "clean")
                 return Session.CleanPart(Selected);
             if (action == "gasket")

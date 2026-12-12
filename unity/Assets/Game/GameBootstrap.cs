@@ -26,6 +26,7 @@ namespace Forklift.Game
                 var body = truck.GetComponent<VehicleController>();
                 if (body != null)
                     body.Horned += hud.PulseHorn;
+                AudioDirector.Create();
                 string run = System.Environment.GetEnvironmentVariable("FORKLIFT_RUN");
                 if (scene == "Main")
                 {

@@ -3,7 +3,7 @@
 
 Why: nobody can run Unity in the cloud, but Unity needs a .meta (with a stable GUID) beside every asset.
 GUID = md5 of the project-relative path, so reruns give the same GUIDs. Existing .meta files are never overwritten.
-Skips Assets/Resources/Baked (generated, git-ignored). Handles: folders, .cs, .asmdef, .asmref, .json, .txt, .md, .unity (scene), .shader, .hlsl, .cginc, .jpg.
+Skips Assets/Resources/Baked (generated, git-ignored). Handles: folders, .cs, .asmdef, .asmref, .json, .txt, .md, .unity (scene), .shader, .hlsl, .cginc, .jpg, .ogg.
 Other imported art (glb, png, prefab, mat, asset...) is imported by Unity on the box and its .meta is committed from there.
 JPG metas are deterministic: 1024 max, mips, repeat. `*_nor.jpg` is a normal map (OpenGL, green up). `*_rough.jpg` is linear and readable so the bay can build a smoothness map.
 
@@ -24,6 +24,29 @@ IMPORTERS = {
     ".cginc": "ShaderIncludeImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n",
 }
 FOLDER = "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n"
+# Unity 6000 AudioImporter. Vorbis, decompress on load, preload so length is ready in PlayMode.
+OGG = """AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 1
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+"""
 
 
 def jpg_body(filename):
@@ -194,6 +217,8 @@ def main():
                 made += write(p, rel, IMPORTERS[ext])
             elif ext == ".jpg":
                 made += write(p, rel, jpg_body(fn))
+            elif ext == ".ogg":
+                made += write(p, rel, OGG)
     print("gen_meta: wrote %d new .meta files" % made)
 
 
