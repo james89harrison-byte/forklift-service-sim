@@ -26,5 +26,10 @@ namespace Forklift.Core
         public const string RangeDown = "PageDown";
         public const string Camera = "C";
         public const string Headlights = "L";
+        public const string SignalLeft = "[";
+        public const string SignalRight = "]";
+        public const string Hazards = "B";
+        public const string Cruise = "V";
+        public const string Mirrors = "F2";
     }
 }

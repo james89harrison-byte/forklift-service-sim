@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Forklift.Game
 {
-    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four. M3b adds six mechanic shots.
+    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four. M3b adds six mechanic shots. M6 adds three. M7 adds five.
     public sealed class ShotRunner : MonoBehaviour
     {
         IEnumerator Start()
@@ -87,6 +87,7 @@ namespace Forklift.Game
                 CaptureMechanic(dir);
                 CaptureBusiness(dir);
                 CaptureOpening(dir);
+                CaptureWorld(dir, truck);
             }
             catch (System.Exception ex)
             {
@@ -256,6 +257,67 @@ namespace Forklift.Game
             Canvas.ForceUpdateCanvases();
             Capture(dir, "m6_startup_screen", shop.ShotAnchor.position, shop.ShotLook.position, 52f, true, true);
             opening.Hide();
+        }
+
+        static void CaptureWorld(string dir, VehicleController truck)
+        {
+            PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+            if (truck == null || player == null)
+                throw new System.InvalidOperationException("M7 shots need the truck and the player");
+            DaylightRig rig = DaylightRig.Instance != null ? DaylightRig.Instance : DaylightRig.Install();
+            Vector3 widePos = truck.transform.TransformPoint(new Vector3(-7f, 3.8f, -12f));
+            Vector3 wideLook = truck.transform.TransformPoint(new Vector3(0f, 0.9f, 0.5f));
+            rig.Apply(DaylightRig.DaylightPreset.Midday);
+            Capture(dir, "m7_daylight_a", widePos, wideLook, 40f, false, true);
+            rig.Apply(DaylightRig.DaylightPreset.Afternoon);
+            Capture(dir, "m7_daylight_b", widePos, wideLook, 40f, false, true);
+            rig.Apply(DaylightRig.DaylightPreset.Midday);
+
+            Vector3 pad = new Vector3(10f, 1.2f, -30f);
+            Capture(dir, "m7_yard_dressing", new Vector3(-8f, 7.2f, -14f), pad, 48f, false, true);
+
+            if (!truck.Owned)
+                truck.Owned = true;
+            if (!truck.Occupied)
+                truck.Enter(player);
+            truck.View = 0;
+            truck.SetParkingBrake(false);
+            truck.Model.Power.Running = true;
+            truck.Model.Power.Rpm = 1680f;
+            truck.Model.Power.Gear = 3;
+            truck.SetHeadlights(true);
+            if (truck.Signals != null)
+            {
+                if (!truck.Signals.Left)
+                    truck.Signals.PressLeft();
+                truck.Signals.BlinkOn = true;
+            }
+            if (truck.Cruise != null)
+            {
+                truck.Cruise.Engaged = true;
+                truck.Cruise.TargetSpeedMps = 15.2f;
+            }
+            if (truck.Dash != null)
+            {
+                truck.Dash.Ensure();
+                truck.Dash.Refresh();
+            }
+            TurnSignals lamps = truck.GetComponent<TurnSignals>();
+            if (lamps != null)
+                lamps.Refresh();
+            if (Hud.Instance != null)
+                Hud.Instance.SetShotChrome(false);
+            Vector3 cab = truck.transform.TransformPoint(new Vector3(-0.35f, 1.32f, 0.35f));
+            Vector3 cabLook = truck.transform.TransformPoint(new Vector3(-0.05f, 1.15f, 6f));
+            Capture(dir, "m7_cab_dashboard", cab, cabLook, 62f, true, true);
+            if (truck.Mirrors != null)
+            {
+                truck.Mirrors.SetEnabled(true);
+                truck.Mirrors.RenderNow();
+            }
+            if (truck.Dash != null)
+                truck.Dash.Refresh();
+            Capture(dir, "m7_mirrors", cab, cabLook, 62f, true, true);
         }
 
         static void CaptureMechanic(string dir)

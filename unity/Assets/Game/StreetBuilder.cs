@@ -33,6 +33,7 @@ namespace Forklift.Game
             if (city == null)
             {
                 SafetyFloor(root.transform);
+                WorldDressing.Build(root.transform);
                 return;
             }
             city.transform.SetParent(root.transform, true);
@@ -97,6 +98,7 @@ namespace Forklift.Game
                     break;
             }
             SafetyFloor(root.transform);
+            WorldDressing.Build(root.transform);
         }
 
         public static GameObject LoadBaked(string name)
