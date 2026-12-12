@@ -12,7 +12,7 @@ namespace Forklift.Game
             Field,
         }
 
-        public const ShopFinish DefaultFinish = ShopFinish.Field;
+        public const ShopFinish DefaultFinish = ShopFinish.Dealer;
 
         public struct Rig
         {
