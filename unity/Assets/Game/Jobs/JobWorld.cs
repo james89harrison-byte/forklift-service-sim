@@ -77,7 +77,7 @@ namespace Forklift.Game
             CotPoint = cot.transform;
 
             var pad = Box("SITE", new Vector3(10f, GroundY + 0.015f, -30f), new Vector3(16f, 0.03f, 14f), new Color(0.52f, 0.54f, 0.58f));
-            SiteSign(pad.transform.position + new Vector3(0f, 1.1f, 8f));
+            SiteSign(new Vector3(10f, GroundY, -23.15f));
             ForkliftPoint = Forklift(new Vector3(10f, GroundY, -30f), false);
             Marker = GoldMarker(ForkliftPoint);
             if (truck != null)
@@ -132,26 +132,28 @@ namespace Forklift.Game
             return go.transform;
         }
 
-        void SiteSign(Vector3 position)
+        void SiteSign(Vector3 ground)
         {
+            Box("SitePost", ground + new Vector3(0f, 0.85f, 0f), new Vector3(0.12f, 1.7f, 0.12f), new Color(0.28f, 0.26f, 0.24f));
+            Box("SiteBoard", ground + new Vector3(0f, 1.7f, 0.02f), new Vector3(1.5f, 0.62f, 0.06f), new Color(0.12f, 0.18f, 0.28f));
             var go = new GameObject("SiteSign");
             go.transform.SetParent(transform, true);
             var text = go.AddComponent<TextMesh>();
             text.text = "SITE";
-            text.fontSize = 48;
-            text.characterSize = 0.12f;
+            text.fontSize = 64;
+            text.characterSize = 0.08f;
             text.anchor = TextAnchor.MiddleCenter;
-            text.color = new Color(0.95f, 0.94f, 0.9f);
-            go.transform.position = position;
+            text.color = new Color(0.95f, 0.94f, 0.88f);
+            go.transform.position = ground + new Vector3(0f, 1.7f, 0.08f);
             go.transform.rotation = Quaternion.identity;
-            // BOX-CHECK: TextMesh's font material is the built-in one. Swap it if the sign is magenta under URP.
+            // BOX-CHECK: TextMesh's font material is the built-in one. The board behind it still reads if the letters are magenta.
             Renderer rend = go.GetComponent<Renderer>();
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (rend != null && shader != null && text.font != null)
             {
                 var mat = new Material(shader);
                 mat.SetTexture("_BaseMap", text.font.material.mainTexture);
-                mat.SetColor("_BaseColor", Color.white);
+                mat.SetColor("_BaseColor", text.color);
                 rend.sharedMaterial = mat;
             }
         }

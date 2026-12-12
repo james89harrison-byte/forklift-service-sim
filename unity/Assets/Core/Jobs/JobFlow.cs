@@ -274,6 +274,7 @@ namespace Forklift.Core
             Phase = "invoice";
             Reputation = Math.Min(100, Reputation + 3);
             ShowInvoice();
+            Say("Job complete \u2014 invoice ready.");
             return true;
         }
 

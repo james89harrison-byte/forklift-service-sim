@@ -91,6 +91,12 @@ namespace Forklift.Game
             var chassis = root.AddComponent<BoxCollider>();
             chassis.center = new Vector3(0f, 0.85f, 0f);
             chassis.size = new Vector3(1.9f, 0.85f, 5.2f);
+            // Cab box so an eye-height ray hits the truck. The chassis tops out at y=1.275.
+            // Wider in X than the chassis so the driver door (local x=-1.05) is inside.
+            // Bottom is y=1.05, above the wheels, so it does not sit on the suspension.
+            var cab = root.AddComponent<BoxCollider>();
+            cab.center = new Vector3(0f, 1.55f, 0.25f);
+            cab.size = new Vector3(2.2f, 1.0f, 2.4f);
 
             var wheels = new WheelCollider[4];
             for (int i = 0; i < 4; i++)

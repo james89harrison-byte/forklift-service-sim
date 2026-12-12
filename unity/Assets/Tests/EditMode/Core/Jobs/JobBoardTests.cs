@@ -103,6 +103,9 @@ namespace Forklift.Tests
             string body = JobBoard.PanelBody(offers, null, "none");
             Assert.IsTrue(body.Contains("Press 1\u20133 to accept."));
             Assert.IsTrue(body.Contains("\u2013"));
+            string one = JobBoard.PanelBody(new List<JobOffer> { offers[0] }, null, "none");
+            Assert.IsTrue(one.Contains("Press 1 to accept."));
+            Assert.IsFalse(one.Contains("Press 1\u2013"));
         }
 
         [Test]

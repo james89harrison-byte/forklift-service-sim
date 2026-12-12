@@ -21,6 +21,8 @@ namespace Forklift.Game
         Text _art;
         Text _cash;
         Text _status;
+        Image _promptBack;
+        Image _hintBack;
         Canvas _canvas;
         bool _showFps;
         float _fpsAccum;
@@ -65,6 +67,21 @@ namespace Forklift.Game
             _art.gameObject.SetActive(false);
             _cash = PixelLabel(canvasGo.transform, "Cash", 16f, 16f, 420f, 40f, 28, TextAnchor.UpperLeft);
             _status = PixelLabel(canvasGo.transform, "Status", 16f, 80f, 980f, 160f, 22, TextAnchor.UpperLeft);
+            Image strip = ScreenImage(canvasGo.transform, "HudStrip", new Color(0.05f, 0.06f, 0.08f, 0.62f));
+            RectTransform stripRt = strip.rectTransform;
+            stripRt.anchorMin = new Vector2(0f, 1f);
+            stripRt.anchorMax = new Vector2(0f, 1f);
+            stripRt.pivot = new Vector2(0f, 1f);
+            stripRt.anchoredPosition = new Vector2(8f, -8f);
+            stripRt.sizeDelta = new Vector2(760f, 250f);
+            strip.transform.SetAsFirstSibling();
+            _hintBack = ScreenImage(canvasGo.transform, "HintBack", new Color(0.05f, 0.06f, 0.08f, 0.55f));
+            Stretch(_hintBack.rectTransform, new Vector2(0.15f, 0.86f), new Vector2(0.85f, 0.98f), 16f);
+            _hintBack.transform.SetSiblingIndex(_hint.transform.GetSiblingIndex());
+            _promptBack = ScreenImage(canvasGo.transform, "PromptBack", new Color(0.06f, 0.08f, 0.11f, 0.82f));
+            Stretch(_promptBack.rectTransform, new Vector2(0.28f, 0.40f), new Vector2(0.72f, 0.50f), 10f);
+            _promptBack.transform.SetSiblingIndex(_prompt.transform.GetSiblingIndex());
+            _promptBack.gameObject.SetActive(false);
         }
 
         public void ShowArtMissing()
@@ -120,6 +137,8 @@ namespace Forklift.Game
                     prompt = probe.Prompt;
             }
             _prompt.text = prompt;
+            if (_promptBack != null)
+                _promptBack.gameObject.SetActive(prompt != null && prompt.Length > 0);
             _cross.gameObject.SetActive(player == null || !player.Boarded);
             _hint.text = Hint(seated, truck, player);
             JobController jobs = JobController.Instance;
@@ -181,6 +200,24 @@ namespace Forklift.Game
         public void PulseHorn()
         {
             _horn = 0.45f;
+        }
+
+        static Image ScreenImage(Transform parent, string name, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var image = go.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static void Stretch(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, float pad)
+        {
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = new Vector2(-pad, -pad);
+            rt.offsetMax = new Vector2(pad, pad);
         }
 
         Text Label(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, int size, TextAnchor align)

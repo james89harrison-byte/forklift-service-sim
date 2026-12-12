@@ -1,6 +1,5 @@
 using System.Collections;
 using System.IO;
-using Forklift.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -103,21 +102,23 @@ namespace Forklift.Game
             jobs.CloseCurrentPanel();
             yield return null;
 
-            Vector3 feet = truck.DoorWorld + new Vector3(-1.4f, 0f, 0.2f);
+            Vector3 feet = truck.DoorWorld + new Vector3(-1.2f, 0f, -1.3f);
             feet.y = 0.11f;
             player.PlaceFeet(feet);
-            Vector3 flat = truck.transform.position - player.transform.position;
-            flat.y = 0f;
-            if (flat.sqrMagnitude > 0.01f)
-                player.transform.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+            Vector3 atDoor = truck.DoorWorld - player.transform.position;
+            atDoor.y = 0f;
+            if (atDoor.sqrMagnitude > 0.01f)
+                player.transform.rotation = Quaternion.LookRotation(atDoor.normalized, Vector3.up);
+            FirstPersonLook look = player.Eye.GetComponent<FirstPersonLook>();
+            if (look != null)
+            {
+                look.Pitch = 13f;
+                look.transform.localRotation = Quaternion.Euler(13f, 0f, 0f);
+            }
             yield return null;
-            yield return null;
-            InteractProbe probe = player.GetComponent<InteractProbe>();
-            if (probe != null && (probe.Prompt == null || probe.Prompt.Length == 0))
-                probe.Prompt = InteractRules.TruckPrompt(VehicleController.DisplayName, true, true, false, Economy.PickupPrice, jobs.Wallet.Cash);
             yield return null;
             Vector3 eye = player.Eye.transform.position;
-            Capture(dir, "m2_2_buy_prompt", eye, truck.transform.position + Vector3.up * 0.9f, 40f, true);
+            Capture(dir, "m2_2_buy_prompt", eye, eye + player.Eye.transform.forward * 8f, 40f, true);
 
             player.PlaceFeet(feet);
             jobs.TryBuyTruck(truck);

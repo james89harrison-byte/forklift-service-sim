@@ -252,7 +252,12 @@ namespace Forklift.Game
             if (want)
             {
                 if (Panel != null)
-                    Panel.Show(Flow.PanelTitle, Flow.PanelBody);
+                {
+                    if (Flow.PanelTitle == "Invoice" && Flow.LastInvoice != null && Flow.Active != null)
+                        Panel.ShowInvoice(Flow.LastInvoice, Flow.Active.Customer, Flow.Active.Title);
+                    else
+                        Panel.Show(Flow.PanelTitle, Flow.PanelBody);
+                }
                 if (Player != null)
                     Player.MenuLocked = true;
                 if (!Application.isBatchMode)

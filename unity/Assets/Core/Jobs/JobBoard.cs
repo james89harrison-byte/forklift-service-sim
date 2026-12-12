@@ -87,9 +87,15 @@ namespace Forklift.Core
                     body.Append("\n\n");
                 body.Append(OfferBlock(offers[i], i + 1));
             }
-            body.Append("\n\nPress 1\u2013");
-            body.Append(offers.Count.ToString(CultureInfo.InvariantCulture));
-            body.Append(" to accept.");
+            body.Append("\n\n");
+            if (offers.Count <= 1)
+                body.Append("Press 1 to accept.");
+            else
+            {
+                body.Append("Press 1\u2013");
+                body.Append(offers.Count.ToString(CultureInfo.InvariantCulture));
+                body.Append(" to accept.");
+            }
             return body.ToString();
         }
     }
