@@ -1,0 +1,17 @@
+name: verify-unity
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: bash tools/verify_unity.sh --core-only
+# Unity itself cannot run in GitHub Actions without a license. This job is the
+# plain-C# Core tests only. Compile, EditMode, PlayMode, art bake, screenshots,
+# and perf run on the verify box with tools/verify_unity.sh.

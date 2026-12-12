@@ -2,6 +2,8 @@
 
 Every third-party file used under `bakeoff/` is listed here before it is used. Licenses are free and redistributable. Nothing in this folder was purchased, and nothing required an account.
 
+The Unity port's copies of the Lightbody, the eight downtown buildings, the three Poly Haven kit pieces, the Kloofendal sky, and the street model live under `unity/Assets/Art/`. Those rows are in the repo-root [CREDITS.md](../CREDITS.md). Paths below still describe the bake-off layout for the files that stayed here.
+
 Names of shops and places are not used. The forklift texture includes a generic warning triangle. That is a safety mark, not a company logo.
 
 ## Forklift

@@ -1,0 +1,22 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+mono_crash.*
+*.csproj
+*.sln
+*.slnx
+.vs/
+.idea/
+# the dotnet test project is hand-written
+!/CoreTests~/*.csproj
+/CoreTests~/bin/
+/CoreTests~/obj/
+# baked art is rebuilt on every machine from Assets/Art/Source (tools: Forklift > Bake Art)
+/Assets/Resources/Baked/
+/Assets/Resources/Baked.meta

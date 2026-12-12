@@ -1,0 +1,7 @@
+# Unity project
+
+This folder is the Unity 6000.3.10f1 project (URP). Open it from Unity Hub. Game rules live in `Assets/Core` as plain C# with no `UnityEngine` references, so `dotnet test` can run them without an editor. `Assets/Game` is the scene wiring: input, the player, the Lightbody, the street, and the HUD. `Assets/Editor` bakes the glTF sources in `Assets/Art/Source` into GPU-compressed prefabs under `Assets/Resources/Baked`, which is git-ignored and rebuilt on each machine. `Assets/Scenes` holds `Main` and `Perf`. The scenes stay small; `GameBootstrap` builds the street when you press Play.
+
+From the repo root, `bash tools/verify_unity.sh` is the full check (compile, EditMode, PlayMode, screenshots, perf). It needs a licensed Unity 6000.3.10f1 editor. Cloud machines and GitHub Actions run `bash tools/verify_unity.sh --core-only`, which is the static checks plus the plain-C# tests. `SKIP_RENDER=1` stops after the PlayMode tests. After adding a script, folder, asmdef, or scene, run `python3 tools/gen_meta.py unity` so the new file gets a stable `.meta`. Do not hand-write meta files.
+
+The first time the editor opens this project it bakes the art (menu **Forklift > Bake Art**, a few minutes, with a progress bar). That step needs a graphics device. Play `Assets/Scenes/Main.unity` to walk and drive. Play `Assets/Scenes/Perf.unity` to fly a camera for about 20 seconds; it prints one `PERF` line and writes `perf.json` under `Application.persistentDataPath`. Screenshots for a milestone go in `docs/shots/<milestone>/`.
