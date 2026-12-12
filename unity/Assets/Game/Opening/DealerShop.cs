@@ -64,8 +64,9 @@ namespace Forklift.Game
             OfficeDesk = Desk();
             Locker = Lockers();
             Manager = ServiceManager();
-            Sign(new Vector3(0f, _floorTop + 3.15f, -5.72f), 0f);
-            Sign(new Vector3(0f, _floorTop + 4.85f, 6.28f), 0f);
+            // Yaw 180 faces the readable side +Z: into the shop from the back wall, and out toward the street over the doors.
+            Sign(new Vector3(0f, _floorTop + 3.15f, -5.72f), 180f);
+            Sign(new Vector3(0f, _floorTop + 4.85f, 6.28f), 180f);
             Lights();
 
             Spawn = Mark("Spawn", new Vector3(0f, _floorTop, 10.6f));
@@ -269,7 +270,7 @@ namespace Forklift.Game
                 var light = go.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = rig.Lamp;
-                light.intensity = 6.5f;
+                light.intensity = 9.1f;
                 light.range = 9f;
                 light.shadows = i == 0 ? LightShadows.Soft : LightShadows.None;
             }
