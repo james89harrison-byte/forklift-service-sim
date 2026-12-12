@@ -24,6 +24,8 @@ namespace Forklift.Game
         public JobPanel Panel { get; private set; }
         public bool ConsumedInteract { get; private set; }
 
+        public BusinessController Business { get; set; }
+
         public bool PanelIsOpen
         {
             get { return Flow != null && Flow.PanelOpen; }
@@ -65,6 +67,10 @@ namespace Forklift.Game
             Catalog = JobCatalog.Parse(asset.text);
             IGameRandom rng = fixedSeed ? new SystemRandom(seed) : new SystemRandom();
             Flow = new JobFlow(Wallet, Clock, Catalog, rng);
+            Business = GetComponent<BusinessController>();
+            if (Business == null)
+                Business = gameObject.AddComponent<BusinessController>();
+            Business.Bind(this);
             Flow.RollOffers();
             if (world != null)
                 world.Bind(Flow);
@@ -92,8 +98,17 @@ namespace Forklift.Game
             Wallet.Tick(Time.deltaTime);
             bool moving = Truck != null && Truck.IsMoving;
             Flow.Tick(Time.deltaTime, Flow.PanelOpen, moving);
-            if (Clock.DayOver && !Flow.PanelOpen)
-                Flow.EndDay(Calendar, Fuel);
+            bool officeOpen = Business != null && Business.MenuOpen;
+            if (Clock.DayOver && !Flow.PanelOpen && !RepairController.IsOpen && !officeOpen)
+            {
+                if (Business != null && Business.Office != null)
+                {
+                    Business.Office.EndDay();
+                    Business.SyncOverlay();
+                }
+                else
+                    Flow.EndDay(Calendar, Fuel);
+            }
             SyncForklift();
             ApplyMenu();
         }
@@ -166,7 +181,15 @@ namespace Forklift.Game
 
         public bool InteractForklift()
         {
-            return Flow.Interact(NearForklift(), NearTerminal(), Flow.PanelOpen, Truck != null && Truck.Owned);
+            int rep = Flow.Reputation;
+            bool wasPaid = Flow.Paid;
+            bool ok = Flow.Interact(NearForklift(), NearTerminal(), Flow.PanelOpen, Truck != null && Truck.Owned);
+            if (Business != null && Business.Office != null && !wasPaid && Flow.Paid && Flow.LastInvoice != null)
+            {
+                Flow.Reputation = rep;
+                Business.Office.OnInvoice(Flow.LastInvoice, Flow.Active);
+            }
+            return ok;
         }
 
         public RepairController OpenMechanicView()
@@ -180,7 +203,10 @@ namespace Forklift.Game
         {
             if (!NearCot())
                 return false;
-            Flow.Sleep(Calendar, Fuel);
+            if (Business != null && Business.Office != null)
+                Business.Office.Sleep();
+            else
+                Flow.Sleep(Calendar, Fuel);
             return true;
         }
 
@@ -257,7 +283,22 @@ namespace Forklift.Game
 
         void ApplyMenu()
         {
+            bool office = Business != null && Business.MenuOpen;
             bool want = Flow.PanelOpen;
+            if (office && !want)
+            {
+                if (Panel != null)
+                    Panel.Hide();
+                if (Player != null)
+                    Player.MenuLocked = true;
+                if (!Application.isBatchMode)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                _menuApplied = true;
+                return;
+            }
             if (want)
             {
                 if (Panel != null)

@@ -16,6 +16,9 @@ namespace Forklift.Game
         public Transform Bin;
         public SiteForklift Site;
         public JobTerminal Terminal;
+        public Transform OfficePoint;
+        public Transform ToolPoint;
+        public Transform PartsPoint;
 
         JobFlow _flow;
 
@@ -59,6 +62,12 @@ namespace Forklift.Game
                 Marker = GoldMarker(ForkliftPoint);
                 if (truck != null)
                     Bin = Parts(truck);
+                OfficePoint = Mark("OfficeLaptop", new Vector3(-3f, 0.55f, 10f), new Vector3(0.7f, 0.9f, 0.5f), new Color(0.12f, 0.14f, 0.16f), typeof(OfficeDesk));
+                ToolPoint = Mark("ToolCounter", new Vector3(-6f, 0.6f, 14f), new Vector3(1.4f, 1.1f, 0.6f), new Color(0.72f, 0.42f, 0.18f), typeof(ToolCounter));
+                PartsPoint = Mark("PartsCounter", new Vector3(6f, 0.55f, 8f), new Vector3(1.6f, 1.1f, 0.6f), new Color(0.35f, 0.40f, 0.48f), typeof(PartsCounter));
+                var testCot = Box("Cot", new Vector3(-6f, 0.25f, 8f), new Vector3(1.8f, 0.4f, 0.8f), new Color(0.45f, 0.32f, 0.22f));
+                testCot.AddComponent<SleepCot>();
+                CotPoint = testCot.transform;
                 return;
             }
 
@@ -76,6 +85,9 @@ namespace Forklift.Game
             var cot = Box("Cot", new Vector3(-9f, GroundY + 0.2f, -12.5f), new Vector3(2f, 0.4f, 0.9f), new Color(0.35f, 0.38f, 0.42f));
             cot.AddComponent<SleepCot>();
             CotPoint = cot.transform;
+            OfficePoint = Mark("OfficeLaptop", new Vector3(-14.8f, GroundY + 0.5f, -10.6f), new Vector3(0.7f, 0.9f, 0.55f), new Color(0.12f, 0.14f, 0.16f), typeof(OfficeDesk));
+            ToolPoint = Mark("ToolCounter", new Vector3(-6.2f, GroundY + 0.55f, -16.6f), new Vector3(1.8f, 1.1f, 0.7f), new Color(0.72f, 0.42f, 0.18f), typeof(ToolCounter));
+            PartsPoint = Mark("PartsCounter", new Vector3(-17.6f, GroundY + 0.55f, -15.4f), new Vector3(1.8f, 1.1f, 0.7f), new Color(0.35f, 0.40f, 0.48f), typeof(PartsCounter));
 
             var pad = Box("SITE", new Vector3(10f, GroundY + 0.015f, -30f), new Vector3(16f, 0.03f, 14f), new Color(0.52f, 0.54f, 0.58f));
             SiteSign(new Vector3(10f, GroundY, -23.15f));
@@ -193,6 +205,43 @@ namespace Forklift.Game
                 return;
             float bob = 0.12f * Mathf.Sin(Time.time * 6f);
             Marker.position = ForkliftPoint.position + new Vector3(0f, 1.2f + 0.45f + bob, 0f);
+        }
+
+        Transform Mark(string name, Vector3 center, Vector3 size, Color color, System.Type marker)
+        {
+            GameObject box = Box(name, center, size, color);
+            if (marker != null)
+                box.AddComponent(marker);
+            Caption(box.transform, name == "OfficeLaptop" ? "OFFICE" : name == "ToolCounter" ? "TOOLS" : "PARTS", size.y);
+            return box.transform;
+        }
+
+        void Caption(Transform host, string caption, float height)
+        {
+            var go = new GameObject("Caption");
+            go.transform.SetParent(transform, true);
+            go.transform.position = host.position + new Vector3(0f, height * 0.5f + 0.45f, 0f);
+            go.transform.rotation = Quaternion.identity;
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            go.transform.localScale = new Vector3(0.01f, 0.01f, 0.01f);
+            RectTransform canvasRt = go.GetComponent<RectTransform>();
+            canvasRt.sizeDelta = new Vector2(180f, 40f);
+            var textGo = new GameObject("Text");
+            textGo.transform.SetParent(go.transform, false);
+            var text = textGo.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = 36;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = new Color(0.96f, 0.94f, 0.88f, 1f);
+            text.text = caption;
+            text.raycastTarget = false;
+            RectTransform rt = text.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
         }
 
         GameObject Box(string name, Vector3 center, Vector3 size, Color color)

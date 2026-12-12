@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Forklift.Core
 {
@@ -16,6 +17,16 @@ namespace Forklift.Core
         public List<Offer> Items = new List<Offer>();
 
         readonly Dictionary<string, Offer> _byId = new Dictionary<string, Offer>();
+        Dictionary<string, string> _pieceNames;
+
+        static readonly string[] SessionGates =
+        {
+            "hand_tools",
+            "ratchet",
+            "torque_wrench",
+            "grease_gun",
+            "battery_beam",
+        };
 
         public static ToolCatalog Parse(string json)
         {
@@ -59,6 +70,239 @@ namespace Forklift.Core
             if (itemId != null && _byId.TryGetValue(itemId, out item))
                 return item;
             return null;
+        }
+
+        public string TierLabel(string tier)
+        {
+            if (tier == "lot")
+                return BudgetName ?? "";
+            return Brand ?? "";
+        }
+
+        public int Price(string itemId)
+        {
+            Offer item = Find(itemId);
+            if (item == null)
+                return Economy.CatalogPrice(itemId);
+            return item.Price;
+        }
+
+        public List<Offer> ItemsIn(string categoryId)
+        {
+            var rows = new List<Offer>();
+            for (int i = 0; i < Items.Count; i++)
+            {
+                Offer item = Items[i];
+                if (item != null && item.Category == categoryId)
+                    rows.Add(item);
+            }
+            rows.Sort(CompareShelf);
+            return rows;
+        }
+
+        /// Steps this item can do alone. A partial step names the pieces still missing.
+        public List<string> StepsForItem(string itemId)
+        {
+            var lines = new List<string>();
+            Offer item = Find(itemId);
+            if (item == null)
+                return lines;
+            var have = new Dictionary<string, bool>();
+            if (item.Provides != null)
+            {
+                for (int i = 0; i < item.Provides.Count; i++)
+                {
+                    string piece = item.Provides[i] ?? "";
+                    if (piece != "")
+                        have[piece] = true;
+                }
+            }
+            EnsurePieceNames();
+            var full = new List<string>();
+            var partial = new List<string>();
+            if (Steps != null)
+            {
+                for (int s = 0; s < Steps.Count; s++)
+                {
+                    Step step = Steps[s];
+                    if (step == null || step.Needs == null)
+                        continue;
+                    int hit = 0;
+                    var missing = new List<string>();
+                    for (int n = 0; n < step.Needs.Count; n++)
+                    {
+                        string piece = step.Needs[n] ?? "";
+                        if (have.ContainsKey(piece))
+                            hit++;
+                        else
+                            missing.Add(PieceName(piece));
+                    }
+                    if (hit == 0)
+                        continue;
+                    string label = step.Label ?? "";
+                    if (missing.Count == 0)
+                        full.Add(label);
+                    else
+                        partial.Add(label + " (also needs " + Join(missing) + ")");
+                }
+            }
+            lines.AddRange(full);
+            lines.AddRange(partial);
+            return lines;
+        }
+
+        public string PieceName(string pieceId)
+        {
+            EnsurePieceNames();
+            string name;
+            if (pieceId != null && _pieceNames.TryGetValue(pieceId, out name) && !string.IsNullOrEmpty(name))
+                return name;
+            return pieceId ?? "";
+        }
+
+        public static List<string> RequiredGates(params string[] documents)
+        {
+            var found = new Dictionary<string, bool>();
+            if (documents != null)
+            {
+                for (int i = 0; i < documents.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(documents[i]))
+                        continue;
+                    CollectIds(JToken.Parse(documents[i]), found);
+                }
+            }
+            for (int i = 0; i < SessionGates.Length; i++)
+                found[SessionGates[i]] = true;
+            var ids = new List<string>();
+            foreach (KeyValuePair<string, bool> pair in found)
+                ids.Add(pair.Key);
+            ids.Sort(StringComparer.Ordinal);
+            return ids;
+        }
+
+        public List<string> MissingGrants(IList<string> required)
+        {
+            var granted = new Dictionary<string, bool>();
+            for (int i = 0; i < Items.Count; i++)
+            {
+                Offer item = Items[i];
+                if (item == null || item.Grants == null)
+                    continue;
+                for (int g = 0; g < item.Grants.Count; g++)
+                {
+                    string gate = item.Grants[g] ?? "";
+                    if (gate != "")
+                        granted[gate] = true;
+                }
+            }
+            var missing = new List<string>();
+            if (required == null)
+                return missing;
+            for (int i = 0; i < required.Count; i++)
+            {
+                string gate = required[i] ?? "";
+                if (gate != "" && !granted.ContainsKey(gate))
+                    missing.Add(gate);
+            }
+            return missing;
+        }
+
+        static int CompareShelf(Offer a, Offer b)
+        {
+            int tierA = a != null && a.Tier == "pro" ? 0 : 1;
+            int tierB = b != null && b.Tier == "pro" ? 0 : 1;
+            if (tierA != tierB)
+                return tierA.CompareTo(tierB);
+            int priceA = a == null ? 0 : a.Price;
+            int priceB = b == null ? 0 : b.Price;
+            if (priceA != priceB)
+                return priceA.CompareTo(priceB);
+            string nameA = a == null || a.Name == null ? "" : a.Name;
+            string nameB = b == null || b.Name == null ? "" : b.Name;
+            return string.CompareOrdinal(nameA, nameB);
+        }
+
+        void EnsurePieceNames()
+        {
+            if (_pieceNames != null)
+                return;
+            _pieceNames = new Dictionary<string, string>();
+            if (Pieces == null)
+                return;
+            for (int i = 0; i < Pieces.Count; i++)
+            {
+                Piece piece = Pieces[i];
+                if (piece == null || string.IsNullOrEmpty(piece.Id))
+                    continue;
+                _pieceNames[piece.Id] = piece.Name ?? "";
+            }
+        }
+
+        static string Join(List<string> parts)
+        {
+            string text = "";
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (i > 0)
+                    text += ", ";
+                text += parts[i];
+            }
+            return text;
+        }
+
+        static void CollectIds(JToken node, Dictionary<string, bool> into)
+        {
+            if (node == null)
+                return;
+            JObject obj = node as JObject;
+            if (obj != null)
+            {
+                foreach (JProperty prop in obj.Properties())
+                {
+                    string key = prop.Name;
+                    JToken val = prop.Value;
+                    if (key == "tool" || key == "lift_tool")
+                        AddId(val, into);
+                    else if (IsToolList(key) && val is JArray)
+                    {
+                        JArray list = (JArray)val;
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            JToken entry = list[i];
+                            if (entry is JObject || entry is JArray)
+                                CollectIds(entry, into);
+                            else
+                                AddId(entry, into);
+                        }
+                    }
+                    else
+                        CollectIds(val, into);
+                }
+                return;
+            }
+            JArray array = node as JArray;
+            if (array == null)
+                return;
+            for (int i = 0; i < array.Count; i++)
+                CollectIds(array[i], into);
+        }
+
+        static bool IsToolList(string key)
+        {
+            return key == "remove_tools" || key == "install_tools" || key == "tools" || key == "also";
+        }
+
+        static void AddId(JToken value, Dictionary<string, bool> into)
+        {
+            if (value == null || value.Type == JTokenType.Object || value.Type == JTokenType.Array || value.Type == JTokenType.Null)
+                return;
+            string text = value.Type == JTokenType.String ? (string)value : value.ToString();
+            if (text == null)
+                return;
+            text = text.Trim();
+            if (text != "")
+                into[text] = true;
         }
 
         public sealed class Piece

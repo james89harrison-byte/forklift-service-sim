@@ -82,6 +82,7 @@ namespace Forklift.Game
             try
             {
                 CaptureMechanic(dir);
+                CaptureBusiness(dir);
             }
             catch (System.Exception ex)
             {
@@ -201,6 +202,11 @@ namespace Forklift.Game
             RepairController repair = RepairController.Instance;
             if (repair != null && repair.Ui != null && repair.Ui.Canvas != null)
                 UseCamera(repair.Ui.Canvas, cam, on);
+            BusinessController business = BusinessController.Instance;
+            if (business != null && business.OfficeCanvas != null && business.OfficeCanvas.gameObject.activeInHierarchy)
+                UseCamera(business.OfficeCanvas, cam, on);
+            if (business != null && business.StoreCanvas != null && business.StoreCanvas.gameObject.activeInHierarchy)
+                UseCamera(business.StoreCanvas, cam, on);
         }
 
         static void CaptureMechanic(string dir)
@@ -217,6 +223,11 @@ namespace Forklift.Game
             RepairController view = jobs.OpenMechanicView();
             if (view == null || view.Stage == null || view.ViewCamera == null)
                 throw new System.InvalidOperationException("Mechanic view did not open");
+            // The cabinet starts as hand tools. These gates are what the hose bay shots remove and drain.
+            view.Session.Tools.AddTool("ratchet");
+            view.Session.Tools.AddTool("torque_wrench");
+            view.Session.Tools.AddTool("drain_pan");
+            view.Session.Tools.AddTool("hyd_gauge");
 
             view.SetFinish(ShopLook.ShopFinish.Dealer);
             PoseBay(view);
@@ -258,6 +269,31 @@ namespace Forklift.Game
 
             view.SetFinish(ShopLook.ShopFinish.Field);
             CaptureExisting(dir, "m3b_b_inspect", view.ViewCamera, true);
+        }
+
+        static void CaptureBusiness(string dir)
+        {
+            JobController jobs = Object.FindFirstObjectByType<JobController>();
+            BusinessController business = BusinessController.Instance;
+            if (jobs == null || business == null || business.Office == null)
+                throw new System.InvalidOperationException("Office shots need the business controller");
+            if (RepairController.Instance != null)
+                RepairController.Instance.Close();
+            jobs.CloseCurrentPanel();
+            if (business.Inventory != null)
+                business.Inventory.Reset();
+            business.OpenOffice();
+            if (business.OfficeUi != null)
+                business.OfficeUi.Refresh();
+            Canvas.ForceUpdateCanvases();
+            Capture(dir, "m4_office_screen", new Vector3(8f, 2f, -8f), new Vector3(0f, 1f, -3f), 40f, true, true);
+            business.CloseOffice();
+            business.OpenStore();
+            if (business.StoreUi != null)
+                business.StoreUi.ShowCategory("hand");
+            Canvas.ForceUpdateCanvases();
+            Capture(dir, "m4_tool_store", new Vector3(8f, 2f, -8f), new Vector3(0f, 1f, -3f), 40f, true, true);
+            business.CloseStore();
         }
 
         static void RequireOff(RepairController view, string partId)

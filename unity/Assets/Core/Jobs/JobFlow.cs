@@ -31,6 +31,8 @@ namespace Forklift.Core
         public double RepairMinutes;
         public double DriveMinutes;
         public Dictionary<string, int> Stock = new Dictionary<string, int>();
+        public bool StockIsReal;
+        public Func<string, bool> MissingPart;
         public Invoice LastInvoice;
         public string LastMessage = "";
         public bool PanelOpen;
@@ -79,8 +81,8 @@ namespace Forklift.Core
             DiagnosisMinutes = 0;
             RepairMinutes = 0;
             DriveMinutes = 0;
-            // M2 stub: the truck already has the part, so the swap does not wait on the counter.
-            if (!string.IsNullOrEmpty(Active.Part))
+            // M2 stub: the truck already has the part. Once the counter has sold stock, the bin keeps what was bought.
+            if (!StockIsReal && !string.IsNullOrEmpty(Active.Part))
                 Stock[Active.Part] = 1;
             PanelOpen = false;
             Say("Job accepted. The marker is at SITE.");
@@ -167,7 +169,7 @@ namespace Forklift.Core
                 ShowDiagnose();
                 return true;
             }
-            if (Phase == "repair" && nearForklift && !Removed)
+            if ((Phase == "repair" || Phase == "waiting_parts") && nearForklift && !Removed)
                 return StubSwap(ownedTruck);
             if (Phase == "repair" && Installed && nearForklift)
                 return Finish();
@@ -182,7 +184,7 @@ namespace Forklift.Core
         /// M2: one press does remove, take, and install, and bills the placeholder hours.
         public bool StubSwap(bool ownedTruck)
         {
-            if (Phase != "repair" || Active == null || Removed)
+            if ((Phase != "repair" && Phase != "waiting_parts") || Active == null || Removed)
                 return false;
             if (!ownedTruck)
             {
@@ -193,9 +195,13 @@ namespace Forklift.Core
             Stock.TryGetValue(Active.Part, out have);
             if (have <= 0)
             {
+                if (MissingPart != null)
+                    return MissingPart(Active.Part);
                 Say("No " + Active.Part + " on the truck.");
                 return false;
             }
+            if (Phase == "waiting_parts")
+                Phase = "repair";
             Removed = true;
             Stock[Active.Part] = have - 1;
             Installed = true;
@@ -220,7 +226,7 @@ namespace Forklift.Core
 
         public bool TakeFromBin(bool nearBin, bool ownedTruck)
         {
-            if (Phase != "repair" || Active == null)
+            if ((Phase != "repair" && Phase != "waiting_parts") || Active == null)
                 return false;
             if (!Removed || !string.IsNullOrEmpty(Carrying) || !nearBin)
                 return false;
@@ -233,9 +239,13 @@ namespace Forklift.Core
             Stock.TryGetValue(Active.Part, out have);
             if (have <= 0)
             {
+                if (MissingPart != null)
+                    return MissingPart(Active.Part);
                 Say("No " + Active.Part + " on the truck.");
                 return false;
             }
+            if (Phase == "waiting_parts")
+                Phase = "repair";
             Stock[Active.Part] = have - 1;
             Carrying = Active.Part;
             Say("Carrying the new part.");
@@ -287,7 +297,7 @@ namespace Forklift.Core
                 Wallet.ServiceCallFee,
                 Wallet.TravelRate,
                 Active.Major,
-                0);
+                Active.ReturnVisits);
             Wallet.Cash += LastInvoice.Profit;
             Phase = "invoice";
             Reputation = Math.Min(100, Reputation + 3);
@@ -305,7 +315,8 @@ namespace Forklift.Core
             Paid = false;
             Carrying = "";
             Findings.Clear();
-            Stock.Clear();
+            if (!StockIsReal)
+                Stock.Clear();
             PanelOpen = false;
             RollOffers();
         }
