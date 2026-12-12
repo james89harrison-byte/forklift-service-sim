@@ -99,29 +99,40 @@ namespace Forklift.Tests
             }
         }
 
-        [Test]
-        public void MirrorsToggleWithoutLeakingTextures()
+        [UnityTest]
+        public IEnumerator MirrorsToggleWithoutLeakingTextures()
         {
-            GameObject truckGo = VehicleController.BuildRig(null);
-            VehicleController truck = truckGo.GetComponent<VehicleController>();
-            Assert.IsNotNull(truck.Mirrors);
-            Assert.IsFalse(truck.Mirrors.Enabled);
-            Assert.AreEqual(0, truck.Mirrors.TextureCount);
-            truck.Mirrors.SetEnabled(true);
-            Assert.IsTrue(truck.Mirrors.Enabled);
-            Assert.AreEqual(2, truck.Mirrors.TextureCount);
-            Assert.IsTrue(truck.Mirrors.LeftTexture != null && truck.Mirrors.LeftTexture.IsCreated());
-            Assert.IsTrue(truck.Mirrors.RightTexture != null && truck.Mirrors.RightTexture.IsCreated());
-            Assert.AreEqual(MirrorRig.Width, truck.Mirrors.LeftTexture.width);
-            Assert.AreEqual(MirrorRig.Height, truck.Mirrors.LeftTexture.height);
-            RenderTexture left = truck.Mirrors.LeftTexture;
-            truck.Mirrors.SetEnabled(false);
-            Assert.IsFalse(truck.Mirrors.Enabled);
-            Assert.AreEqual(0, truck.Mirrors.TextureCount);
-            Assert.IsTrue(left == null);
-            truck.Mirrors.SetEnabled(true);
-            truck.Mirrors.SetEnabled(false);
-            Assert.AreEqual(0, truck.Mirrors.TextureCount);
+            GameObject truckGo = null;
+            try
+            {
+                truckGo = VehicleController.BuildRig(null);
+                VehicleController truck = truckGo.GetComponent<VehicleController>();
+                Assert.IsNotNull(truck.Mirrors);
+                Assert.IsFalse(truck.Mirrors.Enabled);
+                Assert.AreEqual(0, truck.Mirrors.TextureCount);
+                truck.Mirrors.SetEnabled(true);
+                Assert.IsTrue(truck.Mirrors.Enabled);
+                Assert.AreEqual(2, truck.Mirrors.TextureCount);
+                Assert.IsTrue(truck.Mirrors.LeftTexture != null && truck.Mirrors.LeftTexture.IsCreated());
+                Assert.IsTrue(truck.Mirrors.RightTexture != null && truck.Mirrors.RightTexture.IsCreated());
+                Assert.AreEqual(MirrorRig.Width, truck.Mirrors.LeftTexture.width);
+                Assert.AreEqual(MirrorRig.Height, truck.Mirrors.LeftTexture.height);
+                RenderTexture left = truck.Mirrors.LeftTexture;
+                truck.Mirrors.SetEnabled(false);
+                Assert.IsFalse(truck.Mirrors.Enabled);
+                Assert.AreEqual(0, truck.Mirrors.TextureCount);
+                Assert.IsFalse(left.IsCreated());
+                yield return null;
+                Assert.IsTrue(left == null);
+                truck.Mirrors.SetEnabled(true);
+                truck.Mirrors.SetEnabled(false);
+                Assert.AreEqual(0, truck.Mirrors.TextureCount);
+            }
+            finally
+            {
+                if (truckGo != null)
+                    Object.DestroyImmediate(truckGo);
+            }
         }
 
         [Test]
