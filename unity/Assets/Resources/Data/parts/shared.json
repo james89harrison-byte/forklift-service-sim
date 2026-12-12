@@ -1,0 +1,164 @@
+{
+  "comment": "Parts on both forklift variants. Covers such as service_cover come from the variant file. Node names are Part_<id>, Bolt_<id>_<fastener>, Hotspot_<id>.",
+  "fluids": [
+    {"id": "hydraulic", "name": "Hydraulic oil", "tools": ["drain_pan"], "bleed": false},
+    {"id": "coolant", "name": "Coolant", "tools": ["drain_pan"], "bleed": false},
+    {"id": "brake", "name": "Brake fluid", "tools": ["drain_pan"], "bleed": true},
+    {"id": "steering", "name": "Steering fluid", "tools": ["drain_pan"], "bleed": false}
+  ],
+  "parts": [
+    {
+      "id": "service_cover",
+      "name": "Service cover",
+      "system": "hydraulics",
+      "assembly": "hydraulics",
+      "cover": true,
+      "blocked_by": [],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "cover bolt 1", "tool": "ratchet", "torque": true, "kind": "bolt"},
+        {"id": "b2", "name": "cover bolt 2", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "mast_hose",
+      "name": "Mast hose",
+      "system": "hydraulics",
+      "assembly": "lift_circuit",
+      "replace": true,
+      "gasket": true,
+      "drain": "hydraulic",
+      "blocked_by": ["service_cover"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "fit_a", "name": "hose fitting A", "tool": "hand_tools", "torque": false, "kind": "clamp"},
+        {"id": "fit_b", "name": "hose fitting B", "tool": "hand_tools", "torque": false, "kind": "clamp"}
+      ]
+    },
+    {
+      "id": "lift_cylinder",
+      "name": "Lift cylinder",
+      "system": "hydraulics",
+      "assembly": "lift_circuit",
+      "replace": true,
+      "gasket": true,
+      "drain": "hydraulic",
+      "blocked_by": ["service_cover", "mast_hose"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "gland bolt 1", "tool": "ratchet", "torque": true, "kind": "bolt"},
+        {"id": "b2", "name": "gland bolt 2", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "hyd_pump",
+      "name": "Hydraulic pump",
+      "system": "hydraulics",
+      "assembly": "lift_circuit",
+      "replace": true,
+      "drain": "hydraulic",
+      "blocked_by": ["service_cover"],
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "pump bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "hyd_filter_screen",
+      "name": "Hydraulic filter screen",
+      "system": "hydraulics",
+      "assembly": "lift_circuit",
+      "replace": true,
+      "cleanable": true,
+      "blocked_by": ["service_cover"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "clip", "name": "screen clip", "tool": "hand_tools", "torque": false, "kind": "clip"}
+      ]
+    },
+    {
+      "id": "chain_guard",
+      "name": "Chain guard",
+      "system": "mast",
+      "assembly": "mast",
+      "cover": true,
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "b1", "name": "guard bolt", "tool": "ratchet", "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "mast_chain",
+      "name": "Mast chain",
+      "system": "mast",
+      "assembly": "mast",
+      "replace": true,
+      "crane": true,
+      "blocked_by": ["chain_guard"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "anchor", "name": "chain anchor", "tool": "hand_tools", "torque": false, "kind": "pin"}
+      ]
+    },
+    {
+      "id": "drive_wheel",
+      "name": "Drive wheel",
+      "system": "drive",
+      "assembly": "drive_axle",
+      "cover": true,
+      "lift_tool": "jack",
+      "remove_tools": ["ratchet"],
+      "install_tools": ["ratchet"],
+      "fasteners": [
+        {"id": "lug1", "name": "lug nut 1", "tool": "ratchet", "also": ["impact"], "torque": true, "kind": "bolt"},
+        {"id": "lug2", "name": "lug nut 2", "tool": "ratchet", "also": ["impact"], "torque": true, "kind": "bolt"}
+      ]
+    },
+    {
+      "id": "drive_tire",
+      "name": "Press-on drive tire",
+      "system": "drive",
+      "assembly": "drive_axle",
+      "replace": true,
+      "blocked_by": ["drive_wheel"],
+      "remove_tools": ["tire_press"],
+      "install_tools": ["tire_press"],
+      "fasteners": []
+    },
+    {
+      "id": "brake_shoes",
+      "name": "Brake shoes",
+      "system": "drive",
+      "assembly": "brakes",
+      "replace": true,
+      "blocked_by": ["drive_wheel"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "spring", "name": "return spring", "tool": "hand_tools", "torque": false, "kind": "clip"}
+      ]
+    },
+    {
+      "id": "steer_hose",
+      "name": "Steering hose",
+      "system": "steering",
+      "assembly": "steering",
+      "replace": true,
+      "gasket": true,
+      "drain": "steering",
+      "blocked_by": ["service_cover"],
+      "remove_tools": ["hand_tools"],
+      "install_tools": ["hand_tools"],
+      "fasteners": [
+        {"id": "fit", "name": "steer fitting", "tool": "hand_tools", "torque": false, "kind": "clamp"}
+      ]
+    }
+  ]
+}
