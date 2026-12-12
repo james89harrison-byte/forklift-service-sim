@@ -21,7 +21,7 @@ namespace Forklift.Game
         RepairSession _session;
         ShopLook.ShopFinish _finish = ShopLook.DefaultFinish;
         readonly List<Piece> _pieces = new List<Piece>();
-        readonly List<Spin> _spins = new List<Spin>();
+        readonly List<SpinMotion> _spins = new List<SpinMotion>();
         readonly List<Renderer> _painted = new List<Renderer>();
         readonly List<string> _slots = new List<string>();
         readonly List<Light> _overhead = new List<Light>();
@@ -41,7 +41,7 @@ namespace Forklift.Game
             public bool Bolt;
         }
 
-        sealed class Spin
+        sealed class SpinMotion
         {
             public Piece Target;
             public float T;
@@ -157,14 +157,14 @@ namespace Forklift.Game
             Piece piece = Find(partId, fastenerId);
             if (piece == null)
                 return;
-            _spins.Add(new Spin { Target = piece, T = 0f, Outward = outward });
+            _spins.Add(new SpinMotion { Target = piece, T = 0f, Outward = outward });
         }
 
         public void Advance(float delta)
         {
             for (int i = _spins.Count - 1; i >= 0; i--)
             {
-                Spin spin = _spins[i];
+                SpinMotion spin = _spins[i];
                 spin.T += delta;
                 if (spin.Target != null && spin.Target.Xform != null && spin.T < SpinSeconds)
                 {
@@ -216,7 +216,7 @@ namespace Forklift.Game
             return false;
         }
 
-        void FinishSpin(Spin spin)
+        void FinishSpin(SpinMotion spin)
         {
             if (spin.Target == null)
                 return;
