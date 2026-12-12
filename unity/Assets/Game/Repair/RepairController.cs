@@ -261,7 +261,14 @@ namespace Forklift.Game
                 ? Session.RemoveFastener(Selected, SelectedFastener)
                 : Session.InstallFastener(Selected, SelectedFastener);
             if (!result.Ok)
+            {
+                string why = result.Reason ?? "";
+                if (why.Length == 0 && !string.IsNullOrEmpty(result.Requires))
+                    why = "Requires: " + result.Requires;
+                if (Ui != null && why.Length > 0)
+                    Ui.SetHint(why);
                 return;
+            }
             if (Stage != null)
                 Stage.Spin(Selected, SelectedFastener, outward);
             if (_holding)

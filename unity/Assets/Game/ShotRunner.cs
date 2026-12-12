@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using Forklift.Core;
 using UnityEngine;
@@ -232,8 +233,9 @@ namespace Forklift.Game
             view.SetFinish(ShopLook.ShopFinish.Dealer);
             view.ClearLook();
             view.Select("", "");
-            if (!view.Strip("seat_deck") || !view.Strip("service_cover"))
-                throw new System.InvalidOperationException("Bench shot could not remove the deck and cover");
+            // Electric service_cover is blocked by seat_deck, so the deck comes off first.
+            RequireOff(view, "seat_deck");
+            RequireOff(view, "service_cover");
             view.FinishMotions();
             PoseBench(view);
             CaptureExisting(dir, "m3b_a_bench", view.ViewCamera, true);
@@ -246,8 +248,7 @@ namespace Forklift.Game
             StepResult drain = view.Session.Drain("hydraulic");
             if (!drain.Ok)
                 throw new System.InvalidOperationException("Could not drain the hose job: " + drain.Reason);
-            if (!view.Strip("mast_hose"))
-                throw new System.InvalidOperationException("Could not remove the mast hose");
+            RequireOff(view, "mast_hose");
             view.FinishMotions();
             PoseInspect(view);
             if (!view.BeginInspect("mast_hose"))
@@ -257,6 +258,24 @@ namespace Forklift.Game
 
             view.SetFinish(ShopLook.ShopFinish.Field);
             CaptureExisting(dir, "m3b_b_inspect", view.ViewCamera, true);
+        }
+
+        static void RequireOff(RepairController view, string partId)
+        {
+            RepairSession session = view.Session;
+            List<string> ids = session.FastenerIds(partId);
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!session.FastenerOn(partId, ids[i]))
+                    continue;
+                StepResult bolt = session.RemoveFastener(partId, ids[i]);
+                if (!bolt.Ok)
+                    throw new System.InvalidOperationException(partId + " " + ids[i] + ": " + bolt.Reason);
+            }
+            StepResult part = session.RemovePart(partId);
+            if (!part.Ok)
+                throw new System.InvalidOperationException(partId + ": " + part.Reason);
+            view.Sync();
         }
 
         static void PoseBay(RepairController view)

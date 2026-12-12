@@ -88,6 +88,17 @@ namespace Forklift.Tests
             view.Session.Tools.AddTool("drain_pan");
             view.Session.Tools.AddTool("hyd_gauge");
 
+            // Electric service_cover is blocked by seat_deck. Latches are hand tools.
+            view.Select("seat_deck", "latch_l");
+            view.Holding = true;
+            view.TurnRatchet(1f);
+            Assert.IsFalse(view.Session.FastenerOn("seat_deck", "latch_l"));
+            Assert.AreEqual("latch_r", view.SelectedFastener);
+            view.TurnRatchet(1f);
+            Assert.IsFalse(view.Session.FastenerOn("seat_deck", "latch_r"));
+            StepResult deckOff = view.RunAction("remove");
+            Assert.IsTrue(deckOff.Ok, deckOff.Reason);
+
             view.Select("service_cover", "b1");
             view.Holding = true;
             view.TurnRatchet(1f);
@@ -141,6 +152,15 @@ namespace Forklift.Tests
             view.Select("service_cover", "");
             StepResult torque = view.RunAction("torque");
             Assert.IsTrue(torque.Ok, torque.Reason);
+            view.Select("seat_deck", "");
+            StepResult deckOn = view.RunAction("install");
+            Assert.IsTrue(deckOn.Ok, deckOn.Reason);
+            view.Select("seat_deck", "latch_l");
+            view.Holding = true;
+            view.TurnRatchet(1f);
+            view.TurnRatchet(1f);
+            Assert.IsTrue(view.Session.FastenerOn("seat_deck", "latch_l"));
+            Assert.IsTrue(view.Session.FastenerOn("seat_deck", "latch_r"));
             view.Select("mast_hose", "");
             StepResult fill = view.RunAction("fill");
             Assert.IsTrue(fill.Ok, fill.Reason);
