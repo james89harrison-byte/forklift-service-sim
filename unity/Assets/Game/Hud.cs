@@ -150,9 +150,19 @@ namespace Forklift.Game
                 if (probe != null)
                     prompt = probe.Prompt;
             }
-            _prompt.text = prompt;
+            string shown = StylePrompt(prompt);
+            _prompt.text = shown;
             if (_promptBack != null)
-                _promptBack.gameObject.SetActive(prompt != null && prompt.Length > 0);
+                _promptBack.gameObject.SetActive(shown.Length > 0);
+            bool dash = seated && truck != null && truck.View != 1;
+            if (_speed != null)
+                _speed.gameObject.SetActive(!dash);
+            if (_gear != null)
+                _gear.gameObject.SetActive(!dash);
+            if (_engine != null)
+                _engine.gameObject.SetActive(!dash);
+            if (_park != null)
+                _park.gameObject.SetActive(!dash);
             _cross.gameObject.SetActive(player == null || !player.Boarded);
             _hint.text = Hint(seated, truck, player);
             JobController jobs = JobController.Instance;
@@ -188,6 +198,7 @@ namespace Forklift.Game
             {
                 text = "F get out    I engine    Space park    W throttle    S brake    A/D steer    C camera    H horn    L headlights";
                 text += "\nK neutral    Page Up drive    Page Down reverse    M auto/manual";
+                text += "\nV cruise    [ ] signals    B hazards    F2 mirrors";
                 if (truck.Rules.Hint != null && truck.Rules.Hint.Length > 0)
                     text = truck.Rules.Hint + "\n" + text;
                 if (_horn > 0f)
@@ -227,7 +238,118 @@ namespace Forklift.Game
                 if (jobs.Wallet.StatusTimeLeft > 0.0 && jobs.Wallet.StatusText.Length > 0 && text.IndexOf(jobs.Wallet.StatusText) < 0)
                     text += "\n" + jobs.Wallet.StatusText;
             }
-            return text;
+            return StylePrompt(text);
+        }
+
+        public void SetDriveReadout(bool on)
+        {
+            if (_speed != null)
+                _speed.gameObject.SetActive(on);
+            if (_gear != null)
+                _gear.gameObject.SetActive(on);
+            if (_engine != null)
+                _engine.gameObject.SetActive(on);
+            if (_park != null)
+                _park.gameObject.SetActive(on);
+        }
+
+        public static Canvas CreateOverlay(string name)
+        {
+            var go = new GameObject(name);
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 20;
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            SetUiLayer(go);
+            return canvas;
+        }
+
+        public static void SetUiLayer(GameObject go)
+        {
+            int ui = LayerMask.NameToLayer("UI");
+            if (ui < 0)
+                ui = 5;
+            Transform[] all = go.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+                all[i].gameObject.layer = ui;
+        }
+
+        public void SetShotChrome(bool on)
+        {
+            SetDriveReadout(on);
+            if (_cash != null)
+                _cash.gameObject.SetActive(on);
+            if (_status != null)
+                _status.gameObject.SetActive(on);
+            if (_hint != null)
+                _hint.gameObject.SetActive(on);
+            if (_hintBack != null)
+                _hintBack.gameObject.SetActive(on);
+            if (_canvas != null)
+            {
+                Transform strip = _canvas.transform.Find("HudStrip");
+                if (strip != null)
+                    strip.gameObject.SetActive(on);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+        }
+
+        public static string StylePrompt(string raw)
+        {
+            if (string.IsNullOrEmpty(raw))
+                return "";
+            string[] lines = raw.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+                lines[i] = StyleLine(lines[i]);
+            return string.Join("\n", lines);
+        }
+
+        static string StyleLine(string line)
+        {
+            if (string.IsNullOrEmpty(line))
+                return line;
+            string trimmed = line.Trim();
+            if (trimmed.StartsWith("["))
+                return trimmed;
+            int colon = trimmed.IndexOf(':');
+            if (colon <= 0 || colon > 3)
+                return trimmed;
+            string key = trimmed.Substring(0, colon).Trim();
+            if (key.Length == 0 || key.Length > 3)
+                return trimmed;
+            for (int i = 0; i < key.Length; i++)
+            {
+                if (!char.IsLetter(key[i]))
+                    return trimmed;
+            }
+            return "[" + key + "] " + Verb(trimmed.Substring(colon + 1).Trim());
+        }
+
+        static string Verb(string rest)
+        {
+            if (rest == "Office laptop")
+                return "Use Office laptop";
+            if (rest == "Tool store")
+                return "Open Tool store";
+            if (rest == "Parts counter")
+                return "Open Parts counter";
+            if (rest == "Job board")
+                return "Open Job board";
+            if (rest == "Mechanic view")
+                return "Open Mechanic view";
+            if (rest == "Paycheck")
+                return "Read Paycheck";
+            if (rest == "Bay forklift")
+                return "Service Bay forklift";
+            return rest;
         }
 
         Text PixelLabel(Transform parent, string name, float x, float y, float width, float height, int size, TextAnchor align)

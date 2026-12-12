@@ -48,6 +48,11 @@ namespace Forklift.Game
             Load,
             BuyLot,
             Cancel,
+            SignalLeft,
+            SignalRight,
+            Hazards,
+            Cruise,
+            Mirrors,
         }
 
         public enum Axis
@@ -216,9 +221,18 @@ namespace Forklift.Game
                     case Action.Load:
                         return KeyCode.U;
                     case Action.BuyLot:
+                    case Action.Hazards:
                         return KeyCode.B;
                     case Action.Cancel:
                         return KeyCode.Escape;
+                    case Action.SignalLeft:
+                        return KeyCode.LeftBracket;
+                    case Action.SignalRight:
+                        return KeyCode.RightBracket;
+                    case Action.Cruise:
+                        return KeyCode.V;
+                    case Action.Mirrors:
+                        return KeyCode.F2;
                     default:
                         return KeyCode.None;
                 }

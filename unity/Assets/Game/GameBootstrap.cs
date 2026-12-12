@@ -15,6 +15,7 @@ namespace Forklift.Game
             try
             {
                 var host = new GameObject("Game");
+                DaylightRig.Install();
                 StreetBuilder.Build();
                 var prefab = StreetBuilder.LoadBaked("lightbody_city");
                 var truck = VehicleController.BuildRig(prefab);

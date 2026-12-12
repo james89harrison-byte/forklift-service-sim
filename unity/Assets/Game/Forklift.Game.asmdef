@@ -1,7 +1,7 @@
 {
   "name": "Forklift.Game",
   "rootNamespace": "Forklift.Game",
-  "references": ["Forklift.Core", "UnityEngine.UI", "Unity.RenderPipelines.Universal.Runtime"],
+  "references": ["Forklift.Core", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

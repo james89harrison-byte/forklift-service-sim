@@ -33,6 +33,10 @@ namespace Forklift.Game
         public bool Occupied { get; private set; }
         public bool HeadlightsOn { get; private set; }
         public int View;
+        public SignalState Signals { get; private set; }
+        public CruiseControl Cruise { get; private set; }
+        public MirrorRig Mirrors { get; private set; }
+        public DashboardUi Dash { get; private set; }
 
         Rigidbody _rb;
         WheelCollider[] _wheels;
@@ -172,6 +176,8 @@ namespace Forklift.Game
         {
             _spec = VehicleSpec.Lightbody();
             Model = new TruckModel(_spec);
+            Signals = new SignalState();
+            Cruise = new CruiseControl();
             _rb = GetComponent<Rigidbody>();
             _wheels = new WheelCollider[4];
             _pivots = new Transform[4];
@@ -204,7 +210,29 @@ namespace Forklift.Game
                 _rb.automaticCenterOfMass = false;
                 _rb.centerOfMass = new Vector3(_spec.CenterOfMass.X, _spec.CenterOfMass.Y, _spec.CenterOfMass.Z);
             }
+            Mirrors = gameObject.AddComponent<MirrorRig>();
+            Dash = gameObject.AddComponent<DashboardUi>();
+            gameObject.AddComponent<TurnSignals>();
             ApplyView();
+        }
+
+        public void SetHeadlights(bool on)
+        {
+            HeadlightsOn = on;
+            if (_lamps == null)
+                return;
+            for (int i = 0; i < _lamps.Length; i++)
+            {
+                if (_lamps[i] != null)
+                    _lamps[i].enabled = on;
+            }
+        }
+
+        public void SetParkingBrake(bool on)
+        {
+            _park = on;
+            if (_park && Cruise != null)
+                Cruise.Disengage();
         }
 
         public bool NearDoor(Vector3 world)
@@ -235,6 +263,8 @@ namespace Forklift.Game
                 return;
             Occupied = false;
             _park = true;
+            if (Cruise != null)
+                Cruise.Disengage();
             var center = new Float3(0f, 0.85f, 0f);
             var half = new Float3(0.95f, 0.425f, 2.6f);
             var door = new Float3(-1.05f, 0.9f, 0.45f);
@@ -272,7 +302,7 @@ namespace Forklift.Game
                     Exit(_player);
             }
             if (GameInput.Pressed(GameInput.Action.ParkingBrake))
-                _park = !_park;
+                SetParkingBrake(!_park);
             if (GameInput.Pressed(GameInput.Action.Engine))
                 Model.Power.RequestIgnition();
             if (GameInput.Pressed(GameInput.Action.AutoManual))
@@ -301,11 +331,17 @@ namespace Forklift.Game
                 ApplyView();
             }
             if (GameInput.Pressed(GameInput.Action.Headlights))
-            {
-                HeadlightsOn = !HeadlightsOn;
-                for (int i = 0; i < _lamps.Length; i++)
-                    _lamps[i].enabled = HeadlightsOn;
-            }
+                SetHeadlights(!HeadlightsOn);
+            if (Signals != null && GameInput.Pressed(GameInput.Action.SignalLeft))
+                Signals.PressLeft();
+            if (Signals != null && GameInput.Pressed(GameInput.Action.SignalRight))
+                Signals.PressRight();
+            if (Signals != null && GameInput.Pressed(GameInput.Action.Hazards))
+                Signals.PressHazards();
+            if (Cruise != null && GameInput.Pressed(GameInput.Action.Cruise))
+                Cruise.TryToggle(Model.Power.Running, Model.Power.Gear, _park, ForwardSpeed);
+            if (Mirrors != null && GameInput.Pressed(GameInput.Action.Mirrors))
+                Mirrors.Toggle();
             if (GameInput.Pressed(GameInput.Action.Horn) && Horned != null)
                 Horned();
             Look();
@@ -339,16 +375,21 @@ namespace Forklift.Game
             if (_rb == null || Model == null || _wheels == null)
                 return;
             float speed = ForwardSpeed;
-            float throttle = 0f;
+            float pedal = 0f;
             float brake = 0f;
             float steer = 0f;
             if (Occupied)
             {
-                throttle = GameInput.Held(GameInput.Action.Throttle) ? 1f : 0f;
+                pedal = GameInput.Held(GameInput.Action.Throttle) ? 1f : 0f;
                 brake = GameInput.Held(GameInput.Action.Brake) ? 1f : 0f;
                 steer = GameInput.AxisValue(GameInput.Axis.Steer);
                 _rb.WakeUp();
             }
+            float merged = Cruise != null
+                ? Cruise.Throttle(pedal, speed, Model.Power.Running, Model.Power.Gear, _park, brake)
+                : pedal;
+            float cruisePart = Cruise != null && Cruise.Engaged ? merged : 0f;
+            float throttle = Model.ApplyThrottleInput(pedal, cruisePart);
             Model.Step(Time.fixedDeltaTime, throttle, brake, steer, _park, speed);
             for (int i = 0; i < _wheels.Length && i < 4; i++)
             {

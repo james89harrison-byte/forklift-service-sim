@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Forklift.Game
 {
-    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four. M3b adds six mechanic shots.
+    /// Fixed cameras, written after the street has settled. M1 keeps five shots. M2 adds four. M3b adds six mechanic shots. M6 adds three. M7 adds five.
     public sealed class ShotRunner : MonoBehaviour
     {
         IEnumerator Start()
@@ -87,6 +87,7 @@ namespace Forklift.Game
                 CaptureMechanic(dir);
                 CaptureBusiness(dir);
                 CaptureOpening(dir);
+                CaptureWorld(dir, truck);
             }
             catch (System.Exception ex)
             {
@@ -179,16 +180,9 @@ namespace Forklift.Game
             if (hidePrompt && Hud.Instance != null)
                 Hud.Instance.HidePromptForShot();
             Canvas.ForceUpdateCanvases();
-            cam.Render();
-            cam.Render();
-            var prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-            tex.Apply();
+            Texture2D tex = RenderShot(cam);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             cam.targetTexture = null;
-            RenderTexture.active = prev;
             rt.Release();
             if (ui)
                 BindUi(cam, false);
@@ -256,6 +250,172 @@ namespace Forklift.Game
             Canvas.ForceUpdateCanvases();
             Capture(dir, "m6_startup_screen", shop.ShotAnchor.position, shop.ShotLook.position, 52f, true, true);
             opening.Hide();
+        }
+
+        static void CaptureWorld(string dir, VehicleController truck)
+        {
+            PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+            if (truck == null || player == null)
+                throw new System.InvalidOperationException("M7 shots need the truck and the player");
+            DaylightRig rig = DaylightRig.Instance != null ? DaylightRig.Instance : DaylightRig.Install();
+            Vector3 widePos = truck.transform.TransformPoint(new Vector3(-7f, 3.8f, -12f));
+            Vector3 wideLook = truck.transform.TransformPoint(new Vector3(0f, 0.9f, 0.5f));
+            rig.Apply(DaylightRig.DaylightPreset.Midday);
+            Capture(dir, "m7_daylight_a", widePos, wideLook, 40f, false, true);
+            rig.Apply(DaylightRig.DaylightPreset.Afternoon);
+            Capture(dir, "m7_daylight_b", widePos, wideLook, 40f, false, true);
+            rig.Apply(DaylightRig.DaylightPreset.Midday);
+
+            Vector3 pad = new Vector3(10f, 1.2f, -30f);
+            Capture(dir, "m7_yard_dressing", new Vector3(-8f, 7.2f, -14f), pad, 48f, false, true);
+
+            if (!truck.Owned)
+                truck.Owned = true;
+            if (!truck.Occupied)
+                truck.Enter(player);
+            truck.View = 0;
+            truck.SetParkingBrake(false);
+            truck.Model.Power.Running = true;
+            truck.Model.Power.Rpm = 1680f;
+            truck.Model.Power.Gear = 3;
+            float showMps = 34f / Units.MpsToMph;
+            truck.Model.SpeedMps = showMps;
+            truck.Model.SpeedMph = 34f;
+            truck.SetHeadlights(true);
+            if (truck.Signals != null)
+            {
+                truck.Signals.Left = false;
+                truck.Signals.Right = false;
+                truck.Signals.Hazards = false;
+                truck.Signals.PressLeft();
+                truck.Signals.BlinkOn = true;
+            }
+            if (truck.Cruise != null)
+            {
+                truck.Cruise.Engaged = true;
+                truck.Cruise.TargetSpeedMps = showMps;
+            }
+            if (truck.Dash != null)
+            {
+                truck.Dash.Ensure();
+                truck.Dash.Refresh();
+            }
+            TurnSignals lamps = truck.GetComponent<TurnSignals>();
+            if (lamps != null)
+                lamps.Refresh();
+            if (Hud.Instance != null)
+                Hud.Instance.SetShotChrome(false);
+            Vector3 cab = truck.transform.TransformPoint(new Vector3(-0.35f, 1.32f, 0.35f));
+            Vector3 cabLook = truck.transform.TransformPoint(new Vector3(-0.05f, 1.15f, 6f));
+            Capture(dir, "m7_cab_dashboard", cab, cabLook, 62f, true, true);
+            if (truck.Mirrors != null)
+            {
+                truck.Mirrors.SetEnabled(true);
+                truck.Mirrors.RenderNow();
+                truck.Mirrors.RenderNow();
+            }
+            if (truck.Dash != null)
+                truck.Dash.Refresh();
+            Canvas.ForceUpdateCanvases();
+            Capture(dir, "m7_mirrors", cab, cabLook, 62f, true, true);
+        }
+
+        static Texture2D RenderShot(Camera cam)
+        {
+            cam.Render();
+            cam.Render();
+            Texture2D cabTex = ReadRt(cam.targetTexture, TextureFormat.RGB24);
+            CompositeHud(cabTex);
+            return cabTex;
+        }
+
+        static void CompositeHud(Texture2D cabTex)
+        {
+            var canvases = new List<Canvas>();
+            if (DashboardUi.Overlay != null && DashboardUi.Overlay.gameObject.activeInHierarchy)
+                canvases.Add(DashboardUi.Overlay);
+            if (MirrorRig.Overlay != null && MirrorRig.Overlay.gameObject.activeInHierarchy)
+                canvases.Add(MirrorRig.Overlay);
+            if (canvases.Count == 0 || cabTex == null)
+                return;
+            var hudRt = new RenderTexture(cabTex.width, cabTex.height, 24, RenderTextureFormat.ARGB32);
+            var go = new GameObject("CabHudCapture");
+            var hudCam = go.AddComponent<Camera>();
+            hudCam.clearFlags = CameraClearFlags.SolidColor;
+            hudCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            hudCam.cullingMask = 1 << UiLayer();
+            hudCam.nearClipPlane = 0.01f;
+            hudCam.farClipPlane = 20f;
+            hudCam.targetTexture = hudRt;
+            hudCam.allowMSAA = false;
+            var hudData = hudCam.GetUniversalAdditionalCameraData();
+            hudData.renderPostProcessing = false;
+            hudData.renderShadows = false;
+            Texture2D hudTex = null;
+            try
+            {
+                for (int i = 0; i < canvases.Count; i++)
+                {
+                    canvases[i].renderMode = RenderMode.ScreenSpaceCamera;
+                    canvases[i].worldCamera = hudCam;
+                    canvases[i].planeDistance = 0.05f;
+                }
+                Canvas.ForceUpdateCanvases();
+                hudCam.Render();
+                hudTex = ReadRt(hudRt, TextureFormat.RGBA32);
+                AlphaOver(cabTex, hudTex);
+            }
+            finally
+            {
+                for (int i = 0; i < canvases.Count; i++)
+                {
+                    if (canvases[i] == null)
+                        continue;
+                    canvases[i].renderMode = RenderMode.ScreenSpaceOverlay;
+                    canvases[i].worldCamera = null;
+                    canvases[i].sortingOrder = 20;
+                }
+                if (hudTex != null)
+                    Object.DestroyImmediate(hudTex);
+                hudCam.targetTexture = null;
+                Object.DestroyImmediate(go);
+                hudRt.Release();
+                Object.DestroyImmediate(hudRt);
+            }
+        }
+
+        static void AlphaOver(Texture2D cabTex, Texture2D hudTex)
+        {
+            Color32[] cab = cabTex.GetPixels32();
+            Color32[] hud = hudTex.GetPixels32();
+            int n = cab.Length < hud.Length ? cab.Length : hud.Length;
+            for (int i = 0; i < n; i++)
+            {
+                float a = hud[i].a / 255f;
+                float inv = 1f - a;
+                cab[i].r = (byte)(hud[i].r * a + cab[i].r * inv);
+                cab[i].g = (byte)(hud[i].g * a + cab[i].g * inv);
+                cab[i].b = (byte)(hud[i].b * a + cab[i].b * inv);
+            }
+            cabTex.SetPixels32(cab);
+            cabTex.Apply();
+        }
+
+        static Texture2D ReadRt(RenderTexture rt, TextureFormat format)
+        {
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, format, false);
+            tex.ReadPixels(new Rect(0f, 0f, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            return tex;
+        }
+
+        static int UiLayer()
+        {
+            int ui = LayerMask.NameToLayer("UI");
+            return ui < 0 ? 5 : ui;
         }
 
         static void CaptureMechanic(string dir)
@@ -395,16 +555,9 @@ namespace Forklift.Game
             if (Hud.Instance != null)
                 Hud.Instance.HidePromptForShot();
             Canvas.ForceUpdateCanvases();
-            cam.Render();
-            cam.Render();
-            RenderTexture prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-            tex.Apply();
+            Texture2D tex = RenderShot(cam);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             cam.targetTexture = prevTarget;
-            RenderTexture.active = prev;
             rt.Release();
             if (ui)
                 BindUi(cam, false);

@@ -26,7 +26,7 @@ Chapters 2–4 are not in the current build.
 Unity, on the downtown street:
 
 - **On foot:** WASD walks, mouse looks, Shift runs, Space jumps, Esc frees the mouse, click captures it, F3 toggles the FPS counter. **E** interacts. **E** at the Lightbody's driver door buys it for $4,500. **F** gets in once you own it, and gets out when you are slow. At the job desk, **E** opens the board and **1** to **3** accept a card. Inside the diagnose panel, **1** to **4** run checks and **5** to **8** name the fault. **E** or **Esc** closes an invoice. **E** at the cot ends the day.
-- **Lightbody:** the nose is +Z and the driver side is -X. W throttle, S service brake (not reverse), A/D steer, Space parking brake, H horn, L headlights. I is the ignition key. The truck starts with the engine off and the parking brake on. K is neutral. Page Up selects drive, Page Down selects reverse. M toggles automatic and manual. C cycles cab, hood, and chase. The mouse looks around in the cab and on the hood (yaw about ±80 degrees, pitch about -35 to 22). F gets out from any of those cameras when speed is under 2 m/s.
+- **Lightbody:** the nose is +Z and the driver side is -X. W throttle, S service brake (not reverse), A/D steer, Space parking brake, H horn, L headlights. I is the ignition key. The truck starts with the engine off and the parking brake on. K is neutral. Page Up selects drive, Page Down selects reverse. M toggles automatic and manual. C cycles cab, hood, and chase. The mouse looks around in the cab and on the hood (yaw about ±80 degrees, pitch about -35 to 22). F gets out from any of those cameras when speed is under 2 m/s. **V** holds cruise once the engine is running, a forward gear is in, the parking brake is off, and speed is at least 12 mph. Brake, the parking brake, neutral, reverse, or stopping the engine cancels it. **[** and **]** are the turn signals (each cancels the other), **B** is the hazards, and **F2** toggles the side mirrors (off until then; each mirror is 256×128 and they update on alternating frames). The cab and chase cameras show a gauge cluster: tach, speed, gear, fuel, temperature, and the signal, hazard, cruise, headlight, and park lamps.
 
 The frozen Godot build still uses this map:
 
@@ -69,6 +69,10 @@ Realistic and grounded, in the vein of American Truck Simulator and Farming Simu
 ## Milestones (Chapter 1)
 1. **M1 Unity first playable (done):** open `unity/`, press Play on `Main.unity`, walk the downtown street, and drive the Lightbody. The truck is parked on the south curb.
 2. **M2 Unity wallet, clock, job board (done):** start with $6,000 at 8:00 AM. The Lightbody is for sale at $4,500. **E** at the south-yard desk opens 1 to 3 job cards (no crane jobs). Accept one, buy the truck, drive to the SITE pad, diagnose, swap the part (instant stub), and read the invoice. The day ends at 6:00 PM or when you sleep at the cot. The mechanic view, parts buying, and month bills are not in this milestone.
+**M6 dealer opening (done):** Pellam Lift on the south lot, Chapter 0 pay, and the startup gate.
+
+**M7 world and polish:** runtime ACES tonemapping, bloom, and color, with two daylight presets (crisp midday and a warm afternoon). Roadside lamps and hydrants, yard gravel, containers, pallets, and a lot fence, plus instanced trees and grass clear of the lane. Cruise, signals, hazards, mirrors, and the cab gauges.
+
 The frozen Godot reference, in the order it was built:
 
 - **Greybox:** test zone and first-person movement. The player starts on foot at the storage unit. A beater pickup and the F-750 (rear-curbside crane, VehicleBody3D) sit on a used lot; look at a truck and E buys it, F enters only an owned truck. F4 toggles a debug drive on the F-750, and that counts as having the crane truck.
@@ -76,7 +80,7 @@ The frozen Godot reference, in the order it was built:
 - **Business systems:** calendar, month-end bills, the rates screen, customers, rivals, the parts counter, the tool store, the lot goal, and one save. The tool store grants `ToolInventory` ids. The parts counter stocks a part the repair is waiting on. The rest of the city is still open.
 - **Polish:** art, audio, UI, gamepad, a save, and RX 6800 performance tuning.
 
-**Later list:** crane truck, F-750, signals, cruise, hazards, mirrors, gamepad. Month bills and insolvency (M4). Customers, rivals, and the ledger (M4). A real forklift model. Real parts buying and waiting on parts (M3). The diagnose line "R: repair view" (M3b). Tools gating and the board's "Requires:" line (M3a). The card fee (M4). Crane jobs and the crane truck (not planned for this port). PR #15 Chapter 0.
+**Later list:** crane truck, F-750, gamepad. Crane jobs and the crane truck are not planned for this port.
 
 ## Future milestones (not in this build)
 1. **Chapter 2 — Shop:** build the shop in phases (pad, building, bays). Starts small; upgradable and expandable, with more used trucks.

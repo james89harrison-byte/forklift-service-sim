@@ -2,7 +2,9 @@ using System;
 
 namespace Forklift.Core
 {
-    /// Steering, brakes, drag, and grip for the Lightbody. No air brakes, cruise, or signals.
+    /// Steering, brakes, drag, and grip for the Lightbody. No air brakes.
+    /// Cruise is not computed here. CruiseControl owns the set-speed formula, and
+    /// ApplyThrottleInput merges that command with the pedal before Step.
     public sealed class TruckModel
     {
         public readonly VehicleSpec Spec;
@@ -44,6 +46,15 @@ namespace Forklift.Core
                     return "RUNNING";
                 return "ENGINE OFF";
             }
+        }
+
+        /// The larger of the pedal and a cruise command. A command at or below zero leaves the pedal alone.
+        public float ApplyThrottleInput(float pedal, float cruiseThrottle)
+        {
+            pedal = Clamp(pedal, 0f, 1f);
+            if (cruiseThrottle <= 0f)
+                return pedal;
+            return Math.Max(pedal, Clamp(cruiseThrottle, 0f, 1f));
         }
 
         public void Step(float dt, float throttle, float brakePedal, float steerAxis, bool parkingBrake, float speedMps)
