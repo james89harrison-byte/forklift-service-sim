@@ -1,0 +1,79 @@
+{
+  "comment": "Each tool reads part condition. The session turns that into volts, PSI, percent, or thickness.",
+  "tools": [
+    {
+      "id": "multimeter",
+      "tool": "multimeter",
+      "name": "Multimeter",
+      "variant": "any",
+      "readings": [
+        {"part": "battery", "kind": "volts"},
+        {"part": "starter_battery", "kind": "volts"},
+        {"part": "fuse", "kind": "continuity"},
+        {"part": "starter", "kind": "starter_circuit"},
+        {"part": "contactor", "kind": "contactor"}
+      ]
+    },
+    {
+      "id": "hyd_gauge",
+      "tool": "hyd_gauge",
+      "name": "Hydraulic pressure gauge",
+      "variant": "any",
+      "readings": [
+        {"part": "mast_hose", "kind": "pressure"},
+        {"part": "lift_cylinder", "kind": "pressure"}
+      ]
+    },
+    {
+      "id": "visual",
+      "tool": "hand_tools",
+      "name": "Visual inspection",
+      "variant": "any",
+      "readings": [
+        {"part": "mast_hose", "kind": "leak"},
+        {"part": "steer_hose", "kind": "leak"},
+        {"part": "drive_tire", "kind": "tire"},
+        {"part": "mast_chain", "kind": "chain_look"}
+      ]
+    },
+    {
+      "id": "chain_gauge",
+      "tool": "chain_gauge",
+      "name": "Chain wear gauge",
+      "variant": "any",
+      "readings": [
+        {"part": "mast_chain", "kind": "chain"}
+      ]
+    },
+    {
+      "id": "code_reader",
+      "tool": "code_reader",
+      "name": "Fault-code reader",
+      "variant": "electric",
+      "readings": [
+        {"part": "battery", "kind": "code"},
+        {"part": "contactor", "kind": "code"},
+        {"part": "traction_motor", "kind": "code"}
+      ]
+    },
+    {
+      "id": "lpg_leak",
+      "tool": "lpg_detector",
+      "name": "LPG leak check",
+      "variant": "lpg",
+      "readings": [
+        {"part": "lpg_regulator", "kind": "soap"},
+        {"part": "lpg_hose", "kind": "soap"}
+      ]
+    },
+    {
+      "id": "brake_gauge",
+      "tool": "brake_gauge",
+      "name": "Brake measuring tool",
+      "variant": "any",
+      "readings": [
+        {"part": "brake_shoes", "kind": "brake"}
+      ]
+    }
+  ]
+}

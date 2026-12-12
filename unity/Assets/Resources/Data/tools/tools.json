@@ -1,0 +1,21 @@
+{
+  "comment": "Repair gate names and categories. Prices are checked against Economy.tool_price. The store catalog is catalog.json.",
+  "tools": [
+    {"id": "hand_tools", "name": "Basic hand tool set", "category": "hand", "price": 1500},
+    {"id": "ratchet", "name": "Ratchet / socket set", "category": "hand", "price": 65},
+    {"id": "impact", "name": "Impact gun", "category": "power", "price": 240},
+    {"id": "multimeter", "name": "Multimeter", "category": "diag", "price": 150},
+    {"id": "hyd_gauge", "name": "Hydraulic pressure gauge kit", "category": "diag", "price": 400},
+    {"id": "code_reader", "name": "Fault-code reader", "category": "diag", "price": 1200},
+    {"id": "jack", "name": "Floor jack and jack stands", "category": "lift", "price": 400},
+    {"id": "torque_wrench", "name": "Torque wrench", "category": "hand", "price": 200},
+    {"id": "grease_gun", "name": "Grease gun", "category": "lube", "price": 50},
+    {"id": "hose_crimper", "name": "Hose crimper", "category": "shop", "price": 2500},
+    {"id": "chain_gauge", "name": "Chain wear gauge", "category": "diag", "price": 60},
+    {"id": "lpg_detector", "name": "LPG leak detector", "category": "diag", "price": 100},
+    {"id": "battery_beam", "name": "Battery lifting beam", "category": "lift", "price": 900},
+    {"id": "drain_pan", "name": "Fluid drain pan", "category": "fluid", "price": 35},
+    {"id": "brake_gauge", "name": "Brake measuring tool", "category": "diag", "price": 85},
+    {"id": "tire_press", "name": "Tire press access", "category": "shop", "price": 1800}
+  ]
+}
