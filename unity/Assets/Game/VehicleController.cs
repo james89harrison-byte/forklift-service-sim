@@ -8,9 +8,6 @@ namespace Forklift.Game
     /// Lightbody '90 MD Utility. Root +Z is the nose. Driver side is -X.
     public sealed class VehicleController : MonoBehaviour
     {
-        // M2 replaces this with the purchase. M1 the truck is simply there.
-        public const bool DebugOwned = true;
-
         public const string DisplayName = "Lightbody";
 
         // Prefab wheel centers, yawed +90 into root space. Y is raised by
@@ -29,6 +26,7 @@ namespace Forklift.Game
         static readonly string[] WheelNames = { "FL", "FR", "RL", "RR" };
 
         public event Action Horned;
+        public event Action<float> Travelled;
 
         public readonly Boarding Rules = new Boarding();
         public TruckModel Model { get; private set; }
@@ -51,8 +49,14 @@ namespace Forklift.Game
         float _chaseYaw;
         float _chasePitch = -14f;
         bool _park = true;
+        Vector3 _travelFrom;
+        bool _travelReady;
 
-        public bool Owned { get { return DebugOwned; } }
+        public bool Owned;
+        public bool IsMoving
+        {
+            get { return Occupied && _rb != null && _rb.linearVelocity.magnitude > 0.4f; }
+        }
         public bool ParkingBrake { get { return _park; } }
         public string CameraName { get { return View == 0 ? "CAB" : (View == 1 ? "HOOD" : "CHASE"); } }
 
@@ -206,7 +210,7 @@ namespace Forklift.Game
 
         public void Enter(PlayerController player)
         {
-            if (Occupied || player == null)
+            if (!Owned || Occupied || player == null)
                 return;
             Occupied = true;
             _player = player;
@@ -370,6 +374,14 @@ namespace Forklift.Game
             planar.y = 0f;
             if (planar.magnitude > 0.35f && Model.DragForce > 0f)
                 _rb.AddForce(-planar.normalized * Model.DragForce, ForceMode.Force);
+            if (Occupied && _travelReady && Travelled != null)
+            {
+                float step = Vector3.Distance(_rb.position, _travelFrom);
+                if (step > 0.02f && step < 3f)
+                    Travelled(step);
+            }
+            _travelFrom = _rb.position;
+            _travelReady = true;
         }
 
         void ApplyView()

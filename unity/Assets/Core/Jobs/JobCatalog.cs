@@ -123,8 +123,7 @@ namespace Forklift.Core
 
         sealed class CatalogFile
         {
-            [JsonProperty("comment")] public string Comment;
-            [JsonProperty("jobs")] public List<JobDef> Jobs;
+            [JsonProperty("jobs")] public List<JobDef> Jobs = new List<JobDef>();
         }
     }
 }

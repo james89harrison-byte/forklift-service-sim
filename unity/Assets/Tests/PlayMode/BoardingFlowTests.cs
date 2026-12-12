@@ -25,6 +25,7 @@ namespace Forklift.Tests
             _truckGo = VehicleController.BuildRig(null);
             _truckGo.transform.position = new Vector3(0f, 0.5f, 0f);
             _truck = _truckGo.GetComponent<VehicleController>();
+            _truck.Owned = true;
             Vector3 door = _truck.DoorWorld;
             door.y = 0.05f;
             _player = PlayerController.Create(door + new Vector3(-1.2f, 0f, 0f), 90f);

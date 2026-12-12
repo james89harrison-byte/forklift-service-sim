@@ -19,6 +19,7 @@ namespace Forklift.Game
         Vector3 _planar;
         float _vertical;
 
+        public bool MenuLocked;
         public bool Boarded { get { return _boarded; } }
         public Camera Eye { get { return _cam; } }
         public CharacterController Body { get { return _cc; } }
@@ -85,6 +86,8 @@ namespace Forklift.Game
 
         void Update()
         {
+            if (MenuLocked)
+                return;
             if (GameInput.Pressed(GameInput.Action.FreeMouse))
             {
                 bool locked = Cursor.lockState == CursorLockMode.Locked;

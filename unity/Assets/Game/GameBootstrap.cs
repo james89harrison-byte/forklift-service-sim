@@ -19,7 +19,7 @@ namespace Forklift.Game
                 var truck = VehicleController.BuildRig(prefab);
                 truck.transform.position = new Vector3(0f, 0.021f, -3.35f);
                 truck.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
-                PlayerController.Create(new Vector3(8f, 0.11f, -6.8f), 270f);
+                var player = PlayerController.Create(new Vector3(8f, 0.11f, -6.8f), 270f);
                 var hud = Hud.Create();
                 if (StreetBuilder.Missing.Count > 0)
                     hud.ShowArtMissing();
@@ -27,6 +27,12 @@ namespace Forklift.Game
                 if (body != null)
                     body.Horned += hud.PulseHorn;
                 string run = System.Environment.GetEnvironmentVariable("FORKLIFT_RUN");
+                if (scene == "Main")
+                {
+                    var world = JobWorld.BuildStreet(truck.transform);
+                    var jobs = host.AddComponent<JobController>();
+                    jobs.Configure(world, body, player, hud, JobController.ShotSeed, run == "shots");
+                }
                 if (run == "shots")
                     host.AddComponent<ShotRunner>();
                 if (run == "perf" || scene == "Perf")

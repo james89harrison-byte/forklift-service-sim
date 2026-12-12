@@ -1,3 +1,4 @@
+using Forklift.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,7 @@ namespace Forklift.Game
     public sealed class Hud : MonoBehaviour
     {
         public static Hud Instance { get; private set; }
+        public Canvas Canvas { get { return _canvas; } }
 
         Text _speed;
         Text _gear;
@@ -17,6 +19,9 @@ namespace Forklift.Game
         Text _cross;
         Text _fps;
         Text _art;
+        Text _cash;
+        Text _status;
+        Canvas _canvas;
         bool _showFps;
         float _fpsAccum;
         int _fpsFrames;
@@ -36,8 +41,8 @@ namespace Forklift.Game
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvasGo = new GameObject("Canvas");
             canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas = canvasGo.AddComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -58,6 +63,8 @@ namespace Forklift.Game
             _art.color = new Color(1f, 0.85f, 0.4f);
             _art.text = "Art not baked. Use Forklift > Bake Art.";
             _art.gameObject.SetActive(false);
+            _cash = PixelLabel(canvasGo.transform, "Cash", 16f, 16f, 420f, 40f, 28, TextAnchor.UpperLeft);
+            _status = PixelLabel(canvasGo.transform, "Status", 16f, 80f, 980f, 160f, 22, TextAnchor.UpperLeft);
         }
 
         public void ShowArtMissing()
@@ -115,24 +122,60 @@ namespace Forklift.Game
             _prompt.text = prompt;
             _cross.gameObject.SetActive(player == null || !player.Boarded);
             _hint.text = Hint(seated, truck, player);
+            JobController jobs = JobController.Instance;
+            if (jobs != null && jobs.Wallet != null && jobs.Flow != null && jobs.Calendar != null && jobs.Clock != null)
+            {
+                _cash.text = Economy.Money(jobs.Wallet.Cash);
+                string line = jobs.Calendar.Text() + "  " + jobs.Clock.Text() + "    Rep " + jobs.Flow.Reputation.ToString();
+                if (jobs.Wallet.IsNegative)
+                    line += "\nCash is negative";
+                string jobLine = jobs.Flow.HudJob();
+                if (jobLine.Length > 0)
+                    line += "\n" + jobLine;
+                _status.text = line;
+            }
         }
 
         string Hint(bool seated, VehicleController truck, PlayerController player)
         {
+            string text;
             if (seated && truck != null)
             {
-                string text = "F get out    I engine    Space park    W throttle    S brake    A/D steer    C camera    H horn    L headlights";
+                text = "F get out    I engine    Space park    W throttle    S brake    A/D steer    C camera    H horn    L headlights";
                 text += "\nK neutral    Page Up drive    Page Down reverse    M auto/manual";
                 if (truck.Rules.Hint != null && truck.Rules.Hint.Length > 0)
                     text = truck.Rules.Hint + "\n" + text;
                 if (_horn > 0f)
                     text += "    HONK";
-                return text;
             }
-            string foot = "WASD walk    Shift run    Space jump    Mouse look";
-            if (!Application.isBatchMode && Cursor.lockState != CursorLockMode.Locked)
-                foot = "Click to capture the mouse\n" + foot;
-            return foot;
+            else
+            {
+                text = "WASD walk    Shift run    Space jump    Mouse look";
+                if (!Application.isBatchMode && Cursor.lockState != CursorLockMode.Locked && (player == null || !player.MenuLocked))
+                    text = "Click to capture the mouse\n" + text;
+            }
+            JobController jobs = JobController.Instance;
+            if (jobs != null && jobs.Flow != null && jobs.Wallet != null)
+            {
+                string extra = jobs.Flow.HintFor(jobs.NearForklift(), jobs.NearTerminal());
+                if (extra.Length == 0 && jobs.NearCot())
+                    extra = "E: Sleep until morning";
+                if (extra.Length > 0 && text.IndexOf(extra) < 0)
+                    text += "\n" + extra;
+                if (jobs.Wallet.StatusTimeLeft > 0.0 && jobs.Wallet.StatusText.Length > 0 && text.IndexOf(jobs.Wallet.StatusText) < 0)
+                    text += "\n" + jobs.Wallet.StatusText;
+            }
+            return text;
+        }
+
+        Text PixelLabel(Transform parent, string name, float x, float y, float width, float height, int size, TextAnchor align)
+        {
+            Text text = Label(parent, name, new Vector2(0f, 1f), new Vector2(0f, 1f), size, align);
+            RectTransform rt = text.rectTransform;
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(width, height);
+            return text;
         }
 
         public void PulseHorn()
