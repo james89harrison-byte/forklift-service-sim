@@ -20,6 +20,7 @@ python3 "$ROOT/tools/gen_meta.py" "$PROJ" | tee "$OUT/logs/gen_meta.txt"
 grep -q "wrote 0 new" "$OUT/logs/gen_meta.txt" || fail "a hand-authored file has no .meta (gen_meta.py just wrote them; commit them)"
 if grep -rn --include='*.cs' -E 'using UnityEngine|using UnityEditor' "$PROJ/Assets/Core"; then fail "Assets/Core must not reference UnityEngine"; fi
 for f in "$ROOT"/data/*/*.json; do python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || fail "bad json $f"; done
+bash "$ROOT/tools/sync_data.sh" --check || fail "unity job catalog is out of date with data/jobs/catalog.json (run tools/sync_data.sh)"
 
 # --- 2. plain C# tests with dotnet (works in the cloud and on the box) ------------------------
 say "dotnet tests (Assets/Core)"

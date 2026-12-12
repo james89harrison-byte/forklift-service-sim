@@ -42,9 +42,9 @@ def keep_dir(proj, root, name):
     if name.startswith(".") or name.endswith("~"):
         return False
     rel = os.path.relpath(os.path.join(root, name), proj).replace(os.sep, "/")
-    # Unity creates Assets/Resources and Baked on first bake. Those metas are either
-    # committed (Resources) or git-ignored (Baked). Do not write them here.
-    if rel == "Assets/Resources" or rel.startswith("Assets/Resources/"):
+    # Baked prefabs are generated on the box and git-ignored. Resources itself already
+    # has a meta. Resources/Data is authored (the job catalog) and needs metas from here.
+    if rel == "Assets/Resources/Baked" or rel.startswith("Assets/Resources/Baked/"):
         return False
     return True
 
