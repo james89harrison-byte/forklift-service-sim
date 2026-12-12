@@ -204,6 +204,8 @@ namespace Forklift.Game
         {
             if (Flow != null)
                 Flow.DismissPanel();
+            if (Panel != null)
+                Panel.Hide();
         }
 
         public bool NearForklift()

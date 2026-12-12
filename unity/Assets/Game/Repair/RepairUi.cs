@@ -19,6 +19,7 @@ namespace Forklift.Game
         Text _readout;
         Image _tooltipBack;
         Image _barFill;
+        GameObject _readoutBack;
         GameObject _bar;
         Transform _actions;
         readonly List<Row> _rows = new List<Row>();
@@ -89,8 +90,16 @@ namespace Forklift.Game
             _tray.color = new Color(0.9f, 0.84f, 0.7f, 1f);
             _tray.rectTransform.pivot = new Vector2(0f, 1f);
 
-            Panel(canvasGo.transform, "HintBar", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 18f), new Vector2(-80f, 56f), new Color(0.05f, 0.06f, 0.08f, 0.82f));
-            _hint = Label(canvasGo.transform, "Hint", new Vector2(0f, 0f), new Vector2(48f, 28f), new Vector2(1600f, 40f), 22, TextAnchor.MiddleLeft);
+            Image hintBar = Image(canvasGo.transform, "HintBar", new Color(0.05f, 0.06f, 0.08f, 0.88f));
+            RectTransform hintRt = hintBar.rectTransform;
+            hintRt.anchorMin = new Vector2(0f, 0f);
+            hintRt.anchorMax = new Vector2(1f, 0f);
+            hintRt.pivot = new Vector2(0.5f, 0f);
+            hintRt.offsetMin = new Vector2(36f, 16f);
+            hintRt.offsetMax = new Vector2(-36f, 80f);
+            hintBar.raycastTarget = false;
+            _hint = Label(hintBar.transform, "Hint", Vector2.zero, Vector2.zero, Vector2.zero, 22, TextAnchor.MiddleLeft);
+            Stretch(_hint.rectTransform, 20f, 8f);
             _hint.text = "Look at a bolt and hold E. It spins out, then the next. Inspect a part on the bench. Esc closes.";
 
             var cross = Label(canvasGo.transform, "Crosshair", new Vector2(0.5f, 0.5f), new Vector2(-16f, -18f), new Vector2(32f, 36f), 28, TextAnchor.MiddleCenter);
@@ -106,17 +115,25 @@ namespace Forklift.Game
             tip.anchorMax = new Vector2(0.5f, 0.5f);
             tip.pivot = new Vector2(0f, 0.5f);
             tip.anchoredPosition = new Vector2(22f, 28f);
-            tip.sizeDelta = new Vector2(280f, 78f);
-            _tooltip = Label(canvasGo.transform, "LookText", new Vector2(0.5f, 0.5f), new Vector2(32f, 4f), new Vector2(260f, 64f), 15, TextAnchor.UpperLeft);
+            tip.sizeDelta = new Vector2(320f, 104f);
+            _tooltip = Label(_tooltipBack.transform, "LookText", Vector2.zero, Vector2.zero, Vector2.zero, 18, TextAnchor.UpperLeft);
             _tooltip.raycastTarget = false;
-            _tooltip.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-            _tooltip.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            Stretch(_tooltip.rectTransform, 12f, 8f);
             _tooltipBack.raycastTarget = false;
             _tooltipBack.gameObject.SetActive(false);
 
-            _readout = Label(canvasGo.transform, "InspectReadout", new Vector2(0.5f, 0f), new Vector2(-280f, 88f), new Vector2(560f, 110f), 18, TextAnchor.MiddleCenter);
-            _readout.rectTransform.anchorMin = new Vector2(0.5f, 0f);
-            _readout.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            Image readoutBack = Image(canvasGo.transform, "InspectCard", new Color(0.05f, 0.06f, 0.08f, 0.88f));
+            RectTransform readRt = readoutBack.rectTransform;
+            readRt.anchorMin = new Vector2(0.5f, 0f);
+            readRt.anchorMax = new Vector2(0.5f, 0f);
+            readRt.pivot = new Vector2(0.5f, 0f);
+            readRt.anchoredPosition = new Vector2(0f, 100f);
+            readRt.sizeDelta = new Vector2(640f, 118f);
+            readoutBack.raycastTarget = false;
+            readoutBack.gameObject.SetActive(false);
+            _readoutBack = readoutBack.gameObject;
+            _readout = Label(readoutBack.transform, "InspectReadout", Vector2.zero, Vector2.zero, Vector2.zero, 20, TextAnchor.MiddleCenter);
+            Stretch(_readout.rectTransform, 16f, 10f);
             _readout.raycastTarget = false;
             var shadow = _readout.gameObject.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
@@ -172,7 +189,10 @@ namespace Forklift.Game
             if (_readout == null)
                 return;
             _readout.text = text ?? "";
-            _readout.gameObject.SetActive(_readout.text.Length > 0);
+            bool showReadout = _readout.text.Length > 0;
+            _readout.gameObject.SetActive(showReadout);
+            if (_readoutBack != null)
+                _readoutBack.SetActive(showReadout);
         }
 
         public string ReadoutText
@@ -266,9 +286,9 @@ namespace Forklift.Game
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             var layout = go.AddComponent<LayoutElement>();
-            layout.minHeight = 32f;
-            layout.preferredHeight = 32f;
-            var text = Label(go.transform, "Label", new Vector2(0f, 0f), new Vector2(8f, 0f), new Vector2(-16f, 0f), 16, TextAnchor.MiddleLeft);
+            layout.minHeight = 36f;
+            layout.preferredHeight = 36f;
+            var text = Label(go.transform, "Label", new Vector2(0f, 0f), new Vector2(8f, 0f), new Vector2(-16f, 0f), 20, TextAnchor.MiddleLeft);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = new Vector2(8f, 2f);
@@ -307,6 +327,15 @@ namespace Forklift.Game
             var image = go.AddComponent<Image>();
             image.color = color;
             return image;
+        }
+
+        static void Stretch(RectTransform rt, float padX, float padY)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(padX, padY);
+            rt.offsetMax = new Vector2(-padX, -padY);
         }
 
         Text Label(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)

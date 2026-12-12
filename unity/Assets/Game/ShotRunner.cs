@@ -196,7 +196,7 @@ namespace Forklift.Game
             if (Hud.Instance != null && Hud.Instance.Canvas != null)
                 UseCamera(Hud.Instance.Canvas, cam, on);
             JobController jobs = JobController.Instance;
-            if (jobs != null && jobs.Panel != null && jobs.Panel.Canvas != null)
+            if (jobs != null && jobs.Panel != null && jobs.Panel.Canvas != null && !RepairController.IsOpen)
                 UseCamera(jobs.Panel.Canvas, cam, on);
             RepairController repair = RepairController.Instance;
             if (repair != null && repair.Ui != null && repair.Ui.Canvas != null)
@@ -280,11 +280,10 @@ namespace Forklift.Game
 
         static void PoseBay(RepairController view)
         {
-            Transform deck = view.Stage.Part("seat_deck");
-            if (deck == null)
-                throw new System.InvalidOperationException("Seat deck is missing");
-            Vector3 at = deck.position;
-            view.PoseCamera(at + new Vector3(1.05f, 0.72f, 1.15f), at + new Vector3(0f, 0.05f, 0f), 42f);
+            Transform bay = view.Stage.transform;
+            Vector3 eye = bay.TransformPoint(new Vector3(2.8f, 1.75f, 3.2f));
+            Vector3 look = bay.TransformPoint(new Vector3(0.1f, 0.85f, 0.15f));
+            view.PoseCamera(eye, look, 48f);
         }
 
         static void PoseBench(RepairController view)

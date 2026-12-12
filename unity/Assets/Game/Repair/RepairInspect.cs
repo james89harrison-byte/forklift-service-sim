@@ -21,14 +21,17 @@ namespace Forklift.Game
             Wear = WearLook.Describe(state);
             Active = true;
             PartId = state.Id ?? "";
+            Mesh mesh = MeshFor(Wear.Kind, source);
+            float distance = 1.35f;
+            float scale = FitScale(mesh, camera, distance);
             var pivot = new GameObject("InspectPivot");
             pivot.transform.SetParent(camera.transform, false);
-            pivot.transform.localPosition = new Vector3(0.02f, -0.04f, 0.78f);
+            pivot.transform.localPosition = new Vector3(0f, -0.02f, distance);
             _pivot = pivot.transform;
             var meshGo = new GameObject("InspectMesh");
             meshGo.transform.SetParent(_pivot, false);
-            meshGo.transform.localScale = new Vector3(1.7f, 1.7f, 1.7f);
-            meshGo.AddComponent<MeshFilter>().sharedMesh = MeshFor(Wear.Kind, source);
+            meshGo.transform.localScale = new Vector3(scale, scale, scale);
+            meshGo.AddComponent<MeshFilter>().sharedMesh = mesh;
             var rend = meshGo.AddComponent<MeshRenderer>();
             rend.sharedMaterial = WearMaterial(Wear);
             rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -65,7 +68,7 @@ namespace Forklift.Game
         static Mesh MeshFor(string kind, Mesh source)
         {
             if (kind == "cracked_hose")
-                return PartMeshes.Rod(0.055f, 0.46f);
+                return PartMeshes.Rod(0.045f, 0.62f, 28);
             if (kind == "scored_seal")
                 return PartMeshes.Rod(0.16f, 0.05f);
             if (kind == "burnt_contact")
@@ -94,15 +97,32 @@ namespace Forklift.Game
                 mat.SetTexture("_BaseMap", tex);
             if (mat.HasProperty("_MainTex"))
                 mat.SetTexture("_MainTex", tex);
+            bool hose = wear != null && wear.Kind == "cracked_hose";
+            Color tint = hose ? new Color(0.16f, 0.15f, 0.14f) : Color.white;
             if (mat.HasProperty("_BaseColor"))
-                mat.SetColor("_BaseColor", Color.white);
+                mat.SetColor("_BaseColor", tint);
             if (mat.HasProperty("_Color"))
-                mat.SetColor("_Color", Color.white);
+                mat.SetColor("_Color", tint);
             if (mat.HasProperty("_Smoothness"))
-                mat.SetFloat("_Smoothness", 0.35f);
+                mat.SetFloat("_Smoothness", hose ? 0.22f : 0.35f);
             if (mat.HasProperty("_Metallic"))
-                mat.SetFloat("_Metallic", 0.05f);
+                mat.SetFloat("_Metallic", 0.04f);
             return mat;
+        }
+
+        static float FitScale(Mesh mesh, Camera camera, float distance)
+        {
+            float maxDim = 0.2f;
+            if (mesh != null)
+            {
+                Vector3 size = mesh.bounds.size;
+                maxDim = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+                if (maxDim < 0.05f)
+                    maxDim = 0.05f;
+            }
+            float fov = camera != null ? camera.fieldOfView : 48f;
+            float visible = 2f * distance * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            return (visible * 0.42f) / maxDim;
         }
     }
 }

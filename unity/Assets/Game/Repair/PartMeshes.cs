@@ -110,12 +110,17 @@ namespace Forklift.Game
 
         public static Mesh Rod(float radius, float height)
         {
-            string key = string.Format(CultureInfo.InvariantCulture, "rod:{0:0.###}:{1:0.###}", radius, height);
+            return Rod(radius, height, 18);
+        }
+
+        public static Mesh Rod(float radius, float height, int segs)
+        {
+            string key = string.Format(CultureInfo.InvariantCulture, "rod:{0:0.###}:{1:0.###}:{2}", radius, height, segs);
             Mesh cached;
             if (Cache.TryGetValue(key, out cached) && cached != null)
                 return cached;
             var forge = new Forge();
-            forge.Cylinder(Vector3.zero, radius, height, 18, Vector3.up);
+            forge.Cylinder(Vector3.zero, radius, height, segs, Vector3.up);
             Mesh mesh = forge.Commit(key);
             Cache[key] = mesh;
             return mesh;
@@ -370,20 +375,23 @@ namespace Forklift.Game
                 if (Vector3.Dot(dir, Vector3.up) < 0.999f)
                     basis = Quaternion.FromToRotation(Vector3.up, dir);
                 float half = height * 0.5f;
+                float circ = Mathf.PI * 2f * radius;
                 Vector3 top = center + basis * new Vector3(0f, half, 0f);
                 Vector3 bot = center + basis * new Vector3(0f, -half, 0f);
                 for (int i = 0; i < segs; i++)
                 {
                     float a0 = Mathf.PI * 2f * i / segs;
                     float a1 = Mathf.PI * 2f * (i + 1) / segs;
+                    float u0 = (i / (float)segs) * circ;
+                    float u1 = ((i + 1) / (float)segs) * circ;
                     Vector3 b0 = center + basis * new Vector3(Mathf.Cos(a0) * radius, -half, Mathf.Sin(a0) * radius);
                     Vector3 b1 = center + basis * new Vector3(Mathf.Cos(a1) * radius, -half, Mathf.Sin(a1) * radius);
                     Vector3 t0 = center + basis * new Vector3(Mathf.Cos(a0) * radius, half, Mathf.Sin(a0) * radius);
                     Vector3 t1 = center + basis * new Vector3(Mathf.Cos(a1) * radius, half, Mathf.Sin(a1) * radius);
-                    Tri(b0, t1, t0);
-                    Tri(b0, b1, t1);
-                    Tri(top, t1, t0);
-                    Tri(bot, b0, b1);
+                    Tri(b0, t1, t0, new Vector2(u0, 0f), new Vector2(u1, height), new Vector2(u0, height));
+                    Tri(b0, b1, t1, new Vector2(u0, 0f), new Vector2(u1, 0f), new Vector2(u1, height));
+                    Tri(top, t1, t0, CapUv(basis, center, top), CapUv(basis, center, t1), CapUv(basis, center, t0));
+                    Tri(bot, b0, b1, CapUv(basis, center, bot), CapUv(basis, center, b0), CapUv(basis, center, b1));
                 }
             }
 
@@ -424,30 +432,43 @@ namespace Forklift.Game
                 Vector3 b = origin + axisA - axisB;
                 Vector3 c = origin + axisA + axisB;
                 Vector3 d = origin - axisA + axisB;
+                Vector3 uDir = axisA.sqrMagnitude > 1e-8f ? axisA.normalized : Vector3.right;
+                Vector3 vDir = axisB.sqrMagnitude > 1e-8f ? axisB.normalized : Vector3.up;
                 if (Vector3.Dot(normal, Vector3.Cross(b - a, d - a)) < 0f)
-                    Quad(a, d, c, b);
+                    Quad(a, d, c, b, uDir, vDir);
                 else
-                    Quad(a, b, c, d);
+                    Quad(a, b, c, d, uDir, vDir);
             }
 
-            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            static Vector2 FaceUv(Vector3 p, Vector3 uDir, Vector3 vDir)
             {
-                Tri(a, b, c);
-                Tri(a, c, d);
+                return new Vector2(Vector3.Dot(p, uDir), Vector3.Dot(p, vDir));
             }
 
-            void Tri(Vector3 a, Vector3 b, Vector3 c)
+            static Vector2 CapUv(Quaternion basis, Vector3 center, Vector3 p)
             {
-                Add(a);
-                Add(b);
-                Add(c);
+                Vector3 local = Quaternion.Inverse(basis) * (p - center);
+                return new Vector2(local.x, local.z);
             }
 
-            void Add(Vector3 p)
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 uDir, Vector3 vDir)
+            {
+                Tri(a, b, c, FaceUv(a, uDir, vDir), FaceUv(b, uDir, vDir), FaceUv(c, uDir, vDir));
+                Tri(a, c, d, FaceUv(a, uDir, vDir), FaceUv(c, uDir, vDir), FaceUv(d, uDir, vDir));
+            }
+
+            void Tri(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+            {
+                Add(a, ua);
+                Add(b, ub);
+                Add(c, uc);
+            }
+
+            void Add(Vector3 p, Vector2 uv)
             {
                 _tris.Add(_verts.Count);
                 _verts.Add(p);
-                _uvs.Add(new Vector2(p.x + p.y, p.z));
+                _uvs.Add(uv);
             }
         }
     }

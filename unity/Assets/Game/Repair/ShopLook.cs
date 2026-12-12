@@ -42,11 +42,11 @@ namespace Forklift.Game
             rig.Ambient = field ? new Color(0.42f, 0.32f, 0.24f) : new Color(0.62f, 0.66f, 0.72f);
             rig.Background = field ? new Color(0.14f, 0.11f, 0.09f) : new Color(0.5f, 0.54f, 0.58f);
             rig.Lamp = field ? new Color(1f, 0.82f, 0.55f) : new Color(1f, 0.96f, 0.88f);
-            rig.KeyIntensity = field ? 6.8f : 5.6f;
-            rig.FillIntensity = field ? 0.9f : 1.7f;
-            rig.OverheadIntensity = field ? 1.35f : 2.5f;
-            rig.AmbientScale = field ? 0.42f : 0.55f;
-            rig.LampEmission = field ? 1.4f : 2.2f;
+            rig.KeyIntensity = field ? 18f : 28f;
+            rig.FillIntensity = field ? 3.6f : 7f;
+            rig.OverheadIntensity = field ? 6f : 12f;
+            rig.AmbientScale = field ? 0.85f : 1.25f;
+            rig.LampEmission = field ? 2.2f : 3.4f;
             rig.Roughness = field ? 0.85f : 0.55f;
             return rig;
         }
@@ -86,14 +86,16 @@ namespace Forklift.Game
             string rough = "metal_rough";
             Color paint = Color.white;
             float metal = 0f;
-            float scale = 0.85f;
+            float scale = 2f;
+            float bump = 0.45f;
             if (slot == "floor")
             {
                 albedo = "concrete_diff";
                 normal = "concrete_nor";
                 rough = "concrete_rough";
                 paint = field ? new Color(0.62f, 0.56f, 0.48f) : new Color(0.92f, 0.92f, 0.9f);
-                scale = 0.28f;
+                scale = 0.45f;
+                bump = 0.55f;
                 metal = 0f;
             }
             else if (slot == "wall")
@@ -102,7 +104,8 @@ namespace Forklift.Game
                 normal = "wall_nor";
                 rough = "wall_rough";
                 paint = field ? new Color(0.48f, 0.42f, 0.36f) : new Color(0.78f, 0.81f, 0.84f);
-                scale = 0.45f;
+                scale = 0.7f;
+                bump = 0.5f;
                 metal = field ? 0.35f : 0.55f;
             }
             else if (slot == "paint")
@@ -111,8 +114,9 @@ namespace Forklift.Game
                 normal = field ? "rust_nor" : "metal_nor";
                 rough = field ? "rust_rough" : "metal_rough";
                 paint = field ? new Color(0.55f, 0.36f, 0.1f) : new Color(0.9f, 0.68f, 0.16f);
-                scale = 1.1f;
-                metal = field ? 0.25f : 0.18f;
+                scale = field ? 2.4f : 3.2f;
+                bump = field ? 0.4f : 0.18f;
+                metal = field ? 0.25f : 0.12f;
             }
             else if (slot == "bare")
             {
@@ -120,8 +124,9 @@ namespace Forklift.Game
                 normal = field ? "rust_nor" : "metal_nor";
                 rough = field ? "rust_rough" : "metal_rough";
                 paint = field ? new Color(0.62f, 0.5f, 0.4f) : new Color(0.78f, 0.8f, 0.82f);
-                scale = 1.35f;
-                metal = field ? 0.55f : 0.88f;
+                scale = 2.2f;
+                bump = field ? 0.45f : 0.35f;
+                metal = field ? 0.55f : 0.72f;
             }
             else if (slot == "rubber")
             {
@@ -129,7 +134,8 @@ namespace Forklift.Game
                 normal = "rubber_nor";
                 rough = "rubber_rough";
                 paint = field ? new Color(0.12f, 0.1f, 0.09f) : new Color(0.16f, 0.16f, 0.17f);
-                scale = 1.4f;
+                scale = 2f;
+                bump = 0.4f;
                 metal = 0f;
             }
             else if (slot == "chest")
@@ -138,7 +144,8 @@ namespace Forklift.Game
                 normal = "metal_nor";
                 rough = "metal_rough";
                 paint = field ? new Color(0.28f, 0.22f, 0.16f) : new Color(0.22f, 0.32f, 0.42f);
-                scale = 0.9f;
+                scale = 1.6f;
+                bump = 0.35f;
                 metal = 0.4f;
             }
             SetColor(mat, paint);
@@ -159,7 +166,7 @@ namespace Forklift.Game
                 mat.SetTextureScale("_BumpMap", new Vector2(scale, scale));
                 mat.EnableKeyword("_NORMALMAP");
                 if (mat.HasProperty("_BumpScale"))
-                    mat.SetFloat("_BumpScale", 0.7f);
+                    mat.SetFloat("_BumpScale", bump);
             }
             Texture2D gloss = Smoothness(rough, rig.Roughness, metal);
             if (gloss != null && mat.HasProperty("_MetallicGlossMap"))

@@ -67,6 +67,8 @@ namespace Forklift.Game
         {
             Instance = this;
             _jobs = jobs;
+            if (_jobs.Panel != null)
+                _jobs.Panel.Hide();
             Finish = ShopLook.DefaultFinish;
             Session = LoadSession(jobs.Flow.Active.Fault);
             var stageGo = new GameObject("Stage");
@@ -122,7 +124,7 @@ namespace Forklift.Game
             ViewCamera.backgroundColor = ShopLook.Preset(Finish).Background;
             ViewCamera.depth = 20f;
             var data = go.AddComponent<UniversalAdditionalCameraData>();
-            data.renderPostProcessing = true;
+            data.renderPostProcessing = false;
             data.renderShadows = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             ViewCamera.transform.LookAt(Stage.transform.TransformPoint(new Vector3(0.05f, 0.85f, 0.15f)));

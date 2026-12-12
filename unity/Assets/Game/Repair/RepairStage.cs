@@ -81,18 +81,22 @@ namespace Forklift.Game
             {
                 Key.color = rig.Key;
                 Key.intensity = rig.KeyIntensity;
+                Key.range = 14f;
+                Key.spotAngle = 72f;
                 Key.shadows = OtherShadow() ? LightShadows.None : LightShadows.Soft;
             }
             if (Fill != null)
             {
                 Fill.color = rig.Fill;
                 Fill.intensity = rig.FillIntensity;
+                Fill.range = 16f;
                 Fill.shadows = LightShadows.None;
             }
             for (int i = 0; i < _overhead.Count; i++)
             {
                 _overhead[i].color = rig.Key;
                 _overhead[i].intensity = rig.OverheadIntensity;
+                _overhead[i].range = 11f;
                 _overhead[i].shadows = LightShadows.None;
             }
         }
@@ -285,8 +289,8 @@ namespace Forklift.Game
             Wall("Ceiling", new Vector3(0.6f, 3.42f, 0.3f), new Vector3(9.3f, 0.08f, 8.2f));
             for (int i = 0; i < 10; i++)
                 Prop("DoorSlat" + i.ToString(), PartMeshes.Dressing("slat"), "wall", new Vector3(0.15f, 0.4f + i * 0.24f, -3.58f), Vector3.one);
-            Prop("DoorRailL", PartMeshes.Dressing("mast"), "bare", new Vector3(-1.15f, 1.55f, -3.64f), new Vector3(0.35f, 1.4f, 0.35f));
-            Prop("DoorRailR", PartMeshes.Dressing("mast"), "bare", new Vector3(1.45f, 1.55f, -3.64f), new Vector3(0.35f, 1.4f, 0.35f));
+            Prop("DoorRailL", PartMeshes.Solid(new Vector3(0.08f, 2.6f, 0.08f)), "bare", new Vector3(-1.15f, 1.55f, -3.64f), Vector3.one);
+            Prop("DoorRailR", PartMeshes.Solid(new Vector3(0.08f, 2.6f, 0.08f)), "bare", new Vector3(1.45f, 1.55f, -3.64f), Vector3.one);
             BuildMachine();
             BuildBench();
             BuildLamps();
@@ -301,8 +305,8 @@ namespace Forklift.Game
             Prop("ForkLeft", PartMeshes.Dressing("fork"), "bare", new Vector3(-0.16f, 0.28f, 1.35f), Vector3.one);
             Prop("ForkRight", PartMeshes.Dressing("fork"), "bare", new Vector3(0.16f, 0.28f, 1.35f), Vector3.one);
             Prop("OverheadGuard", PartMeshes.Dressing("guard"), "paint", new Vector3(0f, 2.05f, 0.15f), Vector3.one);
-            Prop("GuardPostL", PartMeshes.Dressing("mast"), "paint", new Vector3(-0.42f, 1.25f, -0.15f), new Vector3(0.35f, 0.85f, 0.35f));
-            Prop("GuardPostR", PartMeshes.Dressing("mast"), "paint", new Vector3(0.42f, 1.25f, -0.15f), new Vector3(0.35f, 0.85f, 0.35f));
+            Prop("GuardPostL", PartMeshes.Solid(new Vector3(0.06f, 1.6f, 0.06f)), "paint", new Vector3(-0.42f, 1.25f, -0.15f), Vector3.one);
+            Prop("GuardPostR", PartMeshes.Solid(new Vector3(0.06f, 1.6f, 0.06f)), "paint", new Vector3(0.42f, 1.25f, -0.15f), Vector3.one);
             Prop("Seat", PartMeshes.Dressing("seat"), "rubber", new Vector3(0f, 0.86f, -0.28f), Vector3.one);
             Prop("EngineBlock", PartMeshes.Dressing("engine"), "bare", new Vector3(0f, 0.68f, -0.58f), Vector3.one);
             Prop("ValveCover", PartMeshes.Dressing("valve_cover"), "paint", new Vector3(0f, 0.86f, -0.58f), Vector3.one);
@@ -316,9 +320,9 @@ namespace Forklift.Game
 
         void BuildBench()
         {
-            Bench = Prop("PartsBench", PartMeshes.Dressing("plate"), "bare", BenchAt, new Vector3(3.6f, 1.2f, 2.4f)).transform;
-            Prop("BenchLegL", PartMeshes.Dressing("mast"), "bare", BenchAt + new Vector3(-0.7f, -0.4f, -0.3f), new Vector3(0.25f, 0.45f, 0.25f));
-            Prop("BenchLegR", PartMeshes.Dressing("mast"), "bare", BenchAt + new Vector3(0.7f, -0.4f, 0.3f), new Vector3(0.25f, 0.45f, 0.25f));
+            Bench = Prop("PartsBench", PartMeshes.Solid(new Vector3(1.9f, 0.06f, 1.05f)), "bare", BenchAt, Vector3.one).transform;
+            Prop("BenchLegL", PartMeshes.Solid(new Vector3(0.08f, 0.72f, 0.08f)), "bare", BenchAt + new Vector3(-0.7f, -0.4f, -0.3f), Vector3.one);
+            Prop("BenchLegR", PartMeshes.Solid(new Vector3(0.08f, 0.72f, 0.08f)), "bare", BenchAt + new Vector3(0.7f, -0.4f, 0.3f), Vector3.one);
             Prop("ToolChest", PartMeshes.Dressing("chest"), "chest", new Vector3(3.35f, 0.5f, 1.15f), Vector3.one);
         }
 
@@ -337,19 +341,19 @@ namespace Forklift.Game
                 go.transform.localPosition = spots[i];
                 var light = go.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.range = 6.5f;
+                light.range = 11f;
                 light.shadows = LightShadows.None;
                 _overhead.Add(light);
                 Prop("Fixture" + i.ToString(), PartMeshes.Dressing("cover"), "lamp", spots[i] + new Vector3(0f, 0.08f, 0f), new Vector3(1.6f, 0.6f, 3.2f));
             }
             Key = MakeLight("WorkKey", LightType.Spot, new Vector3(1.15f, 2.35f, 1.55f));
-            Key.range = 9f;
-            Key.spotAngle = 64f;
+            Key.range = 14f;
+            Key.spotAngle = 72f;
             Key.shadows = LightShadows.Soft;
             Key.shadowBias = 0.05f;
             Key.transform.LookAt(transform.TransformPoint(new Vector3(0.05f, 0.75f, 0.15f)));
             Fill = MakeLight("WorkFill", LightType.Point, new Vector3(-1.6f, 1.8f, 1.4f));
-            Fill.range = 8f;
+            Fill.range = 16f;
             Fill.shadows = LightShadows.None;
         }
 
