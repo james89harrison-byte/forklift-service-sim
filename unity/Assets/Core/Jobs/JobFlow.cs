@@ -82,10 +82,13 @@ namespace Forklift.Core
             RepairMinutes = 0;
             DriveMinutes = 0;
             // M2 stub: the truck already has the part. Once the counter has sold stock, the bin keeps what was bought.
-            if (!StockIsReal && !string.IsNullOrEmpty(Active.Part))
+            if (!StockIsReal && !Active.ShopTicket && !string.IsNullOrEmpty(Active.Part))
                 Stock[Active.Part] = 1;
             PanelOpen = false;
-            Say("Job accepted. The marker is at SITE.");
+            if (Active.ShopTicket)
+                Say("Ticket taken. The bay forklift is marked. Pay is your hourly wage.");
+            else
+                Say("Job accepted. The marker is at SITE.");
             return true;
         }
 
@@ -230,6 +233,12 @@ namespace Forklift.Core
                 return false;
             if (!Removed || !string.IsNullOrEmpty(Carrying) || !nearBin)
                 return false;
+            if (Active.ShopTicket)
+            {
+                Carrying = Active.Part;
+                Say("Carrying the new part.");
+                return true;
+            }
             if (!ownedTruck)
             {
                 Say("Need a truck you can use.");
@@ -286,6 +295,18 @@ namespace Forklift.Core
         {
             if (Paid || Active == null || !Installed)
                 return false;
+            if (Active.ShopTicket)
+            {
+                Paid = true;
+                LastInvoice = null;
+                Phase = "invoice";
+                PanelTitle = "Shop ticket";
+                PanelBody = (string.IsNullOrEmpty(Active.Customer) ? "Dealer" : Active.Customer)
+                    + "\n\nTicket closed. Your wage is the hours on the time clock.\n\nE or Esc closes.";
+                PanelOpen = true;
+                Say("Ticket closed. Your wage is the hours on the time clock.");
+                return true;
+            }
             Paid = true;
             LastInvoice = Economy.Quote(
                 DiagnosisMinutes,
@@ -308,6 +329,7 @@ namespace Forklift.Core
 
         public void CloseInvoice()
         {
+            bool shop = Active != null && Active.ShopTicket;
             Active = null;
             Phase = "none";
             Removed = false;
@@ -318,7 +340,8 @@ namespace Forklift.Core
             if (!StockIsReal)
                 Stock.Clear();
             PanelOpen = false;
-            RollOffers();
+            if (!shop)
+                RollOffers();
         }
 
         public void DismissPanel()

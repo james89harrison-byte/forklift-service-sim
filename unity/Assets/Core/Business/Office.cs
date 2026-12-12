@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Forklift.Core
 {
-    /// Chapter 1 books: calendar, bills, rates, customers, rivals, parts, tools, the lot, and one save.
+    /// Books for Chapter 0 at the dealer and Chapter 1 in the field. A new Office is Chapter 1.
     /// Port of office.gd. The Game layer owns the screens and the file.
     public sealed class Office
     {
@@ -27,11 +27,19 @@ namespace Forklift.Core
         public bool GameOver;
         public bool ChapterComplete;
         public bool LotBought;
+        public int Chapter = 1;
+        public bool Employed;
+        public bool LiabilityBooks;
+        public OpeningTable Table;
+        public Employer Employer;
+        public string ActiveBay = "";
+        public string PendingPaper = "";
         public string Mode = "office";
         public RepairSession PartsSession;
 
         bool _stockIsReal;
         bool _ending;
+        bool _nextBayIsTwo;
 
         public Office(Wallet wallet, GameCalendar calendar, GameClock clock, FuelMeter fuel, ToolStore tools, JobFlow jobs, JobCatalog catalog, IGameRandom rng)
         {
@@ -81,7 +89,11 @@ namespace Forklift.Core
             int price = Tools.PriceOf(id);
             bool ok = Tools.Buy(id, Wallet, Ledger);
             if (ok)
+            {
+                if (Employed && Employer != null)
+                    Employer.NoteBought(id);
                 Note("Bought " + Tools.ToolName(id));
+            }
             else if (!Tools.HasItem(id) && price > 0 && Wallet.Cash < price)
                 Note("Not enough cash");
             return ok;
@@ -313,14 +325,28 @@ namespace Forklift.Core
             if (_ending || GameOver || ChapterComplete)
                 return;
             _ending = true;
+            if (Employed && Employer != null && Employer.ClockedIn)
+                Employer.ClockOut(GameMinute());
             int fuel = Ledger.SettleFuel();
             if (fuel > 0 && Wallet != null)
                 Wallet.Charge(fuel);
+            int weekBefore = Calendar.WeekIndex;
             bool rolled = Calendar.Advance();
-            if (rolled)
+            if (Employed)
+            {
+                if (Calendar.WeekIndex != weekBefore && Employer != null)
+                {
+                    OpeningTable book = Table != null ? Table : OpeningTable.CreateDefault();
+                    Employer.PayWeek(Wallet, Ledger, book);
+                    PendingPaper = "stub";
+                }
+                if (Jobs != null)
+                    Jobs.Offers.Clear();
+            }
+            else if (rolled)
             {
                 Ledger.CloseMonth();
-                int bill = Ledger.MonthBills(OwnsWorkTruck);
+                int bill = IndependentBill();
                 if (Wallet != null)
                     Wallet.Charge(bill);
                 Customers.OnMonth();
@@ -343,7 +369,7 @@ namespace Forklift.Core
             else
                 DaysInRed = 0;
             bool idle = Jobs == null || Jobs.Active == null || Jobs.Phase == "none";
-            if (idle)
+            if (!Employed && idle)
                 PostBoard();
             Note("Day ended. " + Calendar.Text());
             _ending = false;
@@ -364,7 +390,12 @@ namespace Forklift.Core
                 lines.Add("Game over");
             else if (Wallet != null && Wallet.Cash < 0)
                 lines.Add("Cash is negative");
-            if (CanBuyLot())
+            if (Employed)
+            {
+                lines.Add(DealerName());
+                lines.Add(Employer != null && Employer.ClockedIn ? "Clocked in" : "Clocked out");
+            }
+            else if (CanBuyLot())
                 lines.Add("Buy the open lot");
             return Join(lines);
         }
@@ -438,6 +469,17 @@ namespace Forklift.Core
             save.CardPending = Ledger.CardPending;
             save.Income = Ledger.Income;
             save.Expenses = Ledger.Expenses;
+            save.Chapter = Chapter;
+            save.Employed = Employed;
+            save.LiabilityBooks = LiabilityBooks;
+            save.PersonalTools = Employer == null ? new List<string>() : Employer.PersonalIds();
+            save.WeekMinutes = Employer == null ? 0 : Employer.WeekMinutes;
+            save.ClockedIn = Employer != null && Employer.ClockedIn;
+            save.ClockInAt = Employer == null ? 0 : Employer.ClockInAt;
+            save.PrepaidGl = Employer == null ? 0 : Employer.PrepaidGl;
+            save.PrepaidTruck = Employer == null ? 0 : Employer.PrepaidTruck;
+            save.PrepaidPhone = Employer == null ? 0 : Employer.PrepaidPhone;
+            save.LastStub = Employer == null ? null : Employer.LastStub;
             return save;
         }
 
@@ -480,18 +522,232 @@ namespace Forklift.Core
             }
             OwnsPickup = save.Pickup;
             OwnsWorkTruck = save.ServiceTruck;
+            Chapter = save.Chapter;
+            Employed = save.Employed;
+            LiabilityBooks = save.LiabilityBooks;
             if (save.Customers != null)
                 Customers.LoadRows(save.Customers);
             if (Tools != null && save.Tools != null)
                 Tools.RestoreOwned(save.Tools);
             if (Tools != null && save.ToolItems != null)
                 Tools.RestoreItems(save.ToolItems);
+            if (Employer == null)
+                Employer = new Employer(Table != null ? Table : OpeningTable.CreateDefault(), Tools);
+            Employer.Employed = Employed;
+            Employer.Restore(
+                save.PersonalTools,
+                save.WeekMinutes,
+                save.ClockedIn,
+                save.ClockInAt,
+                save.PrepaidGl,
+                save.PrepaidTruck,
+                save.PrepaidPhone,
+                save.LastStub);
         }
 
         public void Note(string text)
         {
             if (Wallet != null)
                 Wallet.Note(text);
+        }
+
+        public string DealerName()
+        {
+            if (Table != null && !string.IsNullOrEmpty(Table.DealerName))
+                return Table.DealerName;
+            return "Pellam Lift";
+        }
+
+        public void StartChapter0(OpeningTable table, Wallet wallet)
+        {
+            Table = table == null ? OpeningTable.CreateDefault() : table;
+            if (wallet != null)
+                Wallet = wallet;
+            Chapter = 0;
+            Employed = true;
+            LiabilityBooks = false;
+            ActiveBay = "";
+            PendingPaper = "";
+            if (Wallet != null)
+                Wallet.Cash = Table.PocketCash;
+            Employer = new Employer(Table, Tools);
+            Employer.Employed = true;
+            Employer.SeedPersonalFromStore();
+            if (Jobs != null)
+                Jobs.Offers.Clear();
+        }
+
+        public void OpenFieldBooks(Wallet wallet)
+        {
+            if (Employed && Employer != null && Employer.ClockedIn)
+                ClockOut();
+            Employed = false;
+            Chapter = 1;
+            LiabilityBooks = false;
+            PendingPaper = "";
+            if (Employer != null)
+                Employer.Employed = false;
+            Wallet target = wallet != null ? wallet : Wallet;
+            if (target != null)
+            {
+                Wallet = target;
+                Wallet.Cash = Economy.StartingCash;
+            }
+            if (Jobs != null)
+                Jobs.RollOffers();
+        }
+
+        public bool ClockIn()
+        {
+            if (!Employed || Employer == null)
+                return false;
+            bool ok = Employer.ClockIn(GameMinute());
+            if (ok)
+                Note("Clocked in at " + DealerName() + ".");
+            return ok;
+        }
+
+        public void ClockOut()
+        {
+            if (Employer == null || !Employer.ClockedIn)
+                return;
+            Employer.ClockOut(GameMinute());
+            Note("Clocked out.");
+        }
+
+        public bool ToggleClock()
+        {
+            if (!Employed)
+            {
+                Note("You don't work at " + DealerName() + " anymore.");
+                return false;
+            }
+            if (Employer != null && Employer.ClockedIn)
+            {
+                ClockOut();
+                return true;
+            }
+            return ClockIn();
+        }
+
+        public bool GiveShopTicket(string fault)
+        {
+            if (!Employed)
+            {
+                Note("You don't work at " + DealerName() + " anymore.");
+                return false;
+            }
+            if (Employer == null || !Employer.ClockedIn)
+            {
+                Note("Clock in first.");
+                return false;
+            }
+            if (Jobs == null || Catalog == null || Wallet == null)
+                return false;
+            if (Jobs.Active != null && Jobs.Phase != "none" && Jobs.Phase != "invoice")
+            {
+                Note("Finish the bay ticket first.");
+                return false;
+            }
+            if (fault != "hose" && fault != "starter")
+                fault = "hose";
+            string bay = _nextBayIsTwo ? "Bay2" : "Bay1";
+            _nextBayIsTwo = !_nextBayIsTwo;
+            JobOffer offer = JobBoard.MakeOffer(Catalog.Find(fault), DealerName(), Wallet);
+            offer.ShopTicket = true;
+            offer.Customer = DealerName();
+            offer.Site = bay;
+            Jobs.Offers = new List<JobOffer> { offer };
+            if (!Jobs.Accept(0))
+            {
+                _nextBayIsTwo = !_nextBayIsTwo;
+                return false;
+            }
+            ActiveBay = bay;
+            return true;
+        }
+
+        public StartupCosts.StartupReport StartupReport()
+        {
+            OpeningTable book = Table != null ? Table : OpeningTable.CreateDefault();
+            IEnumerable<string> owned = Employer == null ? new List<string>() : Employer.PersonalIds();
+            int cash = Wallet == null ? 0 : Wallet.Cash;
+            return StartupCosts.Evaluate(book, OwnsWorkTruck, owned, cash, HasOpenTicket());
+        }
+
+        public bool GoIndependent()
+        {
+            if (!Employed || Wallet == null)
+                return false;
+            StartupCosts.StartupReport report = StartupReport();
+            if (!report.Ready)
+            {
+                Note("You can't open the company yet.");
+                return false;
+            }
+            if (Employer != null && Employer.ClockedIn)
+                ClockOut();
+            OpeningTable book = Table != null ? Table : OpeningTable.CreateDefault();
+            Ledger.CloseMonth();
+            List<StartupCosts.ChargeLine> lines = StartupCosts.ChargeLines(book);
+            for (int i = 0; i < lines.Count; i++)
+                Ledger.AddExpense(lines[i].Label, lines[i].Amount);
+            Wallet.Cash -= StartupCosts.ChargeTotal(book);
+            StockStartupParts(book);
+            if (Employer == null)
+                Employer = new Employer(book, Tools);
+            Employer.Employed = false;
+            Employer.PrepaidGl = 1;
+            Employer.PrepaidTruck = 1;
+            Employer.PrepaidPhone = 1;
+            Employed = false;
+            Chapter = 1;
+            LiabilityBooks = true;
+            ActiveBay = "";
+            if (Jobs != null && (Jobs.Active == null || Jobs.Phase == "none"))
+                Jobs.RollOffers();
+            Note("You left " + book.DealerName + ". The company is yours.");
+            return true;
+        }
+
+        public bool HasOpenTicket()
+        {
+            return Jobs != null && Jobs.Active != null && Jobs.Phase != "none";
+        }
+
+        int IndependentBill()
+        {
+            if (!LiabilityBooks || Employer == null)
+                return Ledger.MonthBills(OwnsWorkTruck);
+            OpeningTable book = Table != null ? Table : OpeningTable.CreateDefault();
+            bool skipTruck = Employer.TakePrepaidTruck();
+            bool skipPhone = Employer.TakePrepaidPhone();
+            bool skipGl = Employer.TakePrepaidGl();
+            return Ledger.MonthBills(OwnsWorkTruck, skipTruck, skipPhone, skipGl, book.GeneralLiabilityMonth);
+        }
+
+        void StockStartupParts(OpeningTable book)
+        {
+            foreach (KeyValuePair<string, int> pair in book.StartingParts)
+            {
+                if (string.IsNullOrEmpty(pair.Key) || pair.Value <= 0)
+                    continue;
+                int have;
+                Purchased.TryGetValue(pair.Key, out have);
+                Purchased[pair.Key] = have + pair.Value;
+                if (Jobs != null && (pair.Key == "hose" || pair.Key == "starter"))
+                {
+                    Jobs.Stock[pair.Key] = pair.Value;
+                    StockIsReal = true;
+                }
+            }
+        }
+
+        int GameMinute()
+        {
+            if (Clock == null)
+                return Economy.DayStartMinutes;
+            return (int)Math.Floor(Clock.Minutes);
         }
 
         void PostBoard()

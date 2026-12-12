@@ -27,6 +27,17 @@ namespace Forklift.Core
         [JsonProperty("card_pending")] public int CardPending;
         [JsonProperty("income")] public int Income;
         [JsonProperty("expenses")] public int Expenses;
+        [JsonProperty("chapter")] public int Chapter = 1;
+        [JsonProperty("employed")] public bool Employed;
+        [JsonProperty("personal_tools")] public List<string> PersonalTools;
+        [JsonProperty("week_minutes")] public int WeekMinutes;
+        [JsonProperty("clocked_in")] public bool ClockedIn;
+        [JsonProperty("clock_in_at")] public int ClockInAt;
+        [JsonProperty("prepaid_gl")] public int PrepaidGl;
+        [JsonProperty("prepaid_truck")] public int PrepaidTruck;
+        [JsonProperty("prepaid_phone")] public int PrepaidPhone;
+        [JsonProperty("last_stub")] public PaycheckStub LastStub;
+        [JsonProperty("liability_books")] public bool LiabilityBooks;
 
         public static string Write(ChapterSave save)
         {
@@ -37,7 +48,16 @@ namespace Forklift.Core
         {
             if (string.IsNullOrEmpty(json))
                 return null;
-            return JsonConvert.DeserializeObject<ChapterSave>(json);
+            Newtonsoft.Json.Linq.JObject obj = Newtonsoft.Json.Linq.JObject.Parse(json);
+            ChapterSave save = obj.ToObject<ChapterSave>();
+            if (save == null)
+                return null;
+            if (obj["chapter"] == null)
+            {
+                save.Chapter = 1;
+                save.Employed = false;
+            }
+            return save;
         }
 
         public sealed class StockSave

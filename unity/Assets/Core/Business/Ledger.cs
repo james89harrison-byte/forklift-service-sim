@@ -52,13 +52,29 @@ namespace Forklift.Core
 
         public int MonthBills(bool ownsWorkTruck)
         {
+            return MonthBills(ownsWorkTruck, false, false, true, 0);
+        }
+
+        /// skipGl defaults through the one-argument call so Chapter 1 books stay storage, insurance, and phone.
+        /// generalLiability is the Chapter 0 liability bill, charged only when the company has opened and the month is not prepaid.
+        public int MonthBills(bool ownsWorkTruck, bool skipTruckInsurance, bool skipPhone, bool skipGl, int generalLiability)
+        {
             int total = Economy.StorageRentMonth;
             AddExpense("Storage rent", Economy.StorageRentMonth);
-            if (ownsWorkTruck)
+            if (ownsWorkTruck && !skipTruckInsurance)
             {
                 AddExpense("Insurance", Economy.StartupInsuranceMonth);
+                total += Economy.StartupInsuranceMonth;
+            }
+            if (ownsWorkTruck && !skipPhone)
+            {
                 AddExpense("Phone", Economy.StartupPhoneMonth);
-                total += Economy.StartupInsuranceMonth + Economy.StartupPhoneMonth;
+                total += Economy.StartupPhoneMonth;
+            }
+            if (!skipGl && generalLiability > 0)
+            {
+                AddExpense("General liability", generalLiability);
+                total += generalLiability;
             }
             int fee = CardPending;
             CardPending = 0;

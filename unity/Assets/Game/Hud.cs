@@ -200,14 +200,18 @@ namespace Forklift.Game
                     text = "Click to capture the mouse\n" + text;
             }
             JobController jobs = JobController.Instance;
+            BusinessController shop = BusinessController.Instance;
             if (jobs != null && jobs.Flow != null && jobs.Wallet != null)
             {
-                string extra = jobs.Flow.HintFor(jobs.NearForklift(), jobs.NearTerminal());
+                string extra;
+                if (shop != null && shop.Office != null && shop.Office.Employed && jobs.NearTerminal())
+                    extra = "Field calls start when you leave the dealer";
+                else
+                    extra = jobs.Flow.HintFor(jobs.NearForklift(), jobs.NearTerminal());
                 if (extra == null)
                     extra = "";
                 if (extra.Length == 0 && jobs.NearCot())
                     extra = "E: Sleep until morning";
-                BusinessController shop = BusinessController.Instance;
                 if (shop != null && player != null)
                 {
                     string counter = shop.ProximityHint(player.transform.position);

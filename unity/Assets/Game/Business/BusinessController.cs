@@ -24,7 +24,8 @@ namespace Forklift.Game
         {
             get
             {
-                return (OfficeUi != null && OfficeUi.IsOpen) || (StoreUi != null && StoreUi.IsOpen);
+                bool paper = OpeningController.Instance != null && OpeningController.Instance.IsOpen;
+                return paper || (OfficeUi != null && OfficeUi.IsOpen) || (StoreUi != null && StoreUi.IsOpen);
             }
         }
 
@@ -63,6 +64,8 @@ namespace Forklift.Game
             Inventory = new ToolInventory();
             Store = new ToolStore(Inventory, book, registry);
             Office = new Office(jobs.Wallet, jobs.Calendar, jobs.Clock, jobs.Fuel, Store, jobs.Flow, jobs.Catalog, jobs.Flow.Rng);
+            if (GetComponent<OpeningController>() == null)
+                gameObject.AddComponent<OpeningController>();
         }
 
         void Update()
@@ -130,6 +133,14 @@ namespace Forklift.Game
         {
             if (Office == null)
                 return;
+            if (Office.PendingPaper == "stub")
+            {
+                Office.PendingPaper = "";
+                OpeningController opening = OpeningController.Instance;
+                if (opening == null)
+                    opening = gameObject.AddComponent<OpeningController>();
+                opening.ShowPaycheck(Office);
+            }
             if (Office.GameOver || Office.ChapterComplete)
                 OpenOffice();
             else if (OfficeUi != null && OfficeUi.IsOpen)
