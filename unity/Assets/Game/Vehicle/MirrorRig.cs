@@ -10,6 +10,10 @@ namespace Forklift.Game
     {
         public const int Width = 256;
         public const int Height = 128;
+        public const float PanelWidth = 320f;
+        public const float PanelHeight = 160f;
+
+        public static Canvas Overlay { get; private set; }
 
         public bool Enabled { get { return _on; } }
         public int TextureCount { get { return (_leftRt != null ? 1 : 0) + (_rightRt != null ? 1 : 0); } }
@@ -21,6 +25,7 @@ namespace Forklift.Game
         Camera _right;
         RenderTexture _leftRt;
         RenderTexture _rightRt;
+        GameObject _host;
         RawImage _leftImage;
         RawImage _rightImage;
         bool _on;
@@ -36,6 +41,10 @@ namespace Forklift.Game
         void OnDestroy()
         {
             ReleaseTargets();
+            if (Overlay != null && _host != null && Overlay.gameObject == _host)
+                Overlay = null;
+            if (_host != null)
+                Destroy(_host);
         }
 
         public void Toggle()
@@ -182,48 +191,71 @@ namespace Forklift.Game
 
         public void EnsurePanels()
         {
-            if (_leftImage != null || Hud.Instance == null || Hud.Instance.Canvas == null)
+            if (_leftImage != null)
                 return;
-            _leftImage = Panel("MirrorLeft", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -18f), new Vector2(0f, 1f));
-            _rightImage = Panel("MirrorRight", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -18f), new Vector2(1f, 1f));
+            Canvas canvas = Hud.CreateOverlay("MirrorCanvas");
+            _host = canvas.gameObject;
+            Overlay = canvas;
+            _leftImage = Panel("MirrorLeft", "L", true);
+            _rightImage = Panel("MirrorRight", "R", false);
             _leftImage.texture = _leftRt;
             _rightImage.texture = _rightRt;
+            Hud.SetUiLayer(_host);
             ShowPanels(WantPanels());
         }
 
-        RawImage Panel(string name, Vector2 min, Vector2 max, Vector2 pos, Vector2 pivot)
+        RawImage Panel(string name, string caption, bool left)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(Hud.Instance.Canvas.transform, false);
-            var image = go.AddComponent<RawImage>();
+            var frame = new GameObject(name);
+            frame.transform.SetParent(_host.transform, false);
+            var back = frame.AddComponent<Image>();
+            back.color = new Color(0.04f, 0.05f, 0.06f, 0.94f);
+            back.raycastTarget = false;
+            var fr = back.rectTransform;
+            fr.anchorMin = left ? new Vector2(0f, 1f) : new Vector2(1f, 1f);
+            fr.anchorMax = fr.anchorMin;
+            fr.pivot = left ? new Vector2(0f, 1f) : new Vector2(1f, 1f);
+            fr.anchoredPosition = left ? new Vector2(24f, -24f) : new Vector2(-24f, -24f);
+            fr.sizeDelta = new Vector2(PanelWidth + 12f, PanelHeight + 36f);
+            var imageGo = new GameObject(name + "View");
+            imageGo.transform.SetParent(frame.transform, false);
+            var image = imageGo.AddComponent<RawImage>();
             image.raycastTarget = false;
             image.color = Color.white;
             var rt = image.rectTransform;
-            rt.anchorMin = min;
-            rt.anchorMax = max;
-            rt.pivot = pivot;
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(Width, Height);
-            var frame = new GameObject(name + "Frame");
-            frame.transform.SetParent(go.transform, false);
-            var back = frame.AddComponent<Image>();
-            back.color = new Color(0.04f, 0.05f, 0.06f, 0.9f);
-            back.raycastTarget = false;
-            var fr = back.rectTransform;
-            fr.anchorMin = Vector2.zero;
-            fr.anchorMax = Vector2.one;
-            fr.offsetMin = new Vector2(-4f, -4f);
-            fr.offsetMax = new Vector2(4f, 4f);
-            frame.transform.SetAsFirstSibling();
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(6f, -6f);
+            rt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            var labelGo = new GameObject(name + "Label");
+            labelGo.transform.SetParent(frame.transform, false);
+            var label = labelGo.AddComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 18;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = new Color(0.86f, 0.84f, 0.78f, 1f);
+            label.raycastTarget = false;
+            label.text = caption;
+            var lr = label.rectTransform;
+            lr.anchorMin = new Vector2(0f, 1f);
+            lr.anchorMax = new Vector2(0f, 1f);
+            lr.pivot = new Vector2(0f, 1f);
+            lr.anchoredPosition = new Vector2(6f, -(12f + PanelHeight));
+            lr.sizeDelta = new Vector2(PanelWidth, 22f);
             return image;
         }
 
         void ShowPanels(bool on)
         {
+            bool live = on && _leftRt != null && _rightRt != null;
+            if (_host != null && _host.activeSelf != live)
+                _host.SetActive(live);
             if (_leftImage != null)
-                _leftImage.gameObject.SetActive(on && _leftRt != null);
+                _leftImage.gameObject.SetActive(live);
             if (_rightImage != null)
-                _rightImage.gameObject.SetActive(on && _rightRt != null);
+                _rightImage.gameObject.SetActive(live);
         }
     }
 }

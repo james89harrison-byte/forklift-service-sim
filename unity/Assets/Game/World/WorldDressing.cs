@@ -231,18 +231,6 @@ namespace Forklift.Game
         {
             var trees = new List<Matrix4x4>();
             var grass = new List<Matrix4x4>();
-            AddTree(trees, -114f, 14f);
-            AddTree(trees, -96f, 15.5f);
-            AddTree(trees, -78f, 13.5f);
-            AddTree(trees, 78f, 14.2f);
-            AddTree(trees, 98f, 13.2f);
-            AddTree(trees, 116f, 15f);
-            AddTree(trees, -112f, -16.5f);
-            AddTree(trees, -90f, -15.2f);
-            AddTree(trees, -76f, -17f);
-            AddTree(trees, 80f, -16f);
-            AddTree(trees, 100f, -15f);
-            AddTree(trees, 118f, -17.4f);
             AddTree(trees, -14f, -70f);
             AddTree(trees, -4f, -73f);
             AddTree(trees, 6f, -69f);
@@ -254,13 +242,6 @@ namespace Forklift.Game
             AddTree(trees, -12f, 68f);
             AddTree(trees, 14f, 65f);
             AddTree(trees, 36f, 69f);
-            for (float x = 76f; x <= 120f; x += 7f)
-            {
-                AddGrass(grass, x, 12.4f);
-                AddGrass(grass, -x, 13.1f);
-                AddGrass(grass, x, -14.2f);
-                AddGrass(grass, -x, -14.8f);
-            }
             for (float x = -16f; x <= 16f; x += 4f)
             {
                 AddGrass(grass, x, -67f);

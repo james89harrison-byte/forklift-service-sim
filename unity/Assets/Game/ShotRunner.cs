@@ -182,6 +182,7 @@ namespace Forklift.Game
             Canvas.ForceUpdateCanvases();
             cam.Render();
             cam.Render();
+            CompositeCabHud(rt);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
@@ -285,17 +286,22 @@ namespace Forklift.Game
             truck.Model.Power.Running = true;
             truck.Model.Power.Rpm = 1680f;
             truck.Model.Power.Gear = 3;
+            float showMps = 34f / Units.MpsToMph;
+            truck.Model.SpeedMps = showMps;
+            truck.Model.SpeedMph = 34f;
             truck.SetHeadlights(true);
             if (truck.Signals != null)
             {
-                if (!truck.Signals.Left)
-                    truck.Signals.PressLeft();
+                truck.Signals.Left = false;
+                truck.Signals.Right = false;
+                truck.Signals.Hazards = false;
+                truck.Signals.PressLeft();
                 truck.Signals.BlinkOn = true;
             }
             if (truck.Cruise != null)
             {
                 truck.Cruise.Engaged = true;
-                truck.Cruise.TargetSpeedMps = 15.2f;
+                truck.Cruise.TargetSpeedMps = showMps;
             }
             if (truck.Dash != null)
             {
@@ -314,10 +320,66 @@ namespace Forklift.Game
             {
                 truck.Mirrors.SetEnabled(true);
                 truck.Mirrors.RenderNow();
+                truck.Mirrors.RenderNow();
             }
             if (truck.Dash != null)
                 truck.Dash.Refresh();
+            Canvas.ForceUpdateCanvases();
             Capture(dir, "m7_mirrors", cab, cabLook, 62f, true, true);
+        }
+
+        static void CompositeCabHud(RenderTexture rt)
+        {
+            var canvases = new System.Collections.Generic.List<Canvas>();
+            if (DashboardUi.Overlay != null && DashboardUi.Overlay.gameObject.activeInHierarchy)
+                canvases.Add(DashboardUi.Overlay);
+            if (MirrorRig.Overlay != null && MirrorRig.Overlay.gameObject.activeInHierarchy)
+                canvases.Add(MirrorRig.Overlay);
+            if (canvases.Count == 0 || rt == null)
+                return;
+            var go = new GameObject("CabHudCapture");
+            var cam = go.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.Depth;
+            cam.cullingMask = 1 << UiLayer();
+            cam.nearClipPlane = 0.01f;
+            cam.farClipPlane = 20f;
+            cam.fieldOfView = 60f;
+            cam.targetTexture = rt;
+            cam.allowMSAA = false;
+            var extra = go.AddComponent<UniversalAdditionalCameraData>();
+            extra.renderPostProcessing = false;
+            extra.renderShadows = false;
+            extra.antialiasing = AntialiasingMode.None;
+            try
+            {
+                for (int i = 0; i < canvases.Count; i++)
+                {
+                    canvases[i].renderMode = RenderMode.ScreenSpaceCamera;
+                    canvases[i].worldCamera = cam;
+                    canvases[i].planeDistance = 0.05f;
+                }
+                Canvas.ForceUpdateCanvases();
+                cam.Render();
+            }
+            finally
+            {
+                for (int i = 0; i < canvases.Count; i++)
+                {
+                    if (canvases[i] == null)
+                        continue;
+                    canvases[i].renderMode = RenderMode.ScreenSpaceOverlay;
+                    canvases[i].worldCamera = null;
+                    canvases[i].sortingOrder = 20;
+                }
+                cam.targetTexture = null;
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        static int UiLayer()
+        {
+            int ui = LayerMask.NameToLayer("UI");
+            return ui < 0 ? 5 : ui;
         }
 
         static void CaptureMechanic(string dir)
@@ -459,6 +521,7 @@ namespace Forklift.Game
             Canvas.ForceUpdateCanvases();
             cam.Render();
             cam.Render();
+            CompositeCabHud(rt);
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);

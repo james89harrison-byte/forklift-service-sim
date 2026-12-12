@@ -253,6 +253,30 @@ namespace Forklift.Game
                 _park.gameObject.SetActive(on);
         }
 
+        public static Canvas CreateOverlay(string name)
+        {
+            var go = new GameObject(name);
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 20;
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            SetUiLayer(go);
+            return canvas;
+        }
+
+        public static void SetUiLayer(GameObject go)
+        {
+            int ui = LayerMask.NameToLayer("UI");
+            if (ui < 0)
+                ui = 5;
+            Transform[] all = go.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+                all[i].gameObject.layer = ui;
+        }
+
         public void SetShotChrome(bool on)
         {
             SetDriveReadout(on);

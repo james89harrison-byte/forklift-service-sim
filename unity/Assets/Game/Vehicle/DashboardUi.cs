@@ -4,9 +4,12 @@ using UnityEngine.UI;
 
 namespace Forklift.Game
 {
-    /// Dark gauge cluster for the cab and chase cameras.
+    /// Dark gauge cluster for the cab and chase cameras. Its own overlay canvas, so the
+    /// steering wheel cannot draw on top of the gauges.
     public sealed class DashboardUi : MonoBehaviour
     {
+        public static Canvas Overlay { get; private set; }
+
         public bool IsShown { get { return _root != null && _root.activeSelf; } }
         public bool LeftLit { get; private set; }
         public bool RightLit { get; private set; }
@@ -20,6 +23,7 @@ namespace Forklift.Game
 
         VehicleController _truck;
         Font _font;
+        GameObject _host;
         GameObject _root;
         Image _tachFill;
         Image _fuelFill;
@@ -27,8 +31,12 @@ namespace Forklift.Game
         Text _tach;
         Text _speed;
         Text _gear;
-        Text _fuel;
-        Text _temp;
+        Text _leftCaption;
+        Text _rightCaption;
+        Text _hazardCaption;
+        Text _cruiseCaption;
+        Text _headCaption;
+        Text _parkCaption;
         Image _leftLamp;
         Image _rightLamp;
         Image _hazardLamp;
@@ -45,6 +53,14 @@ namespace Forklift.Game
             CruiseReadout = "";
         }
 
+        void OnDestroy()
+        {
+            if (Overlay != null && _host != null && Overlay.gameObject == _host)
+                Overlay = null;
+            if (_host != null)
+                Destroy(_host);
+        }
+
         void LateUpdate()
         {
             Ensure();
@@ -53,11 +69,14 @@ namespace Forklift.Game
 
         public void Ensure()
         {
-            if (_root != null || Hud.Instance == null || Hud.Instance.Canvas == null)
+            if (_root != null)
                 return;
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Canvas canvas = Hud.CreateOverlay("DashboardCanvas");
+            _host = canvas.gameObject;
+            Overlay = canvas;
             var root = new GameObject("Dashboard");
-            root.transform.SetParent(Hud.Instance.Canvas.transform, false);
+            root.transform.SetParent(_host.transform, false);
             var back = root.AddComponent<Image>();
             back.color = new Color(0.05f, 0.06f, 0.07f, 0.92f);
             back.raycastTarget = false;
@@ -65,34 +84,38 @@ namespace Forklift.Game
             rt.anchorMin = new Vector2(0.5f, 0f);
             rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(210f, 18f);
-            rt.sizeDelta = new Vector2(860f, 168f);
+            rt.anchoredPosition = new Vector2(0f, 16f);
+            rt.sizeDelta = new Vector2(1040f, 220f);
             _root = root;
-            _tachFill = Bar(root.transform, "Tach", 16f, 78f, 220f, 14f, new Color(0.95f, 0.62f, 0.18f));
-            _tach = Label(root.transform, "TachRead", 16f, 100f, 220f, 28f, 18, TextAnchor.UpperLeft);
-            _speed = Label(root.transform, "SpeedRead", 250f, 28f, 180f, 72f, 54, TextAnchor.UpperLeft);
-            _gear = Label(root.transform, "GearRead", 440f, 36f, 90f, 64f, 48, TextAnchor.UpperLeft);
-            _fuelFill = Bar(root.transform, "Fuel", 560f, 36f, 270f, 12f, new Color(0.35f, 0.78f, 0.38f));
-            _tempFill = Bar(root.transform, "Temp", 560f, 78f, 270f, 12f, new Color(0.85f, 0.45f, 0.22f));
-            _fuel = Label(root.transform, "FuelRead", 560f, 16f, 120f, 20f, 14, TextAnchor.UpperLeft);
-            _temp = Label(root.transform, "TempRead", 700f, 16f, 130f, 20f, 14, TextAnchor.UpperLeft);
-            _fuel.text = "FUEL";
-            _temp.text = "TEMP";
-            _leftLamp = Lamp(root.transform, "LeftLamp", 16f, 132f, 36f, "L");
-            _rightLamp = Lamp(root.transform, "RightLamp", 58f, 132f, 36f, "R");
-            _hazardLamp = Lamp(root.transform, "HazardLamp", 100f, 132f, 52f, "HAZ");
-            _cruiseLamp = Lamp(root.transform, "CruiseLamp", 250f, 108f, 70f, "CRUISE");
-            _cruiseText = Label(root.transform, "CruiseRead", 326f, 112f, 100f, 24f, 16, TextAnchor.UpperLeft);
-            _headLamp = Lamp(root.transform, "HeadLamp", 560f, 124f, 70f, "HEAD");
-            _parkLamp = Lamp(root.transform, "ParkLamp", 640f, 124f, 52f, "PARK");
+
+            _leftLamp = Lamp(root.transform, "LeftLamp", 20f, 14f, 48f, "L", out _leftCaption);
+            _rightLamp = Lamp(root.transform, "RightLamp", 76f, 14f, 48f, "R", out _rightCaption);
+            _hazardLamp = Lamp(root.transform, "HazardLamp", 132f, 14f, 72f, "HAZ", out _hazardCaption);
+            _cruiseLamp = Lamp(root.transform, "CruiseLamp", 220f, 14f, 110f, "CRUISE", out _cruiseCaption);
+            _cruiseText = Label(root.transform, "CruiseRead", 340f, 16f, 140f, 26f, 18, TextAnchor.MiddleLeft);
+            _headLamp = Lamp(root.transform, "HeadLamp", 500f, 14f, 88f, "HEAD", out _headCaption);
+            _parkLamp = Lamp(root.transform, "ParkLamp", 598f, 14f, 72f, "PARK", out _parkCaption);
+
+            Label(root.transform, "RpmTitle", 20f, 58f, 56f, 22f, 16, TextAnchor.MiddleLeft).text = "RPM";
+            _tachFill = Bar(root.transform, "Tach", 84f, 60f, 360f, 18f, new Color(0.95f, 0.62f, 0.18f));
+            _tach = Label(root.transform, "TachRead", 456f, 56f, 160f, 26f, 18, TextAnchor.MiddleLeft);
+
+            Label(root.transform, "FuelTitle", 20f, 100f, 64f, 22f, 16, TextAnchor.MiddleLeft).text = "FUEL";
+            _fuelFill = Bar(root.transform, "Fuel", 96f, 102f, 280f, 16f, new Color(0.35f, 0.78f, 0.38f));
+            Label(root.transform, "TempTitle", 420f, 100f, 70f, 22f, 16, TextAnchor.MiddleLeft).text = "TEMP";
+            _tempFill = Bar(root.transform, "Temp", 500f, 102f, 280f, 16f, new Color(0.85f, 0.45f, 0.22f));
+
+            _speed = Label(root.transform, "SpeedRead", 20f, 136f, 320f, 70f, 52, TextAnchor.MiddleLeft);
+            _gear = Label(root.transform, "GearRead", 360f, 136f, 120f, 70f, 52, TextAnchor.MiddleLeft);
+            Hud.SetUiLayer(_host);
         }
 
         public void Refresh()
         {
             Ensure();
             bool show = _truck != null && _truck.Occupied && _truck.View != 1 && _truck.Model != null;
-            if (_root != null && _root.activeSelf != show)
-                _root.SetActive(show);
+            if (_host != null && _host.activeSelf != show)
+                _host.SetActive(show);
             if (!show || _truck == null || _truck.Model == null)
             {
                 LeftLit = false;
@@ -118,9 +141,9 @@ namespace Forklift.Game
             SpeedReadout = Mathf.RoundToInt(model.SpeedMph).ToString();
             GearReadout = GearGlyph(model, _truck.ParkingBrake);
             if (_tach != null)
-                _tach.text = Mathf.RoundToInt(model.Power.Rpm).ToString() + " RPM";
+                _tach.text = Mathf.RoundToInt(model.Power.Rpm).ToString();
             if (_speed != null)
-                _speed.text = SpeedReadout + "  MPH";
+                _speed.text = SpeedReadout + " MPH";
             if (_gear != null)
             {
                 _gear.text = GearReadout;
@@ -139,12 +162,12 @@ namespace Forklift.Game
             CruiseReadout = CruiseLit ? setMph.ToString() + " MPH" : "";
             if (_cruiseText != null)
                 _cruiseText.text = CruiseReadout;
-            Paint(_leftLamp, LeftLit, new Color(1f, 0.62f, 0.12f));
-            Paint(_rightLamp, RightLit, new Color(1f, 0.62f, 0.12f));
-            Paint(_hazardLamp, HazardLit, new Color(1f, 0.5f, 0.1f));
-            Paint(_cruiseLamp, CruiseLit, new Color(0.35f, 0.85f, 0.42f));
-            Paint(_headLamp, HeadLit, new Color(0.55f, 0.78f, 1f));
-            Paint(_parkLamp, ParkLit, new Color(0.95f, 0.28f, 0.18f));
+            Paint(_leftLamp, _leftCaption, LeftLit, new Color(1f, 0.62f, 0.12f));
+            Paint(_rightLamp, _rightCaption, RightLit, new Color(1f, 0.62f, 0.12f));
+            Paint(_hazardLamp, _hazardCaption, HazardLit, new Color(1f, 0.5f, 0.1f));
+            Paint(_cruiseLamp, _cruiseCaption, CruiseLit, new Color(0.35f, 0.85f, 0.42f));
+            Paint(_headLamp, _headCaption, HeadLit, new Color(0.55f, 0.78f, 1f));
+            Paint(_parkLamp, _parkCaption, ParkLit, new Color(0.95f, 0.28f, 0.18f));
         }
 
         static string GearGlyph(TruckModel model, bool park)
@@ -176,14 +199,16 @@ namespace Forklift.Game
                 return;
             frac = Mathf.Clamp01(frac);
             RectTransform rt = image.rectTransform;
-            rt.anchorMax = new Vector2(frac, 1f);
+            rt.anchorMax = new Vector2(Mathf.Max(frac, 0.001f), 1f);
         }
 
-        static void Paint(Image image, bool on, Color lit)
+        static void Paint(Image image, Text caption, bool on, Color lit)
         {
             if (image == null)
                 return;
-            image.color = on ? lit : new Color(0.14f, 0.14f, 0.13f, 1f);
+            image.color = on ? lit : new Color(0.14f, 0.13f, 0.12f, 1f);
+            if (caption != null)
+                caption.color = on ? new Color(0.08f, 0.06f, 0.05f, 1f) : new Color(0.42f, 0.4f, 0.36f, 1f);
         }
 
         Image Bar(Transform parent, string name, float x, float y, float width, float height, Color fill)
@@ -212,20 +237,21 @@ namespace Forklift.Game
             return image;
         }
 
-        Image Lamp(Transform parent, string name, float x, float y, float width, string caption)
+        Image Lamp(Transform parent, string name, float x, float y, float width, string caption, out Text label)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var image = go.AddComponent<Image>();
-            image.color = new Color(0.14f, 0.14f, 0.13f, 1f);
+            image.color = new Color(0.14f, 0.13f, 0.12f, 1f);
             image.raycastTarget = false;
             RectTransform rt = image.rectTransform;
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(x, -y);
-            rt.sizeDelta = new Vector2(width, 22f);
-            Label(go.transform, name + "Text", 0f, 0f, width, 22f, 13, TextAnchor.MiddleCenter).text = caption;
+            rt.sizeDelta = new Vector2(width, 28f);
+            label = Label(go.transform, name + "Text", 0f, 0f, width, 28f, 14, TextAnchor.MiddleCenter);
+            label.text = caption;
             return image;
         }
 

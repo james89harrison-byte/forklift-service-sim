@@ -21,6 +21,10 @@ namespace Forklift.Tests
             WorldDressing dressing = Object.FindFirstObjectByType<WorldDressing>();
             if (dressing != null)
                 Object.DestroyImmediate(dressing.gameObject);
+            if (DashboardUi.Overlay != null)
+                Object.DestroyImmediate(DashboardUi.Overlay.gameObject);
+            if (MirrorRig.Overlay != null)
+                Object.DestroyImmediate(MirrorRig.Overlay.gameObject);
             VehicleController[] trucks = Object.FindObjectsByType<VehicleController>(FindObjectsSortMode.None);
             for (int i = 0; i < trucks.Length; i++)
                 Object.DestroyImmediate(trucks[i].gameObject);
