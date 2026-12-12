@@ -70,8 +70,9 @@ namespace Forklift.Game
 
             Spawn = Mark("Spawn", new Vector3(0f, _floorTop, 10.6f));
             SpawnYaw = 180f;
-            ShotAnchor = Mark("ShotAnchor", new Vector3(0f, _floorTop + 3.35f, 10.4f));
-            ShotLook = Mark("ShotLook", new Vector3(0f, _floorTop + 1.05f, -2.2f));
+            // Inside the bays, past the center pier and header at z = 6.14, looking at the back wall.
+            ShotAnchor = Mark("ShotAnchor", new Vector3(-0.4f, _floorTop + 1.9f, 4.6f));
+            ShotLook = Mark("ShotLook", new Vector3(0.3f, _floorTop + 1.2f, -4.4f));
         }
 
         void Pad()
