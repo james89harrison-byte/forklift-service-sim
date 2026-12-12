@@ -145,8 +145,8 @@ namespace Forklift.Game
             letters.transform.position = board.transform.position;
             letters.transform.rotation = board.transform.rotation;
             letters.transform.localScale = Vector3.one;
-            SiteLetters(letters.transform, 0.05f, 0f);
-            SiteLetters(letters.transform, -0.05f, 180f);
+            SiteLetters(letters.transform, 0.05f, 180f);
+            SiteLetters(letters.transform, -0.05f, 0f);
         }
 
         static void SiteLetters(Transform holder, float alongNormal, float yaw)
