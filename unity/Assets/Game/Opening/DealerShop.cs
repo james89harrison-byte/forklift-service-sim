@@ -129,6 +129,26 @@ namespace Forklift.Game
             root.transform.SetParent(transform, false);
             root.transform.localPosition = feet;
             root.transform.localRotation = Quaternion.identity;
+            string baked = kind == DealerProp.Kind.Bay2 ? "forklift_worn" : "forklift_lpg";
+            float yaw = kind == DealerProp.Kind.Bay2 ? ArtLoader.WornForkYaw : ArtLoader.LpgForkYaw;
+            float seated;
+            GameObject model = ArtLoader.Spawn(baked, "Model", root.transform.position, yaw, ArtLoader.Fit.Forklift, out seated);
+            if (model != null && seated > 0.2f)
+                model.transform.SetParent(root.transform, true);
+            else
+            {
+                if (model != null)
+                    Object.Destroy(model);
+                GreyboxForklift(root.transform);
+            }
+            var prop = root.AddComponent<DealerProp>();
+            prop.Prop = kind;
+            Hit(root, new Vector3(0f, 1.1f, 0.05f), new Vector3(1.6f, 2.2f, 2.8f));
+            return root.transform;
+        }
+
+        void GreyboxForklift(Transform root)
+        {
             Machine(root.transform, "Chassis", PartMeshes.Solid(new Vector3(1.2f, 0.32f, 1.9f)), "paint", new Vector3(0f, 0.42f, 0.05f));
             Machine(root.transform, "Counterweight", PartMeshes.Dressing("counterweight"), "paint", new Vector3(0f, 0.55f, -1.05f));
             Machine(root.transform, "MastLeft", PartMeshes.Dressing("mast"), "bare", new Vector3(-0.38f, 1.35f, 1.15f));
@@ -145,10 +165,6 @@ namespace Forklift.Game
             Machine(root.transform, "WheelFR", PartMeshes.Dressing("tire"), "rubber", new Vector3(0.68f, 0.2f, 0.62f));
             Machine(root.transform, "WheelRL", PartMeshes.Dressing("tire"), "rubber", new Vector3(-0.68f, 0.2f, -0.72f));
             Machine(root.transform, "WheelRR", PartMeshes.Dressing("tire"), "rubber", new Vector3(0.68f, 0.2f, -0.72f));
-            var prop = root.AddComponent<DealerProp>();
-            prop.Prop = kind;
-            Hit(root, new Vector3(0f, 1.1f, 0.05f), new Vector3(1.6f, 2.2f, 2.8f));
-            return root.transform;
         }
 
         Transform PartsCounter()

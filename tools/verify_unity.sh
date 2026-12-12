@@ -70,9 +70,22 @@ if [ "${SKIP_RENDER:-0}" = 1 ]; then echo VERIFY_OK_NO_RENDER; exit 0; fi
 
 # --- 4. screenshots + perf (software GL on the box; llvmpipe, so FPS is NOT the RX 6800 number) ---------
 XV=(xvfb-run -a -s "-screen 0 1920x1080x24")
+need_bake=0
 if [ ! -d "$PROJ/Assets/Resources/Baked" ]; then
-  say "bake art (first run on this machine: GPU-compress the glb/gltf sources into Assets/Resources/Baked)"
-  "${XV[@]}" "$UNITY" -batchmode -force-glcore -quit -projectPath "$PROJ" -executeMethod Forklift.EditorTools.GlbBake.BakeAll -logFile "$OUT/logs/bake.log" || fail "bake failed (see logs/bake.log)"
+  need_bake=1
+else
+  while IFS= read -r src; do
+    base=$(basename "$src")
+    name="${base%.*}"
+    if [ ! -f "$PROJ/Assets/Resources/Baked/${name}.prefab" ]; then
+      need_bake=1
+      break
+    fi
+  done < <(find "$PROJ/Assets/Art/Source" -type f \( -iname '*.glb' -o -iname '*.gltf' \))
+fi
+if [ "$need_bake" = 1 ]; then
+  say "bake art (GPU-compress glb/gltf sources that are not in Assets/Resources/Baked yet)"
+  "${XV[@]}" "$UNITY" -batchmode -force-glcore -quit -projectPath "$PROJ" -executeMethod Forklift.EditorTools.GlbBake.BakeMissing -logFile "$OUT/logs/bake.log" || fail "bake failed (see logs/bake.log)"
 fi
 say "smoke + screenshots"
 export FORKLIFT_OUT="$OUT"

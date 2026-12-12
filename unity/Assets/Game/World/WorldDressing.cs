@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Forklift.Game
 {
-    /// Roadside lamps, hydrants, and instanced trees and grass. Yard pieces live in YardDressing.
+    /// Roadside lamps, hydrants, and distant grass ground. Yard pieces live in YardDressing.
     /// Props sit on the curb, clear of the driving lane, the south walk in front of the truck,
     /// the dealer doors, and Pellam Lift.
     public sealed class WorldDressing : MonoBehaviour
@@ -115,6 +115,38 @@ namespace Forklift.Game
         }
 
         public Transform Root { get { return transform; } }
+
+        public Material Flat(string key, Color color, float smooth, float metal)
+        {
+            Material mat = Lit(key, "flat", 4, smooth, metal, false, false);
+            if (mat == null)
+                return null;
+            if (mat.HasProperty("_BaseColor"))
+                mat.SetColor("_BaseColor", color);
+            if (mat.HasProperty("_Color"))
+                mat.SetColor("_Color", color);
+            return mat;
+        }
+
+        public void PlaceGround(string name, Mesh mesh, Material mat)
+        {
+            if (mesh == null)
+                return;
+            if (mat == null)
+            {
+                NoteProp(mesh.bounds.center);
+                return;
+            }
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.layer = 0;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var rend = go.AddComponent<MeshRenderer>();
+            rend.sharedMaterial = mat;
+            rend.shadowCastingMode = ShadowCastingMode.Off;
+            rend.receiveShadows = true;
+            NoteProp(mesh.bounds.center);
+        }
 
         public Material Lit(string key, string texKind, int size, float smooth, float metal, bool clip, bool transparent)
         {
@@ -229,59 +261,44 @@ namespace Forklift.Game
 
         void PlaceFoliage()
         {
-            var trees = new List<Matrix4x4>();
-            var grass = new List<Matrix4x4>();
-            AddTree(trees, -14f, -70f);
-            AddTree(trees, -4f, -73f);
-            AddTree(trees, 6f, -69f);
-            AddTree(trees, 15f, -74f);
-            AddTree(trees, -10f, -82f);
-            AddTree(trees, 2f, -80f);
-            AddTree(trees, 12f, -84f);
-            AddTree(trees, -36f, 66f);
-            AddTree(trees, -12f, 68f);
-            AddTree(trees, 14f, 65f);
-            AddTree(trees, 36f, 69f);
+            Material grass = ArtLoader.Surface("grass_ground");
+            if (grass == null)
+                grass = Flat("grassbed", new Color(0.34f, 0.36f, 0.22f), 0.08f, 0f);
+            Mesh patch = GroundQuad(-1.15f, 1.15f, -1.15f, 1.15f, 0f, GrassTile);
+            AddPatch(grass, patch, -14f, -70f);
+            AddPatch(grass, patch, -4f, -73f);
+            AddPatch(grass, patch, 6f, -69f);
+            AddPatch(grass, patch, 15f, -74f);
+            AddPatch(grass, patch, -10f, -82f);
+            AddPatch(grass, patch, 2f, -80f);
+            AddPatch(grass, patch, 12f, -84f);
+            AddPatch(grass, patch, -36f, 66f);
+            AddPatch(grass, patch, -12f, 68f);
+            AddPatch(grass, patch, 14f, 65f);
+            AddPatch(grass, patch, 36f, 69f);
             for (float x = -16f; x <= 16f; x += 4f)
             {
-                AddGrass(grass, x, -67f);
-                AddGrass(grass, x + 1.6f, -78f);
+                AddPatch(grass, patch, x, -67f);
+                AddPatch(grass, patch, x + 1.6f, -78f);
             }
             for (float x = -32f; x <= 32f; x += 8f)
-                AddGrass(grass, x, 63f);
-
-            Mesh tree = TreeMesh();
-            Material bark = Lit("bark", "bark", 64, 0.18f, 0f, false, false);
-            Material leaf = Lit("leaf", "leaf", 64, 0.12f, 0f, true, false);
-            Matrix4x4[] treeMats = trees.ToArray();
-            if (tree != null && tree.subMeshCount > 1)
-            {
-                AddBatch(tree, bark, treeMats, true, FoliageCull);
-                AddBatch(tree, leaf, treeMats, true, FoliageCull);
-            }
-            AddBatch(GrassMesh(), Lit("grass", "grass", 64, 0.1f, 0f, true, false), grass.ToArray(), true, FoliageCull);
+                AddPatch(grass, patch, x, 63f);
         }
 
-        void AddTree(List<Matrix4x4> list, float x, float z)
+        void AddPatch(Material mat, Mesh patch, float x, float z)
         {
             var p = new Vector3(x, GroundY, z);
             if (FoliageBlocked(p))
+                return;
+            NoteFoliage(p);
+            if (mat == null || patch == null)
                 return;
             float yaw = Hash(Mathf.RoundToInt(x * 10f), Mathf.RoundToInt(z * 10f), 2) * 360f;
-            float scale = 0.85f + Hash(Mathf.RoundToInt(x), Mathf.RoundToInt(z), 5) * 0.35f;
-            list.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, yaw, 0f), new Vector3(scale, scale, scale)));
-            NoteFoliage(p);
+            float scale = 1.15f + Hash(Mathf.RoundToInt(x), Mathf.RoundToInt(z), 5) * 0.45f;
+            PlaceMesh("Grass", patch, mat, new Vector3(x, GroundY + 0.03f, z), Quaternion.Euler(0f, yaw, 0f), new Vector3(scale, 1f, scale), false);
         }
 
-        void AddGrass(List<Matrix4x4> list, float x, float z)
-        {
-            var p = new Vector3(x, GroundY, z);
-            if (FoliageBlocked(p))
-                return;
-            float yaw = Hash(Mathf.RoundToInt(x * 3f), Mathf.RoundToInt(z * 3f), 9) * 180f;
-            list.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, yaw, 0f), Vector3.one));
-            NoteFoliage(p);
-        }
+        const float GrassTile = 2f;
 
         void BatchProcedural(Mesh mesh, Material mat, Vector3[] points)
         {
@@ -397,10 +414,7 @@ namespace Forklift.Game
             rp.layer = 0;
             rp.camera = cam;
             rp.worldBounds = new Bounds(cam.transform.position, Vector3.one * 220f);
-            int sub = 0;
-            if (batch.Mat != null && batch.Mat.name == "leaf" && batch.Mesh.subMeshCount > 1)
-                sub = 1;
-            Graphics.RenderMeshInstanced(rp, batch.Mesh, sub, batch.Scratch, count);
+            Graphics.RenderMeshInstanced(rp, batch.Mesh, 0, batch.Scratch, count);
         }
 
         bool Clear(List<Vector3> points)
@@ -443,39 +457,18 @@ namespace Forklift.Game
             float n2 = Hash(x / 3, y / 3, 11);
             float u = (x + 0.5f) / size;
             float v = (y + 0.5f) / size;
-            if (kind == "leaf")
+            if (kind == "flat")
+                return Color.white;
+            if (kind == "wiremesh")
             {
-                float dx = u - 0.5f;
-                float dy = v - 0.5f;
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-                Color leaf = Color.Lerp(new Color(0.16f, 0.32f, 0.14f), new Color(0.42f, 0.48f, 0.18f), n);
-                leaf.a = r < 0.4f + n2 * 0.08f ? 1f : 0f;
-                return leaf;
+                bool line = (x % 16) < 2 || (y % 16) < 2;
+                return new Color(0.58f, 0.60f, 0.57f, line ? 0.92f : 0f);
             }
-            if (kind == "grass")
-            {
-                float blade = Mathf.Abs(Mathf.Repeat(u * 7f, 1f) - 0.5f);
-                Color g = Color.Lerp(new Color(0.22f, 0.34f, 0.14f), new Color(0.48f, 0.5f, 0.18f), n2);
-                g.a = blade > 0.28f && v > 0.08f ? 1f : 0f;
-                return g;
-            }
-            if (kind == "chain")
-            {
-                float d = Mathf.Abs(Mathf.Repeat(u * 10f, 1f) - 0.5f) + Mathf.Abs(Mathf.Repeat(v * 10f, 1f) - 0.5f);
-                bool wire = d > 0.62f && d < 0.84f;
-                Color c = new Color(0.45f, 0.46f, 0.44f, wire ? 1f : 0f);
-                return c;
-            }
-            if (kind == "track" || kind == "oil" || kind == "damp")
+            if (kind == "oil")
             {
                 float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
                 float fade = Mathf.Clamp01(edge * 5f);
-                Color c = kind == "oil"
-                    ? new Color(0.05f, 0.04f, 0.03f, 0.55f * fade * (0.45f + n * 0.55f))
-                    : kind == "damp"
-                        ? new Color(0.08f, 0.09f, 0.1f, 0.38f * fade)
-                        : new Color(0.07f, 0.07f, 0.06f, 0.5f * fade * (0.35f + 0.65f * Mathf.PerlinNoise(u * 4f, v * 2f)));
-                return c;
+                return new Color(0.05f, 0.04f, 0.03f, 0.55f * fade * (0.45f + n * 0.55f));
             }
             if (kind == "steel")
             {
@@ -485,54 +478,9 @@ namespace Forklift.Game
                     steel = new Color(0.45f, 0.28f, 0.16f);
                 return steel * rib;
             }
-            if (kind == "wood")
-                return Color.Lerp(new Color(0.42f, 0.3f, 0.16f), new Color(0.62f, 0.48f, 0.28f), n * 0.7f + 0.3f * Mathf.Abs(Mathf.Sin(v * 30f)));
             if (kind == "hydrant")
                 return Color.Lerp(new Color(0.45f, 0.12f, 0.08f), new Color(0.62f, 0.18f, 0.1f), n2);
-            if (kind == "bark")
-                return Color.Lerp(new Color(0.28f, 0.2f, 0.12f), new Color(0.42f, 0.32f, 0.2f), n * 0.8f + Mathf.Abs(Mathf.Sin(u * 40f)) * 0.2f);
-            if (kind == "concrete")
-                return Color.Lerp(new Color(0.55f, 0.54f, 0.5f), new Color(0.4f, 0.4f, 0.38f), n2);
             return Color.Lerp(new Color(0.45f, 0.42f, 0.36f), new Color(0.58f, 0.54f, 0.46f), n * 0.65f + n2 * 0.35f);
-        }
-
-        static Mesh TreeMesh()
-        {
-            var mesh = new Mesh();
-            mesh.name = "OakCard";
-            mesh.hideFlags = HideFlags.HideAndDontSave;
-            var verts = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var bark = new List<int>();
-            var leaf = new List<int>();
-            AddCross(verts, uvs, bark, 0.55f, 2.5f, 0f, 0f);
-            AddCross(verts, uvs, leaf, 4.4f, 3.4f, 1.9f, 0f);
-            AddCross(verts, uvs, leaf, 3.6f, 2.8f, 2.3f, 45f);
-            mesh.SetVertices(verts);
-            mesh.SetUVs(0, uvs);
-            mesh.subMeshCount = 2;
-            mesh.SetTriangles(bark, 0);
-            mesh.SetTriangles(leaf, 1);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            return mesh;
-        }
-
-        static Mesh GrassMesh()
-        {
-            var mesh = new Mesh();
-            mesh.name = "GrassCard";
-            mesh.hideFlags = HideFlags.HideAndDontSave;
-            var verts = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var tris = new List<int>();
-            AddCross(verts, uvs, tris, 0.7f, 0.46f, 0f, 0f);
-            mesh.SetVertices(verts);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(tris, 0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            return mesh;
         }
 
         static Mesh LampMesh()
@@ -590,6 +538,64 @@ namespace Forklift.Game
             return mesh;
         }
 
+        public static Mesh GroundQuad(float x0, float x1, float z0, float z1, float y, float tile)
+        {
+            if (tile < 0.05f)
+                tile = 0.05f;
+            var mesh = new Mesh();
+            mesh.name = "Ground";
+            mesh.hideFlags = HideFlags.HideAndDontSave;
+            mesh.vertices = new[]
+            {
+                new Vector3(x0, y, z0),
+                new Vector3(x0, y, z1),
+                new Vector3(x1, y, z1),
+                new Vector3(x1, y, z0),
+            };
+            mesh.uv = new[]
+            {
+                new Vector2(x0 / tile, z0 / tile),
+                new Vector2(x0 / tile, z1 / tile),
+                new Vector2(x1 / tile, z1 / tile),
+                new Vector2(x1 / tile, z0 / tile),
+            };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// Vertical panel, bottom-center origin, width along X, normal +Z. The lit shader draws both sides.
+        public static Mesh VerticalQuad(float width, float height, float tile)
+        {
+            if (tile < 0.05f)
+                tile = 0.05f;
+            float hx = width * 0.5f;
+            var mesh = new Mesh();
+            mesh.name = "Panel";
+            mesh.hideFlags = HideFlags.HideAndDontSave;
+            mesh.vertices = new[]
+            {
+                new Vector3(-hx, 0f, 0f),
+                new Vector3(-hx, height, 0f),
+                new Vector3(hx, height, 0f),
+                new Vector3(hx, 0f, 0f),
+            };
+            mesh.uv = new[]
+            {
+                new Vector2(0f, 0f),
+                new Vector2(0f, height / tile),
+                new Vector2(width / tile, height / tile),
+                new Vector2(width / tile, 0f),
+            };
+            mesh.normals = new[] { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         public static Mesh Quad(float sx, float sy)
         {
             var mesh = new Mesh();
@@ -607,34 +613,6 @@ namespace Forklift.Game
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
-        }
-
-        static void AddCross(List<Vector3> verts, List<Vector2> uvs, List<int> tris, float width, float height, float y0, float yaw)
-        {
-            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
-            AddCard(verts, uvs, tris, rot, width, height, y0, 0f);
-            AddCard(verts, uvs, tris, rot, width, height, y0, 90f);
-        }
-
-        static void AddCard(List<Vector3> verts, List<Vector2> uvs, List<int> tris, Quaternion yaw, float width, float height, float y0, float localYaw)
-        {
-            Quaternion rot = yaw * Quaternion.Euler(0f, localYaw, 0f);
-            int i0 = verts.Count;
-            float hx = width * 0.5f;
-            verts.Add(rot * new Vector3(-hx, y0, 0f));
-            verts.Add(rot * new Vector3(-hx, y0 + height, 0f));
-            verts.Add(rot * new Vector3(hx, y0 + height, 0f));
-            verts.Add(rot * new Vector3(hx, y0, 0f));
-            uvs.Add(new Vector2(0f, 0f));
-            uvs.Add(new Vector2(0f, 1f));
-            uvs.Add(new Vector2(1f, 1f));
-            uvs.Add(new Vector2(1f, 0f));
-            tris.Add(i0);
-            tris.Add(i0 + 1);
-            tris.Add(i0 + 2);
-            tris.Add(i0);
-            tris.Add(i0 + 2);
-            tris.Add(i0 + 3);
         }
 
         static void AddBox(List<Vector3> verts, List<Vector2> uvs, List<int> tris, Vector3 center, Vector3 size)
