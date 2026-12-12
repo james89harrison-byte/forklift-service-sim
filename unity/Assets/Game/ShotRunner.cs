@@ -232,7 +232,7 @@ namespace Forklift.Game
             DealerShop shop = DealerShop.Instance;
             if (shop == null || shop.ShotAnchor == null || shop.ShotLook == null)
                 throw new System.InvalidOperationException("Pellam Lift is missing from the street");
-            Capture(dir, "m6_dealer_shop", shop.ShotAnchor.position, shop.ShotLook.position, 52f, false, true);
+            Capture(dir, "m6_dealer_shop", shop.ShotAnchor.position, shop.ShotLook.position, 58f, false, true);
 
             OpeningController opening = OpeningController.Instance;
             if (opening == null && jobs != null)
