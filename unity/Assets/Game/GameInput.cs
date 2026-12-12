@@ -41,6 +41,12 @@ namespace Forklift.Game
             Digit6,
             Digit7,
             Digit8,
+            Digit9,
+            Office,
+            Store,
+            Save,
+            Load,
+            BuyLot,
             Cancel,
         }
 
@@ -199,6 +205,18 @@ namespace Forklift.Game
                         return KeyCode.Alpha7;
                     case Action.Digit8:
                         return KeyCode.Alpha8;
+                    case Action.Digit9:
+                        return KeyCode.Alpha9;
+                    case Action.Office:
+                        return KeyCode.Tab;
+                    case Action.Store:
+                        return KeyCode.N;
+                    case Action.Save:
+                        return KeyCode.Y;
+                    case Action.Load:
+                        return KeyCode.U;
+                    case Action.BuyLot:
+                        return KeyCode.B;
                     case Action.Cancel:
                         return KeyCode.Escape;
                     default:

@@ -27,6 +27,8 @@ namespace Forklift.Game
             JobController jobs = JobController.Instance;
             if (jobs != null && (jobs.PanelIsOpen || jobs.ConsumedInteract || RepairController.IsOpen))
                 return;
+            if (BusinessController.Instance != null && BusinessController.Instance.MenuOpen)
+                return;
             int playerLayer = LayerMask.NameToLayer("Player");
             int mask = playerLayer < 0 ? Physics.DefaultRaycastLayers : ~(1 << playerLayer);
             RaycastHit hit;
@@ -52,6 +54,28 @@ namespace Forklift.Game
             }
             if (jobs == null || jobs.Flow == null)
                 return;
+            BusinessController business = BusinessController.Instance;
+            if (business != null && hit.collider.GetComponentInParent<OfficeDesk>() != null)
+            {
+                Prompt = "E: Office laptop";
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    business.OpenOffice();
+                return;
+            }
+            if (business != null && hit.collider.GetComponentInParent<ToolCounter>() != null)
+            {
+                Prompt = "E: Tool store";
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    business.OpenStore();
+                return;
+            }
+            if (business != null && hit.collider.GetComponentInParent<PartsCounter>() != null)
+            {
+                Prompt = "E: Parts counter";
+                if (GameInput.Pressed(GameInput.Action.Interact))
+                    business.OpenOffice();
+                return;
+            }
             if (hit.collider.GetComponentInParent<JobTerminal>() != null)
             {
                 Prompt = jobs.Flow.HintFor(false, jobs.NearTerminal());

@@ -160,7 +160,19 @@ namespace Forklift.Game
             {
                 _cash.text = Economy.Money(jobs.Wallet.Cash);
                 string line = jobs.Calendar.Text() + "  " + jobs.Clock.Text() + "    Rep " + jobs.Flow.Reputation.ToString();
-                if (jobs.Wallet.IsNegative)
+                BusinessController business = BusinessController.Instance;
+                if (business != null && business.Office != null)
+                {
+                    string banner = business.Office.BannerText();
+                    if (banner.Length > 0)
+                        line += "\n" + banner;
+                    if (business.Office.DaysInRed > 0 && !business.Office.GameOver)
+                        line += "\nIn the red " + business.Office.DaysInRed.ToString() + " / " + Economy.InsolvencyDays.ToString();
+                    string notes = business.Office.BoardNotices();
+                    if (notes.Length > 0)
+                        line += "\n" + notes;
+                }
+                else if (jobs.Wallet.IsNegative)
                     line += "\nCash is negative";
                 string jobLine = jobs.Flow.HudJob();
                 if (jobLine.Length > 0)
@@ -191,8 +203,21 @@ namespace Forklift.Game
             if (jobs != null && jobs.Flow != null && jobs.Wallet != null)
             {
                 string extra = jobs.Flow.HintFor(jobs.NearForklift(), jobs.NearTerminal());
+                if (extra == null)
+                    extra = "";
                 if (extra.Length == 0 && jobs.NearCot())
                     extra = "E: Sleep until morning";
+                BusinessController shop = BusinessController.Instance;
+                if (shop != null && player != null)
+                {
+                    string counter = shop.ProximityHint(player.transform.position);
+                    if (counter.Length > 0 && extra.IndexOf(counter) < 0)
+                    {
+                        if (extra.Length > 0)
+                            extra += "\n";
+                        extra += counter;
+                    }
+                }
                 if (extra.Length > 0 && text.IndexOf(extra) < 0)
                     text += "\n" + extra;
                 if (jobs.Wallet.StatusTimeLeft > 0.0 && jobs.Wallet.StatusText.Length > 0 && text.IndexOf(jobs.Wallet.StatusText) < 0)

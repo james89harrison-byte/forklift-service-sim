@@ -101,14 +101,21 @@ namespace Forklift.Game
                 throw new System.InvalidOperationException("Missing Resources/Data repair files");
             var registry = ToolRegistry.Parse(tools.text);
             StoreCatalog = ToolCatalog.Parse(catalog.text);
-            var session = new RepairSession(new ToolInventory(), registry);
+            ToolInventory cabinet = new ToolInventory();
+            if (BusinessController.Instance != null && BusinessController.Instance.Inventory != null)
+                cabinet = BusinessController.Instance.Inventory;
+            var session = new RepairSession(cabinet, registry);
+            session.WaitingOnParts += OnWaitingParts;
             session.LoadData(shared.text, electric.text, lpg.text, diagnosis.text);
             JobDef job = _jobs.Catalog.Find(jobId);
             session.ApplyJob(job);
-            // TEMP until M4 tool store. The yard has no cabinet yet, so the bay lends every gate in tools.json.
-            for (int i = 0; i < registry.Ids.Count; i++)
-                session.Tools.AddTool(registry.Ids[i]);
             return session;
+        }
+
+        void OnWaitingParts(System.Collections.Generic.IReadOnlyList<string> ids)
+        {
+            if (BusinessController.Instance != null && BusinessController.Instance.Office != null)
+                BusinessController.Instance.Office.OnWaitingParts(ids, Session);
         }
 
         void BuildCamera()

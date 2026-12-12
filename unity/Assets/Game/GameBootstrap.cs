@@ -31,6 +31,7 @@ namespace Forklift.Game
                 {
                     var world = JobWorld.BuildStreet(truck.transform);
                     var jobs = host.AddComponent<JobController>();
+                    host.AddComponent<BusinessController>();
                     jobs.Configure(world, body, player, hud, JobController.ShotSeed, run == "shots");
                 }
                 if (run == "shots")

@@ -13,6 +13,9 @@ namespace Forklift.Core
         public int Estimate;
         public bool Major;
         public string Hours;
+        public string Site = "";
+        public bool InspectOnly;
+        public int ReturnVisits;
 
         public JobOffer Clone()
         {
@@ -28,6 +31,9 @@ namespace Forklift.Core
                 Estimate = Estimate,
                 Major = Major,
                 Hours = Hours,
+                Site = Site,
+                InspectOnly = InspectOnly,
+                ReturnVisits = ReturnVisits,
             };
         }
     }
