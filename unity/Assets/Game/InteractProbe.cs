@@ -25,7 +25,7 @@ namespace Forklift.Game
             if (_player == null || _player.Boarded || _cam == null)
                 return;
             JobController jobs = JobController.Instance;
-            if (jobs != null && (jobs.PanelIsOpen || jobs.ConsumedInteract))
+            if (jobs != null && (jobs.PanelIsOpen || jobs.ConsumedInteract || RepairController.IsOpen))
                 return;
             int playerLayer = LayerMask.NameToLayer("Player");
             int mask = playerLayer < 0 ? Physics.DefaultRaycastLayers : ~(1 << playerLayer);
@@ -64,8 +64,12 @@ namespace Forklift.Game
             if (hit.collider.GetComponentInParent<SiteForklift>() != null)
             {
                 Prompt = jobs.Flow.HintFor(jobs.NearForklift(), false);
+                if (jobs.Flow.Phase == "repair")
+                    Prompt = Prompt + "\nR: Mechanic view";
                 if (GameInput.Pressed(GameInput.Action.Interact))
                     jobs.InteractForklift();
+                if (GameInput.Pressed(GameInput.Action.Repair))
+                    jobs.OpenMechanicView();
                 return;
             }
             if (hit.collider.GetComponentInParent<SleepCot>() != null)

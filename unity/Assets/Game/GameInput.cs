@@ -16,6 +16,7 @@ namespace Forklift.Game
             Fps,
             FreeMouse,
             Interact,
+            Repair,
             EnterExit,
             Throttle,
             Brake,
@@ -31,6 +32,7 @@ namespace Forklift.Game
             Camera,
             Headlights,
             MouseClick,
+            MouseRight,
             Digit1,
             Digit2,
             Digit3,
@@ -55,6 +57,7 @@ namespace Forklift.Game
             bool Pressed(Action action);
             float Axis(Axis axis);
             Vector2 MouseDelta { get; }
+            Vector2 MousePosition { get; }
         }
 
         public static IInputSource Source = new LegacyInput();
@@ -89,10 +92,19 @@ namespace Forklift.Game
             get { return Source.MouseDelta; }
         }
 
+        public static Vector2 MousePosition
+        {
+            get { return Source.MousePosition; }
+        }
+
         sealed class LegacyInput : IInputSource
         {
             public bool Held(Action action)
             {
+                if (action == Action.MouseClick)
+                    return Input.GetMouseButton(0);
+                if (action == Action.MouseRight)
+                    return Input.GetMouseButton(1);
                 return Input.GetKey(Key(action));
             }
 
@@ -100,6 +112,8 @@ namespace Forklift.Game
             {
                 if (action == Action.MouseClick)
                     return Input.GetMouseButtonDown(0);
+                if (action == Action.MouseRight)
+                    return Input.GetMouseButtonDown(1);
                 return Input.GetKeyDown(Key(action));
             }
 
@@ -115,6 +129,11 @@ namespace Forklift.Game
             public Vector2 MouseDelta
             {
                 get { return new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")); }
+            }
+
+            public Vector2 MousePosition
+            {
+                get { return Input.mousePosition; }
             }
 
             static KeyCode Key(Action action)
@@ -144,6 +163,8 @@ namespace Forklift.Game
                         return KeyCode.Escape;
                     case Action.Interact:
                         return KeyCode.E;
+                    case Action.Repair:
+                        return KeyCode.R;
                     case Action.EnterExit:
                         return KeyCode.F;
                     case Action.Horn:

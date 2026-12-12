@@ -254,6 +254,24 @@ namespace Forklift.Core
             return true;
         }
 
+        /// Mechanic test run. Diag and labor replace the job totals and the clock moves by the increase.
+        /// A passing run is removed, installed, and ready to invoice. Interact is unchanged.
+        public void NoteSession(TestRunResult result)
+        {
+            if (result == null || Active == null)
+                return;
+            double previous = DiagnosisMinutes + RepairMinutes;
+            DiagnosisMinutes = result.Diag;
+            RepairMinutes = result.Labor;
+            double next = DiagnosisMinutes + RepairMinutes;
+            if (next > previous && Clock != null)
+                Clock.Skip(next - previous);
+            if (!result.Ok)
+                return;
+            Removed = true;
+            Installed = true;
+        }
+
         public bool Finish()
         {
             if (Paid || Active == null || !Installed)

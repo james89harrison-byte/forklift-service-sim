@@ -9,6 +9,7 @@ namespace Forklift.Tests
         public readonly HashSet<GameInput.Action> HeldActions = new HashSet<GameInput.Action>();
         public readonly HashSet<GameInput.Action> PressedActions = new HashSet<GameInput.Action>();
         public Vector2 Mouse;
+        public Vector2 Pointer = new Vector2(960f, 540f);
 
         public void Hold(GameInput.Action action)
         {
@@ -60,6 +61,11 @@ namespace Forklift.Tests
         public Vector2 MouseDelta
         {
             get { return Mouse; }
+        }
+
+        public Vector2 MousePosition
+        {
+            get { return Pointer; }
         }
     }
 }

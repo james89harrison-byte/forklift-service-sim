@@ -56,3 +56,15 @@ The road, curb, sidewalk, lane paint, and the CEDAR AVE sign (a fictional street
 | street lamp | Street Lamp 01 | Josh Dean | https://polyhaven.com/a/street_lamp_01 | model, about 3.9 m tall before the scene scale of 1.6 |
 
 The sign pole uses Wood Table Worn (Dimitrios Savva, Rico Cilliers, https://polyhaven.com/a/wood_table_worn, CC0).
+
+## Mechanic bay (Poly Haven, CC0)
+
+`unity/Assets/Resources/Repair/Textures/` holds the 1K JPEG maps for the mechanic view. License: [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The street already uses a separate Rubber Tiles set; these files are the bay copies.
+
+| File | Name | Author | Source |
+|---|---|---|---|
+| `concrete_diff.jpg`, `concrete_nor.jpg`, `concrete_rough.jpg` | Concrete Floor Worn 001 | Dimitrios Savva (photography), Rico Cilliers (processing) | https://polyhaven.com/a/concrete_floor_worn_001 |
+| `metal_diff.jpg`, `metal_nor.jpg`, `metal_rough.jpg` | Metal Plate | Rob Tuytel | https://polyhaven.com/a/metal_plate |
+| `rubber_diff.jpg`, `rubber_nor.jpg`, `rubber_rough.jpg` | Rubber Tiles | Amal Kumar | https://polyhaven.com/a/rubber_tiles |
+| `wall_diff.jpg`, `wall_nor.jpg`, `wall_rough.jpg` | Corrugated Iron | Dimitrios Savva (photography), Jenelle van Heerden (processing) | https://polyhaven.com/a/corrugated_iron |
+| `rust_diff.jpg`, `rust_nor.jpg`, `rust_rough.jpg` | Rusty Metal | Rob Tuytel | https://polyhaven.com/a/rusty_metal |

@@ -285,5 +285,56 @@ namespace Forklift.Tests
             flow.ShowBoard();
             Assert.AreEqual("Esc closes", flow.HintFor(true, true));
         }
+
+        [Test]
+        public void NoteSessionRecordsTimeAndAPassIsReadyToInvoice()
+        {
+            JobFlow flow = Hose();
+            flow.Phase = "repair";
+            flow.DiagnosisMinutes = 4;
+            double clock = flow.Clock.Minutes;
+            flow.NoteSession(new TestRunResult { Ok = true, Diag = 8, Labor = 22, Reasons = "" });
+            Assert.AreEqual(8, flow.DiagnosisMinutes, 0.0001);
+            Assert.AreEqual(22, flow.RepairMinutes, 0.0001);
+            Assert.AreEqual(clock + 26, flow.Clock.Minutes, 0.0001);
+            Assert.IsTrue(flow.Removed);
+            Assert.IsTrue(flow.Installed);
+            Assert.IsFalse(flow.Paid);
+            Assert.AreEqual("repair", flow.Phase);
+            Assert.IsTrue(flow.Interact(true, false, false, true));
+            Assert.AreEqual("invoice", flow.Phase);
+            Assert.IsNotNull(flow.LastInvoice);
+        }
+
+        [Test]
+        public void NoteSessionFailureKeepsTheStubAndRefusesTheInvoice()
+        {
+            JobFlow flow = Hose();
+            flow.Phase = "repair";
+            double clock = flow.Clock.Minutes;
+            flow.NoteSession(new TestRunResult { Ok = false, Diag = 3, Labor = 9, Reasons = "Mast hose is still bad" });
+            Assert.AreEqual(3, flow.DiagnosisMinutes, 0.0001);
+            Assert.AreEqual(9, flow.RepairMinutes, 0.0001);
+            Assert.AreEqual(clock + 12, flow.Clock.Minutes, 0.0001);
+            Assert.IsFalse(flow.Removed);
+            Assert.IsFalse(flow.Installed);
+            Assert.IsFalse(flow.Finish());
+            Assert.AreEqual("repair", flow.Phase);
+            Assert.IsTrue(flow.Interact(true, false, false, true));
+            Assert.IsTrue(flow.Installed);
+            Assert.AreEqual("repair", flow.Phase);
+        }
+
+        [Test]
+        public void NoteSessionIgnoresANullResult()
+        {
+            JobFlow flow = Hose();
+            double clock = flow.Clock.Minutes;
+            flow.NoteSession(null);
+            Assert.AreEqual(0, flow.DiagnosisMinutes, 0.0001);
+            Assert.AreEqual(0, flow.RepairMinutes, 0.0001);
+            Assert.AreEqual(clock, flow.Clock.Minutes, 0.0001);
+            Assert.IsFalse(flow.Installed);
+        }
     }
 }
