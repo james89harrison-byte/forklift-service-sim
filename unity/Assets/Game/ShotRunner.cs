@@ -180,15 +180,9 @@ namespace Forklift.Game
             if (hidePrompt && Hud.Instance != null)
                 Hud.Instance.HidePromptForShot();
             Canvas.ForceUpdateCanvases();
-            RenderShot(cam);
-            var prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-            tex.Apply();
+            Texture2D tex = RenderShot(cam);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             cam.targetTexture = null;
-            RenderTexture.active = prev;
             rt.Release();
             if (ui)
                 BindUi(cam, false);
@@ -326,47 +320,53 @@ namespace Forklift.Game
             Capture(dir, "m7_mirrors", cab, cabLook, 62f, true, true);
         }
 
-        static void RenderShot(Camera cam)
+        static Texture2D RenderShot(Camera cam)
+        {
+            cam.Render();
+            cam.Render();
+            Texture2D cabTex = ReadRt(cam.targetTexture, TextureFormat.RGB24);
+            CompositeHud(cabTex);
+            return cabTex;
+        }
+
+        static void CompositeHud(Texture2D cabTex)
         {
             var canvases = new List<Canvas>();
             if (DashboardUi.Overlay != null && DashboardUi.Overlay.gameObject.activeInHierarchy)
                 canvases.Add(DashboardUi.Overlay);
             if (MirrorRig.Overlay != null && MirrorRig.Overlay.gameObject.activeInHierarchy)
                 canvases.Add(MirrorRig.Overlay);
-            Camera hud = null;
-            if (canvases.Count > 0)
+            if (canvases.Count == 0 || cabTex == null)
+                return;
+            var hudRt = new RenderTexture(cabTex.width, cabTex.height, 24, RenderTextureFormat.ARGB32);
+            var go = new GameObject("CabHudCapture");
+            var hudCam = go.AddComponent<Camera>();
+            hudCam.clearFlags = CameraClearFlags.SolidColor;
+            hudCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            hudCam.cullingMask = 1 << UiLayer();
+            hudCam.nearClipPlane = 0.01f;
+            hudCam.farClipPlane = 20f;
+            hudCam.targetTexture = hudRt;
+            hudCam.allowMSAA = false;
+            var hudData = hudCam.GetUniversalAdditionalCameraData();
+            hudData.renderPostProcessing = false;
+            hudData.renderShadows = false;
+            Texture2D hudTex = null;
+            try
             {
-                var go = new GameObject("CabHudCapture");
-                go.transform.SetParent(cam.transform, false);
-                hud = go.AddComponent<Camera>();
-                hud.cullingMask = 1 << UiLayer();
-                hud.nearClipPlane = 0.01f;
-                hud.farClipPlane = 20f;
-                var hudData = hud.GetUniversalAdditionalCameraData();
-                hudData.renderType = CameraRenderType.Overlay;
-                hudData.renderPostProcessing = false;
-                hudData.renderShadows = false;
                 for (int i = 0; i < canvases.Count; i++)
                 {
                     canvases[i].renderMode = RenderMode.ScreenSpaceCamera;
-                    canvases[i].worldCamera = hud;
+                    canvases[i].worldCamera = hudCam;
                     canvases[i].planeDistance = 0.05f;
                 }
                 Canvas.ForceUpdateCanvases();
-                cam.GetUniversalAdditionalCameraData().cameraStack.Add(hud);
-            }
-            try
-            {
-                cam.Render();
-                cam.Render();
+                hudCam.Render();
+                hudTex = ReadRt(hudRt, TextureFormat.RGBA32);
+                AlphaOver(cabTex, hudTex);
             }
             finally
             {
-                if (hud != null)
-                {
-                    cam.GetUniversalAdditionalCameraData().cameraStack.Remove(hud);
-                    Object.DestroyImmediate(hud.gameObject);
-                }
                 for (int i = 0; i < canvases.Count; i++)
                 {
                     if (canvases[i] == null)
@@ -375,7 +375,41 @@ namespace Forklift.Game
                     canvases[i].worldCamera = null;
                     canvases[i].sortingOrder = 20;
                 }
+                if (hudTex != null)
+                    Object.DestroyImmediate(hudTex);
+                hudCam.targetTexture = null;
+                Object.DestroyImmediate(go);
+                hudRt.Release();
+                Object.DestroyImmediate(hudRt);
             }
+        }
+
+        static void AlphaOver(Texture2D cabTex, Texture2D hudTex)
+        {
+            Color32[] cab = cabTex.GetPixels32();
+            Color32[] hud = hudTex.GetPixels32();
+            int n = cab.Length < hud.Length ? cab.Length : hud.Length;
+            for (int i = 0; i < n; i++)
+            {
+                float a = hud[i].a / 255f;
+                float inv = 1f - a;
+                cab[i].r = (byte)(hud[i].r * a + cab[i].r * inv);
+                cab[i].g = (byte)(hud[i].g * a + cab[i].g * inv);
+                cab[i].b = (byte)(hud[i].b * a + cab[i].b * inv);
+            }
+            cabTex.SetPixels32(cab);
+            cabTex.Apply();
+        }
+
+        static Texture2D ReadRt(RenderTexture rt, TextureFormat format)
+        {
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, format, false);
+            tex.ReadPixels(new Rect(0f, 0f, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            return tex;
         }
 
         static int UiLayer()
@@ -521,15 +555,9 @@ namespace Forklift.Game
             if (Hud.Instance != null)
                 Hud.Instance.HidePromptForShot();
             Canvas.ForceUpdateCanvases();
-            RenderShot(cam);
-            RenderTexture prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-            tex.Apply();
+            Texture2D tex = RenderShot(cam);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             cam.targetTexture = prevTarget;
-            RenderTexture.active = prev;
             rt.Release();
             if (ui)
                 BindUi(cam, false);
